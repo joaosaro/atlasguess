@@ -1,0 +1,2 @@
+-- AtlasGuess MVP schema scaffold (placeholder)
+-- Final schema to be defined in implementation stage.
