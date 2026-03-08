@@ -274,10 +274,44 @@ textarea {
   z-index: 0;
 }
 
+.map-live.is-aiming .map-canvas,
+.map-live.is-aiming .map-canvas .leaflet-container,
+.map-live.is-aiming .map-canvas .leaflet-container * {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='10.5' fill='none' stroke='%230a84ff' stroke-width='2'/%3E%3Ccircle cx='17' cy='17' r='2.4' fill='%230a84ff'/%3E%3Cpath d='M17 1.8v7.2M17 25v7.2M1.8 17h7.2M25 17h7.2' stroke='%230a84ff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")
+      17 17,
+    crosshair !important;
+}
+
+.map-live.is-aiming .map-canvas:active,
+.map-live.is-aiming .map-canvas:active .leaflet-container,
+.map-live.is-aiming .map-canvas:active .leaflet-container * {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='10.5' fill='rgba(10,132,255,0.2)' stroke='%230a84ff' stroke-width='2'/%3E%3Ccircle cx='17' cy='17' r='3.2' fill='%230a84ff'/%3E%3Cpath d='M17 1.8v7.2M17 25v7.2M1.8 17h7.2M25 17h7.2' stroke='%230a84ff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")
+      17 17,
+    crosshair !important;
+}
+
 .globe-canvas {
   position: absolute;
   inset: 0;
   z-index: 0;
+}
+
+.globe-live.is-aiming .globe-canvas,
+.globe-live.is-aiming .globe-canvas canvas {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='10.5' fill='none' stroke='%230a84ff' stroke-width='2'/%3E%3Ccircle cx='17' cy='17' r='2.4' fill='%230a84ff'/%3E%3Cpath d='M17 1.8v7.2M17 25v7.2M1.8 17h7.2M25 17h7.2' stroke='%230a84ff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")
+      17 17,
+    crosshair !important;
+}
+
+.globe-live.is-aiming .globe-canvas:active,
+.globe-live.is-aiming .globe-canvas:active canvas {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='10.5' fill='rgba(10,132,255,0.2)' stroke='%230a84ff' stroke-width='2'/%3E%3Ccircle cx='17' cy='17' r='3.2' fill='%230a84ff'/%3E%3Cpath d='M17 1.8v7.2M17 25v7.2M1.8 17h7.2M25 17h7.2' stroke='%230a84ff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")
+      17 17,
+    crosshair !important;
 }
 
 .globe-canvas > div,
@@ -310,7 +344,7 @@ textarea {
 }
 
 .map-overlay-left {
-  top: 12px;
+  bottom: 12px;
   left: 12px;
 }
 
@@ -458,6 +492,12 @@ textarea {
   margin-bottom: var(--space-4);
 }
 
+.cta-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.55rem;
+}
+
 .cta-button {
   min-height: 46px;
   border: 0;
@@ -484,6 +524,17 @@ textarea {
   background: linear-gradient(180deg, #c3d4ea, #b4c8df);
   color: rgba(17, 20, 26, 0.6);
   cursor: not-allowed;
+}
+
+.cta-button-secondary {
+  background: linear-gradient(180deg, #f8fafc, #eaf0f7);
+  border: 1px solid rgba(24, 34, 49, 0.16);
+  color: #243247;
+}
+
+.cta-button-secondary:disabled {
+  background: linear-gradient(180deg, #f3f6fa, #ecf1f7);
+  color: rgba(24, 34, 49, 0.45);
 }
 
 .cta-note {

@@ -41,6 +41,15 @@ export function GameShell() {
     setIsGuessConfirmed(true)
   }
 
+  function handleResetGuess() {
+    if (isGuessConfirmed) {
+      return
+    }
+
+    setSelectedPoint(null)
+    setConfirmedPoint(null)
+  }
+
   useEffect(() => {
     setViewMode(getStoredViewMode())
     setClientUserId(getOrCreateClientUserId())
@@ -95,6 +104,7 @@ export function GameShell() {
             selectedPoint={pointForPanel}
             isGuessConfirmed={isGuessConfirmed}
             onConfirmGuess={handleConfirmGuess}
+            onResetGuess={handleResetGuess}
             statusItems={[
               `Day ${dayKey}`,
               hasGuessedToday ? 'Locked for today' : '1 guess available',

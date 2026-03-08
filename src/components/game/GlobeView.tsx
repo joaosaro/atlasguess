@@ -123,7 +123,10 @@ export function GlobeView({
   const RenderGlobeComponent = GlobeComponent
 
   return (
-    <section className="interaction-area globe-live" aria-label="3D globe area">
+    <section
+      className={`interaction-area globe-live ${disabled ? '' : 'is-aiming'}`}
+      aria-label="3D globe area"
+    >
       <div className="map-overlay-left">
         <span className="placeholder-chip">3D globe</span>
       </div>
@@ -150,7 +153,7 @@ export function GlobeView({
             pointLat="lat"
             pointLng="lng"
             pointAltitude={0.01}
-            pointRadius={0.45}
+            pointRadius={0.7}
             pointColor={() => '#0a84ff'}
             onGlobeClick={handleGlobeClick}
           />

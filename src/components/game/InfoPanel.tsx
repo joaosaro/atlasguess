@@ -6,6 +6,7 @@ interface InfoPanelProps {
   selectedPoint: MapPoint | null
   isGuessConfirmed: boolean
   onConfirmGuess: () => void
+  onResetGuess: () => void
   statusItems: string[]
 }
 
@@ -15,6 +16,7 @@ export function InfoPanel({
   selectedPoint,
   isGuessConfirmed,
   onConfirmGuess,
+  onResetGuess,
   statusItems,
 }: InfoPanelProps) {
   const feedbackText = feedback
@@ -27,14 +29,24 @@ export function InfoPanel({
   return (
     <aside className="info-panel" aria-live="polite">
       <section className="cta-wrap cta-wrap-top">
-        <button
-          type="button"
-          className="cta-button"
-          onClick={onConfirmGuess}
-          disabled={!selectedPoint || isGuessConfirmed}
-        >
-          {isGuessConfirmed ? 'Guess confirmed' : 'Confirm guess'}
-        </button>
+        <div className="cta-actions">
+          <button
+            type="button"
+            className="cta-button"
+            onClick={onConfirmGuess}
+            disabled={!selectedPoint || isGuessConfirmed}
+          >
+            {isGuessConfirmed ? 'Guess confirmed' : 'Confirm guess'}
+          </button>
+          <button
+            type="button"
+            className="cta-button cta-button-secondary"
+            onClick={onResetGuess}
+            disabled={!selectedPoint || isGuessConfirmed}
+          >
+            Reset point
+          </button>
+        </div>
         <p className="cta-note">
           {isGuessConfirmed
             ? 'Locked for today.'

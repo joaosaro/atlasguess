@@ -31,6 +31,15 @@ function ensureMarker(
   markerRef.current.setLatLng([point.lat, point.lng])
 }
 
+function clearMarker(map: any, markerRef: MutableRefObject<any>) {
+  if (!markerRef.current) {
+    return
+  }
+
+  map.removeLayer(markerRef.current)
+  markerRef.current = null
+}
+
 export function MapView({ disabled, selectedPoint, onGuess }: MapViewProps) {
   const mapElementRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<any>(null)
@@ -116,7 +125,12 @@ export function MapView({ disabled, selectedPoint, onGuess }: MapViewProps) {
   }, [])
 
   useEffect(() => {
-    if (!selectedPoint || !mapRef.current || !leafletRef.current) {
+    if (!mapRef.current || !leafletRef.current) {
+      return
+    }
+
+    if (!selectedPoint) {
+      clearMarker(mapRef.current, markerRef)
       return
     }
 
@@ -124,7 +138,10 @@ export function MapView({ disabled, selectedPoint, onGuess }: MapViewProps) {
   }, [selectedPoint])
 
   return (
-    <section className="interaction-area map-live" aria-label="2D map area">
+    <section
+      className={`interaction-area map-live ${disabled ? '' : 'is-aiming'}`}
+      aria-label="2D map area"
+    >
       <div className="map-overlay-left">
         <span className="placeholder-chip">2D map</span>
       </div>
