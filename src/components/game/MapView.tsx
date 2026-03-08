@@ -74,9 +74,14 @@ export function MapView({ disabled, selectedPoint, onGuess }: MapViewProps) {
       })
 
       leaflet
-        .tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '&copy; OpenStreetMap contributors',
-        })
+        .tileLayer(
+          'https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',
+          {
+            attribution:
+              '&copy; OpenStreetMap contributors &copy; CARTO',
+            subdomains: 'abcd',
+          },
+        )
         .addTo(map)
 
       map.on('click', (event: any) => {
