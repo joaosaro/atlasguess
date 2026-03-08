@@ -14,9 +14,7 @@ import { ViewToggle } from './ViewToggle'
 function iso2ToFlagEmoji(iso2: string): string {
   return iso2
     .toUpperCase()
-    .replace(/./g, (char) =>
-      String.fromCodePoint(127397 + char.charCodeAt(0)),
-    )
+    .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)))
 }
 
 export function GameShell() {

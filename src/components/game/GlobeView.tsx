@@ -85,10 +85,6 @@ export function GlobeView({
     const observer = new ResizeObserver((entries) => {
       const entry = entries[0]
 
-      if (!entry) {
-        return
-      }
-
       const nextWidth = Math.floor(entry.contentRect.width)
       const nextHeight = Math.floor(entry.contentRect.height)
 
@@ -114,7 +110,7 @@ export function GlobeView({
   )
 
   function handleGlobeClick(point: GlobeClickPoint) {
-    if (disabled || !point) {
+    if (disabled) {
       return
     }
 
@@ -124,9 +120,7 @@ export function GlobeView({
     })
   }
 
-  const canRenderGlobe = Boolean(
-    GlobeComponent && size.width > 0 && size.height > 0,
-  )
+  const RenderGlobeComponent = GlobeComponent
 
   return (
     <section className="interaction-area globe-live" aria-label="3D globe area">
@@ -141,8 +135,8 @@ export function GlobeView({
             : 'Click to place pin'}
       </p>
       <div ref={containerRef} className="globe-canvas">
-        {canRenderGlobe && GlobeComponent ? (
-          <GlobeComponent
+        {RenderGlobeComponent && size.width > 0 && size.height > 0 ? (
+          <RenderGlobeComponent
             ref={globeRef}
             width={size.width}
             height={size.height}

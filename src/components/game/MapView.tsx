@@ -10,9 +10,9 @@ interface MapViewProps {
 }
 
 function ensureMarker(
-  leaflet: typeof import('leaflet'),
-  map: import('leaflet').Map,
-  markerRef: MutableRefObject<import('leaflet').CircleMarker | null>,
+  leaflet: any,
+  map: any,
+  markerRef: MutableRefObject<any>,
   point: MapPoint,
 ) {
   if (!markerRef.current) {
@@ -33,11 +33,11 @@ function ensureMarker(
 
 export function MapView({ disabled, selectedPoint, onGuess }: MapViewProps) {
   const mapElementRef = useRef<HTMLDivElement | null>(null)
-  const mapRef = useRef<import('leaflet').Map | null>(null)
-  const markerRef = useRef<import('leaflet').CircleMarker | null>(null)
+  const mapRef = useRef<any>(null)
+  const markerRef = useRef<any>(null)
   const disabledRef = useRef(Boolean(disabled))
   const onGuessRef = useRef(onGuess)
-  const leafletRef = useRef<typeof import('leaflet') | null>(null)
+  const leafletRef = useRef<any>(null)
 
   useEffect(() => {
     disabledRef.current = Boolean(disabled)
@@ -51,19 +51,21 @@ export function MapView({ disabled, selectedPoint, onGuess }: MapViewProps) {
     let isDisposed = false
 
     async function createMap() {
-      if (!mapElementRef.current || mapRef.current) {
+      const mapElement = mapElementRef.current
+
+      if (!mapElement || mapRef.current) {
         return
       }
 
       const leaflet = await import('leaflet')
 
-      if (isDisposed || !mapElementRef.current) {
+      if (isDisposed) {
         return
       }
 
       leafletRef.current = leaflet
 
-      const map = leaflet.map(mapElementRef.current, {
+      const map = leaflet.map(mapElement, {
         center: [20, 0],
         zoom: 2,
         minZoom: 2,
@@ -77,7 +79,7 @@ export function MapView({ disabled, selectedPoint, onGuess }: MapViewProps) {
         })
         .addTo(map)
 
-      map.on('click', (event: import('leaflet').LeafletMouseEvent) => {
+      map.on('click', (event: any) => {
         if (disabledRef.current) {
           return
         }
@@ -122,7 +124,11 @@ export function MapView({ disabled, selectedPoint, onGuess }: MapViewProps) {
         <span className="placeholder-chip">2D map</span>
       </div>
       <p className="map-overlay-right">
-        {disabled ? 'Locked' : selectedPoint ? 'Pin ready' : 'Click to place pin'}
+        {disabled
+          ? 'Locked'
+          : selectedPoint
+            ? 'Pin ready'
+            : 'Click to place pin'}
       </p>
       <div ref={mapElementRef} className="map-canvas" />
     </section>

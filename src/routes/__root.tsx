@@ -12,8 +12,7 @@ export const Route = createRootRoute({
       { title: 'AtlasGuess' },
       {
         name: 'description',
-        content:
-          'AtlasGuess is a daily geography game with one guess per day.',
+        content: 'AtlasGuess is a daily geography game with one guess per day.',
       },
     ],
     links: [{ rel: 'stylesheet', href: appCss }],

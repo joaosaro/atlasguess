@@ -46,7 +46,9 @@ export function InfoPanel({
         {statusItems.map((item, index) => (
           <span
             key={item}
-            className={index === 1 ? 'status-pill status-pill-accent' : 'status-pill'}
+            className={
+              index === 1 ? 'status-pill status-pill-accent' : 'status-pill'
+            }
           >
             {item}
           </span>

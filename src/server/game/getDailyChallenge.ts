@@ -4,7 +4,9 @@ export interface DailyChallenge {
   targetCountryName: string
 }
 
-export async function getDailyChallenge(dayKey: string): Promise<DailyChallenge> {
+export async function getDailyChallenge(
+  dayKey: string,
+): Promise<DailyChallenge> {
   return {
     dayKey,
     targetCountryIsoA3: 'BRA',
