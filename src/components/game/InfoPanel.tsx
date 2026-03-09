@@ -5,6 +5,7 @@ interface InfoPanelProps {
   feedback: GuessFeedback | null
   selectedPoint: MapPoint | null
   isGuessConfirmed: boolean
+  isSubmittingGuess: boolean
   onConfirmGuess: () => void
   onResetGuess: () => void
   statusItems: string[]
@@ -15,12 +16,13 @@ export function InfoPanel({
   feedback,
   selectedPoint,
   isGuessConfirmed,
+  isSubmittingGuess,
   onConfirmGuess,
   onResetGuess,
   statusItems,
 }: InfoPanelProps) {
   const feedbackText = feedback
-    ? `${feedback.inside ? 'Inside' : 'Outside'} · ${feedback.distanceKm.toFixed(1)} km · ${feedback.direction}`
+    ? `${feedback.inside ? 'Correct' : 'Wrong'} · ${feedback.distanceKm.toFixed(1)} km · ${feedback.direction}`
     : 'No guess yet'
   const selectedPointText = selectedPoint
     ? `${selectedPoint.lat.toFixed(4)}, ${selectedPoint.lng.toFixed(4)}`
@@ -34,15 +36,19 @@ export function InfoPanel({
             type="button"
             className="cta-button"
             onClick={onConfirmGuess}
-            disabled={!selectedPoint || isGuessConfirmed}
+            disabled={!selectedPoint || isGuessConfirmed || isSubmittingGuess}
           >
-            {isGuessConfirmed ? 'Guess confirmed' : 'Confirm guess'}
+            {isGuessConfirmed
+              ? 'Guess confirmed'
+              : isSubmittingGuess
+                ? 'Confirming...'
+                : 'Confirm guess'}
           </button>
           <button
             type="button"
             className="cta-button cta-button-secondary"
             onClick={onResetGuess}
-            disabled={!selectedPoint || isGuessConfirmed}
+            disabled={!selectedPoint || isGuessConfirmed || isSubmittingGuess}
           >
             Reset point
           </button>

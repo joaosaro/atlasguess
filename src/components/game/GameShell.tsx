@@ -5,6 +5,10 @@ import {
   getStoredViewMode,
   setStoredViewMode,
 } from '../../lib/localStorage'
+import {
+  getDailyChallengeServerFn,
+  submitGuessServerFn,
+} from '../../server/game/functions'
 import type { GuessFeedback, MapPoint, ViewMode } from '../../types/game'
 import { GlobeView } from './GlobeView'
 import { InfoPanel } from './InfoPanel'
@@ -20,14 +24,15 @@ function iso2ToFlagEmoji(iso2: string): string {
 export function GameShell() {
   const [viewMode, setViewMode] = useState<ViewMode>('globe')
   const [clientUserId, setClientUserId] = useState('')
-  const [feedback] = useState<GuessFeedback | null>(null)
+  const [feedback, setFeedback] = useState<GuessFeedback | null>(null)
   const [selectedPoint, setSelectedPoint] = useState<MapPoint | null>(null)
   const [confirmedPoint, setConfirmedPoint] = useState<MapPoint | null>(null)
   const [isGuessConfirmed, setIsGuessConfirmed] = useState(false)
+  const [isSubmittingGuess, setIsSubmittingGuess] = useState(false)
+  const [targetCountry, setTargetCountry] = useState('Loading...')
+  const [targetCountryIso2, setTargetCountryIso2] = useState('BR')
 
   const dayKey = useMemo(() => computeLocalDayKey(), [])
-  const targetCountry = 'Brazil'
-  const targetCountryIso2 = 'BR'
   const targetCountryFlag = iso2ToFlagEmoji(targetCountryIso2)
   const hasGuessedToday = isGuessConfirmed
   const pointForPanel = confirmedPoint ?? selectedPoint
@@ -37,8 +42,27 @@ export function GameShell() {
       return
     }
 
-    setConfirmedPoint(selectedPoint)
-    setIsGuessConfirmed(true)
+    void (async () => {
+      setIsSubmittingGuess(true)
+
+      try {
+        const result = await submitGuessServerFn({
+          data: {
+            dayKey,
+            clientUserId,
+            lat: selectedPoint.lat,
+            lng: selectedPoint.lng,
+            viewMode,
+          },
+        })
+
+        setFeedback(result)
+        setConfirmedPoint(selectedPoint)
+        setIsGuessConfirmed(true)
+      } finally {
+        setIsSubmittingGuess(false)
+      }
+    })()
   }
 
   function handleResetGuess() {
@@ -48,12 +72,27 @@ export function GameShell() {
 
     setSelectedPoint(null)
     setConfirmedPoint(null)
+    setFeedback(null)
   }
 
   useEffect(() => {
     setViewMode(getStoredViewMode())
     setClientUserId(getOrCreateClientUserId())
   }, [])
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const challenge = await getDailyChallengeServerFn({ data: { dayKey } })
+
+        setTargetCountry(challenge.targetCountryName)
+        setTargetCountryIso2(challenge.targetCountryIso2)
+      } catch {
+        setTargetCountry('Unavailable')
+        setTargetCountryIso2('UN')
+      }
+    })()
+  }, [dayKey])
 
   useEffect(() => {
     setStoredViewMode(viewMode)
@@ -103,12 +142,17 @@ export function GameShell() {
             feedback={feedback}
             selectedPoint={pointForPanel}
             isGuessConfirmed={isGuessConfirmed}
+            isSubmittingGuess={isSubmittingGuess}
             onConfirmGuess={handleConfirmGuess}
             onResetGuess={handleResetGuess}
             statusItems={[
               `Day ${dayKey}`,
               hasGuessedToday ? 'Locked for today' : '1 guess available',
-              'Target visible',
+              feedback
+                ? feedback.inside
+                  ? 'Correct guess'
+                  : 'Wrong guess'
+                : 'Target visible',
             ]}
           />
         </section>

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { COUNTRY_CATALOG } from './countryCatalog'
+import { getCountryCatalog } from './countryCatalog'
 import { supabaseAdminRequest } from '../supabase/admin'
 
 export interface DailyChallenge {
@@ -16,12 +16,18 @@ interface DailyChallengeRow {
 
 const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
-function getDeterministicCountry(dayKey: string) {
+async function getDeterministicCountry(dayKey: string) {
+  const countryCatalog = await getCountryCatalog()
+
+  if (countryCatalog.length === 0) {
+    throw new Error('Country catalog is empty.')
+  }
+
   const seed = `atlasguess:v1:${dayKey}`
   const digest = createHash('sha256').update(seed).digest()
   const value = digest.readUInt32BE(0)
-  const index = value % COUNTRY_CATALOG.length
-  return COUNTRY_CATALOG[index]
+  const index = value % countryCatalog.length
+  return countryCatalog[index]
 }
 
 export async function getDailyChallenge(
@@ -51,7 +57,7 @@ export async function getDailyChallenge(
     }
   }
 
-  const pickedCountry = getDeterministicCountry(dayKey)
+  const pickedCountry = await getDeterministicCountry(dayKey)
   const insertedRows = await supabaseAdminRequest<DailyChallengeRow[]>({
     method: 'POST',
     path: 'daily_challenges',
