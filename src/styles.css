@@ -150,6 +150,40 @@ textarea {
   display: inline-block;
 }
 
+.prompt-loading-block {
+  display: inline-block;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(186, 199, 218, 0.45) 0%,
+    rgba(221, 229, 241, 0.92) 50%,
+    rgba(186, 199, 218, 0.45) 100%
+  );
+  background-size: 220% 100%;
+  animation: prompt-skeleton-shimmer 1.2s ease-in-out infinite;
+  vertical-align: -0.12em;
+}
+
+.prompt-loading-flag {
+  width: 1.8rem;
+  height: 1.05em;
+  margin-right: 0.35rem;
+}
+
+.prompt-loading-country {
+  width: clamp(8rem, 24vw, 12rem);
+  height: 1.05em;
+}
+
+@keyframes prompt-skeleton-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
 .prompt-help {
   margin: 0.6rem 0 0;
   color: var(--text-soft);

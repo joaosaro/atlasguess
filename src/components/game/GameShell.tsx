@@ -29,8 +29,9 @@ export function GameShell() {
   const [confirmedPoint, setConfirmedPoint] = useState<MapPoint | null>(null)
   const [isGuessConfirmed, setIsGuessConfirmed] = useState(false)
   const [isSubmittingGuess, setIsSubmittingGuess] = useState(false)
-  const [targetCountry, setTargetCountry] = useState('Loading...')
-  const [targetCountryIso2, setTargetCountryIso2] = useState('BR')
+  const [isChallengeLoading, setIsChallengeLoading] = useState(true)
+  const [targetCountry, setTargetCountry] = useState('')
+  const [targetCountryIso2, setTargetCountryIso2] = useState('')
 
   const dayKey = useMemo(() => computeLocalDayKey(), [])
   const targetCountryFlag = iso2ToFlagEmoji(targetCountryIso2)
@@ -83,13 +84,16 @@ export function GameShell() {
   useEffect(() => {
     void (async () => {
       try {
+        setIsChallengeLoading(true)
         const challenge = await getDailyChallengeServerFn({ data: { dayKey } })
 
         setTargetCountry(challenge.targetCountryName)
         setTargetCountryIso2(challenge.targetCountryIso2)
       } catch {
         setTargetCountry('Unavailable')
-        setTargetCountryIso2('UN')
+        setTargetCountryIso2('')
+      } finally {
+        setIsChallengeLoading(false)
       }
     })()
   }, [dayKey])
@@ -112,8 +116,27 @@ export function GameShell() {
         <section className="guess-prompt" aria-label="Current question">
           <p className="prompt-kicker">Today&apos;s Question</p>
           <p className="prompt-question">
-            Where is <span className="prompt-flag">{targetCountryFlag}</span>{' '}
-            <span className="prompt-country">{targetCountry}</span>?
+            Where is{' '}
+            {isChallengeLoading ? (
+              <>
+                <span
+                  className="prompt-loading-block prompt-loading-flag"
+                  aria-hidden="true"
+                />
+                <span
+                  className="prompt-loading-block prompt-loading-country"
+                  aria-hidden="true"
+                />
+              </>
+            ) : (
+              <>
+                {targetCountryIso2 ? (
+                  <span className="prompt-flag">{targetCountryFlag}</span>
+                ) : null}{' '}
+                <span className="prompt-country">{targetCountry}</span>
+              </>
+            )}
+            ?
           </p>
           <p className="prompt-help">
             {hasGuessedToday
