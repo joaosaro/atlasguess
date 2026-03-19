@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { computeLocalDayKey } from '../lib/dayKey'
 import {
+  getStoredDailyGuess,
+  setStoredDailyGuess,
+} from '../lib/localStorage'
+import {
   getDailyChallengeServerFn,
   submitGuessServerFn,
 } from '../server/functions'
@@ -38,6 +42,19 @@ export function useGameSession({
     setIsSubmittingGuess(false)
   }, [dayKey, overrideIso2])
 
+  useEffect(() => {
+    const storedGuess = getStoredDailyGuess(dayKey, clientUserId)
+
+    if (!storedGuess) {
+      return
+    }
+
+    setFeedback(storedGuess.feedback)
+    setSelectedPoint(storedGuess.confirmedPoint)
+    setConfirmedPoint(storedGuess.confirmedPoint)
+    setIsGuessConfirmed(true)
+  }, [clientUserId, dayKey])
+
   function handleResetGuess() {
     if (isGuessConfirmed) {
       return
@@ -71,6 +88,12 @@ export function useGameSession({
         setFeedback(result)
         setConfirmedPoint(selectedPoint)
         setIsGuessConfirmed(true)
+        setStoredDailyGuess({
+          clientUserId,
+          dayKey,
+          confirmedPoint: selectedPoint,
+          feedback: result,
+        })
       } finally {
         setIsSubmittingGuess(false)
       }
