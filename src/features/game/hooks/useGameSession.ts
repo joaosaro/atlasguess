@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { computeLocalDayKey } from '../lib/dayKey'
 import {
+  clearStoredDailyGuess,
   getStoredDailyGuess,
   setStoredDailyGuess,
 } from '../lib/localStorage'
 import {
   getDailyChallengeServerFn,
+  getGuessStatusServerFn,
   submitGuessServerFn,
 } from '../server/functions'
 import type { GuessFeedback, MapPoint, ViewMode } from '../types'
@@ -27,6 +29,7 @@ export function useGameSession({
   const [isGuessConfirmed, setIsGuessConfirmed] = useState(false)
   const [isSubmittingGuess, setIsSubmittingGuess] = useState(false)
   const [isChallengeLoading, setIsChallengeLoading] = useState(true)
+  const [isGuessStatusLoading, setIsGuessStatusLoading] = useState(true)
   const [targetCountry, setTargetCountry] = useState('')
   const [targetCountryIso2, setTargetCountryIso2] = useState('')
 
@@ -54,6 +57,47 @@ export function useGameSession({
     setConfirmedPoint(storedGuess.confirmedPoint)
     setIsGuessConfirmed(true)
   }, [clientUserId, dayKey])
+
+  useEffect(() => {
+    if (!clientUserId) {
+      return
+    }
+
+    void (async () => {
+      try {
+        setIsGuessStatusLoading(true)
+
+        const status = await getGuessStatusServerFn({
+          data: {
+            clientUserId,
+            dayKey,
+            overrideIso2,
+          },
+        })
+
+        if (!status.hasGuessed || !status.confirmedPoint || !status.feedback) {
+          clearStoredDailyGuess()
+          setFeedback(null)
+          setConfirmedPoint(null)
+          setIsGuessConfirmed(false)
+          return
+        }
+
+        setFeedback(status.feedback)
+        setSelectedPoint(status.confirmedPoint)
+        setConfirmedPoint(status.confirmedPoint)
+        setIsGuessConfirmed(true)
+        setStoredDailyGuess({
+          clientUserId,
+          dayKey,
+          confirmedPoint: status.confirmedPoint,
+          feedback: status.feedback,
+        })
+      } finally {
+        setIsGuessStatusLoading(false)
+      }
+    })()
+  }, [clientUserId, dayKey, overrideIso2])
 
   function handleResetGuess() {
     if (isGuessConfirmed) {
@@ -129,6 +173,7 @@ export function useGameSession({
     isGuessConfirmed,
     isSubmittingGuess,
     isChallengeLoading,
+    isGuessStatusLoading,
     targetCountry,
     targetCountryIso2,
     setSelectedPoint,
