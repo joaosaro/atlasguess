@@ -1,4 +1,4 @@
-import type { ViewMode } from '../types/game'
+import type { ViewMode } from '../types'
 
 export const STORAGE_KEYS = {
   clientUserId: 'atlasguess:clientUserId',

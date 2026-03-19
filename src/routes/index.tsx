@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { GameShell } from '../components/game/GameShell'
+import { GameShell } from '../features/game/components/GameShell'
 
 export const Route = createFileRoute('/')({
   component: Home,

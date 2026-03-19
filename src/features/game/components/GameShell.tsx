@@ -1,0 +1,212 @@
+import { useClientUserId } from '../hooks/useClientUserId'
+import { useGameSession } from '../hooks/useGameSession'
+import { useViewPreference } from '../hooks/useViewPreference'
+import type { MapPoint } from '../types'
+import { GlobeView } from './GlobeView'
+import { InfoPanel } from './InfoPanel'
+import { MapView } from './MapView'
+import { ViewToggle } from './ViewToggle'
+
+function iso2ToFlagEmoji(iso2: string): string {
+  return iso2
+    .toUpperCase()
+    .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)))
+}
+
+function formatDayLabel(dayKey: string): string {
+  const date = new Date(`${dayKey}T12:00:00`)
+
+  return new Intl.DateTimeFormat(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  }).format(date)
+}
+
+function formatPointLabel(point: MapPoint | null): string {
+  if (!point) {
+    return 'Place a pin to unlock actions'
+  }
+
+  return `${point.lat.toFixed(2)}°, ${point.lng.toFixed(2)}°`
+}
+
+export function GameShell() {
+  const clientUserId = useClientUserId()
+  const { viewMode, setViewMode } = useViewPreference()
+  const {
+    dayKey,
+    feedback,
+    selectedPoint,
+    pointForPanel,
+    hasGuessedToday,
+    isGuessConfirmed,
+    isSubmittingGuess,
+    isChallengeLoading,
+    targetCountry,
+    targetCountryIso2,
+    setSelectedPoint,
+    handleConfirmGuess,
+    handleResetGuess,
+  } = useGameSession({
+    clientUserId,
+    viewMode,
+  })
+
+  const targetCountryFlag = iso2ToFlagEmoji(targetCountryIso2)
+  const formattedDayLabel = formatDayLabel(dayKey)
+  const mobilePointLabel = formatPointLabel(pointForPanel)
+  const mobileActionTitle = hasGuessedToday
+    ? feedback?.inside
+      ? 'Direct hit'
+      : 'Guess locked for today'
+    : selectedPoint
+      ? 'Pin ready to submit'
+      : 'Place a pin'
+  const mobileActionBody = hasGuessedToday
+    ? feedback
+      ? feedback.inside
+        ? `${feedback.distanceKm.toFixed(1)} km · ${feedback.direction} · new round after 04:00 local`
+        : `${feedback.distanceKm.toFixed(1)} km ${feedback.direction} of the target · new round after 04:00 local`
+      : 'A new round opens after your next 04:00 local reset.'
+    : selectedPoint
+      ? mobilePointLabel
+      : 'Tap the globe or map. Your confirm controls stay docked here.'
+
+  return (
+    <main className="app-page">
+      <div className="app-frame">
+        <header className="app-header">
+          <div className="brand-lockup">
+            <img
+              src="/atlasguess-logo.svg"
+              alt="AtlasGuess logo"
+              className="brand-logo"
+              width="72"
+              height="72"
+            />
+            <div className="header-copy">
+              <p className="eyebrow">Daily Geography Game</p>
+              <h1 className="brand">AtlasGuess</h1>
+              <p className="brand-note">Cartographic daily challenge</p>
+            </div>
+          </div>
+          <ViewToggle mode={viewMode} onModeChange={setViewMode} />
+        </header>
+
+        <section className="guess-prompt" aria-label="Current question">
+          <div className="prompt-ornament" aria-hidden="true">
+            <span className="prompt-ornament-line" />
+            <span className="prompt-ornament-dot" />
+            <span className="prompt-ornament-line" />
+          </div>
+          <div className="prompt-meta" aria-label="Round details">
+            <span className="status-pill">Daily round</span>
+            <span className="status-pill">{formattedDayLabel}</span>
+            <span className="status-pill">Resets at 04:00 local</span>
+          </div>
+          <p className="prompt-kicker">Today&apos;s Question</p>
+          <p className="prompt-question">
+            Where is{' '}
+            {isChallengeLoading ? (
+              <>
+                <span
+                  className="prompt-loading-block prompt-loading-flag"
+                  aria-hidden="true"
+                />
+                <span
+                  className="prompt-loading-block prompt-loading-country"
+                  aria-hidden="true"
+                />
+              </>
+            ) : (
+              <>
+                {targetCountryIso2 ? (
+                  <span className="prompt-flag">{targetCountryFlag}</span>
+                ) : null}{' '}
+                <span className="prompt-country">{targetCountry}</span>
+              </>
+            )}
+            ?
+          </p>
+          <p className="prompt-help">
+            {hasGuessedToday
+              ? 'Your guess is locked. Come back after your next 04:00 local reset.'
+              : 'Place one pin on the globe or map, then lock in your only guess for today.'}
+          </p>
+        </section>
+
+        <section className="play-layout">
+          {viewMode === 'globe' ? (
+            <GlobeView
+              disabled={hasGuessedToday}
+              selectedPoint={selectedPoint}
+              onGuess={setSelectedPoint}
+            />
+          ) : (
+            <MapView
+              disabled={hasGuessedToday}
+              selectedPoint={selectedPoint}
+              onGuess={setSelectedPoint}
+            />
+          )}
+
+          <InfoPanel
+            dayKey={dayKey}
+            feedback={feedback}
+            selectedPoint={pointForPanel}
+            isGuessConfirmed={isGuessConfirmed}
+            isSubmittingGuess={isSubmittingGuess}
+            onConfirmGuess={handleConfirmGuess}
+            onResetGuess={handleResetGuess}
+            statusItems={[
+              'Today only',
+              hasGuessedToday ? 'Locked for today' : 'One guess available',
+              feedback
+                ? feedback.inside
+                  ? 'Inside target'
+                  : 'Outside target'
+                : selectedPoint
+                  ? 'Pin ready'
+                  : 'Awaiting pin',
+            ]}
+          />
+        </section>
+
+        <section className="mobile-action-bar" aria-label="Mobile guess actions">
+          <div className="mobile-action-panel">
+            <div className="mobile-action-copy" aria-live="polite">
+              <p className="mobile-action-kicker">{mobileActionTitle}</p>
+              <p className="mobile-action-text">{mobileActionBody}</p>
+            </div>
+
+            {hasGuessedToday ? (
+              <button type="button" className="cta-button" disabled>
+                Guess locked
+              </button>
+            ) : (
+              <div className="mobile-action-buttons">
+                <button
+                  type="button"
+                  className="cta-button cta-button-secondary"
+                  onClick={handleResetGuess}
+                  disabled={!selectedPoint || isSubmittingGuess}
+                >
+                  Clear pin
+                </button>
+                <button
+                  type="button"
+                  className="cta-button"
+                  onClick={handleConfirmGuess}
+                  disabled={!selectedPoint || isSubmittingGuess}
+                >
+                  {isSubmittingGuess ? 'Locking...' : 'Lock my guess'}
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
+    </main>
+  )
+}

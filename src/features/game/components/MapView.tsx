@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { MutableRefObject } from 'react'
 import 'leaflet/dist/leaflet.css'
-import type { MapPoint } from '../../types/game'
+import type { MapPoint } from '../types'
 
 interface MapViewProps {
   disabled?: boolean
@@ -143,14 +143,14 @@ export function MapView({ disabled, selectedPoint, onGuess }: MapViewProps) {
       aria-label="2D map area"
     >
       <div className="map-overlay-left">
-        <span className="placeholder-chip">2D map</span>
+        <span className="placeholder-chip">Planisphere</span>
       </div>
       <p className="map-overlay-right">
         {disabled
-          ? 'Locked'
+          ? 'Round sealed'
           : selectedPoint
-            ? 'Pin ready'
-            : 'Click to place pin'}
+            ? 'Pin on chart'
+            : 'Place pin on chart'}
       </p>
       <div ref={mapElementRef} className="map-canvas" />
     </section>

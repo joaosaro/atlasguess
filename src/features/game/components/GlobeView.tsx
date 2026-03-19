@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { MapPoint } from '../../types/game'
+import type { MapPoint } from '../types'
 
 interface GlobeViewProps {
   disabled?: boolean
@@ -128,14 +128,14 @@ export function GlobeView({
       aria-label="3D globe area"
     >
       <div className="map-overlay-left">
-        <span className="placeholder-chip">3D globe</span>
+        <span className="placeholder-chip">Orbital globe</span>
       </div>
       <p className="map-overlay-right">
         {disabled
-          ? 'Locked'
+          ? 'Round sealed'
           : selectedPoint
-            ? 'Pin ready'
-            : 'Click to place pin'}
+            ? 'Pin on globe'
+            : 'Place pin on globe'}
       </p>
       <div ref={containerRef} className="globe-canvas">
         {RenderGlobeComponent && size.width > 0 && size.height > 0 ? (
