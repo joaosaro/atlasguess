@@ -10,8 +10,8 @@ Non-goals: auth, leaderboard, social sharing, historical play, admin CMS.
 
 - UI shell exists (header, mode toggle, map/globe views, info panel).
 - Local interactions exist (select, confirm, reset).
-- Real backend game flow is not wired yet (still placeholder target).
-- Supabase migration is placeholder only.
+- Daily challenge selection is deterministic and server-side from `dayKey`.
+- Supabase should persist guesses only.
 
 ## 3) Architecture (Target)
 
@@ -26,7 +26,7 @@ Non-goals: auth, leaderboard, social sharing, historical play, admin CMS.
 
 - `getDailyChallenge(dayKey)`:
   - deterministic country for dayKey
-  - returns public challenge metadata (no polygons to client)
+  - returns public challenge metadata (no polygons to client, no DB lookup)
 - `getGuessStatus(dayKey, clientUserId)`:
   - locked/open + prior feedback if guessed
 - `submitGuess({ dayKey, clientUserId, lat, lng, tzOffsetMinutes })`:
@@ -45,18 +45,10 @@ Non-goals: auth, leaderboard, social sharing, historical play, admin CMS.
 
 ## 4) Database Plan (Supabase Postgres)
 
-### Table: `daily_challenges`
-
-- `day_key text primary key`
-- `country_iso2 text not null`
-- `country_name text not null`
-- `seed_version integer not null default 1`
-- `created_at timestamptz not null default now()`
-
 ### Table: `guesses`
 
 - `id uuid primary key default gen_random_uuid()`
-- `day_key text not null references daily_challenges(day_key)`
+- `day_key text not null`
 - `client_user_id uuid not null`
 - `guess_lat double precision not null`
 - `guess_lng double precision not null`
@@ -67,10 +59,6 @@ Non-goals: auth, leaderboard, social sharing, historical play, admin CMS.
 - `created_at timestamptz not null default now()`
 - Unique: `(day_key, client_user_id)`
 - Indexes: `(day_key)`, `(client_user_id)`, `(created_at)`
-
-### Optional analytics table (future-ready)
-
-- `daily_country_analytics(day_key, country_iso2, guesses_count, inside_count, updated_at)`
 
 ## 5) Daily Logic
 
@@ -85,7 +73,7 @@ Non-goals: auth, leaderboard, social sharing, historical play, admin CMS.
 - Seed input: `atlasguess:v1:${dayKey}`.
 - Hash (e.g. SHA-256), convert to stable integer.
 - Select index `hash % countryCount` from canonical ordered ISO list.
-- Persist in `daily_challenges` to freeze result for that dayKey.
+- Return result directly from server without DB persistence.
 
 ## 6) Geodata + Algorithms
 
@@ -182,7 +170,7 @@ Note: implementation guidance only, not legal advice.
 ## 10) Immediate Next Tasks (Recommended Order)
 
 1. Replace placeholder migration with real schema + unique constraints.
-2. Implement server functions (`getDailyChallenge`, `getGuessStatus`, `submitGuess`).
+2. Persist and enforce one guess per `client_user_id + day_key`.
 3. Add geodata loading/caching and point-in-polygon service.
 4. Wire UI to server data and lock state.
 5. Add consent banner and privacy/cookies pages.
