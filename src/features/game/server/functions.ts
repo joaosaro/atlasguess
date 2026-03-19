@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
+import { getCountryCatalog } from './countryCatalog'
 import { getDailyChallenge } from './getDailyChallenge'
 import { submitGuess } from './submitGuess'
 import type { SubmitGuessInput } from './submitGuess'
@@ -6,8 +7,23 @@ import type { SubmitGuessInput } from './submitGuess'
 export const getDailyChallengeServerFn = createServerFn({
   method: 'GET',
 })
-  .inputValidator((input: { dayKey: string }) => input)
-  .handler(async ({ data }) => getDailyChallenge(data.dayKey))
+  .inputValidator(
+    (input: { dayKey: string; overrideIso2?: string | null }) => input,
+  )
+  .handler(async ({ data }) =>
+    getDailyChallenge(data.dayKey, data.overrideIso2),
+  )
+
+export const getDevCountryCatalogServerFn = createServerFn({
+  method: 'GET',
+})
+  .handler(async () => {
+    if (process.env.NODE_ENV === 'production') {
+      return []
+    }
+
+    return getCountryCatalog()
+  })
 
 export const submitGuessServerFn = createServerFn({
   method: 'POST',

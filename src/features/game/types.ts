@@ -9,6 +9,11 @@ export interface CountryGeometry {
   coordinates: PolygonCoordinates | MultiPolygonCoordinates
 }
 
+export interface CountryOption {
+  iso2: string
+  name: string
+}
+
 export interface GuessFeedback {
   inside: boolean
   distanceKm: number

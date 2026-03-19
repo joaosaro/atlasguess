@@ -9,11 +9,13 @@ import type { GuessFeedback, MapPoint, ViewMode } from '../types'
 interface UseGameSessionOptions {
   clientUserId: string
   viewMode: ViewMode
+  overrideIso2?: string | null
 }
 
 export function useGameSession({
   clientUserId,
   viewMode,
+  overrideIso2,
 }: UseGameSessionOptions) {
   const [feedback, setFeedback] = useState<GuessFeedback | null>(null)
   const [selectedPoint, setSelectedPoint] = useState<MapPoint | null>(null)
@@ -27,6 +29,14 @@ export function useGameSession({
   const dayKey = useMemo(() => computeLocalDayKey(), [])
   const hasGuessedToday = isGuessConfirmed
   const pointForPanel = confirmedPoint ?? selectedPoint
+
+  useEffect(() => {
+    setFeedback(null)
+    setSelectedPoint(null)
+    setConfirmedPoint(null)
+    setIsGuessConfirmed(false)
+    setIsSubmittingGuess(false)
+  }, [dayKey, overrideIso2])
 
   function handleResetGuess() {
     if (isGuessConfirmed) {
@@ -54,6 +64,7 @@ export function useGameSession({
             lat: selectedPoint.lat,
             lng: selectedPoint.lng,
             viewMode,
+            overrideIso2,
           },
         })
 
@@ -70,7 +81,9 @@ export function useGameSession({
     void (async () => {
       try {
         setIsChallengeLoading(true)
-        const challenge = await getDailyChallengeServerFn({ data: { dayKey } })
+        const challenge = await getDailyChallengeServerFn({
+          data: { dayKey, overrideIso2 },
+        })
 
         setTargetCountry(challenge.targetCountryName)
         setTargetCountryIso2(challenge.targetCountryIso2)
@@ -81,7 +94,7 @@ export function useGameSession({
         setIsChallengeLoading(false)
       }
     })()
-  }, [dayKey])
+  }, [dayKey, overrideIso2])
 
   return {
     dayKey,

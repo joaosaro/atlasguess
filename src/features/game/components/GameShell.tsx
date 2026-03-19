@@ -1,4 +1,5 @@
 import { useClientUserId } from '../hooks/useClientUserId'
+import { useDevCountryOverride } from '../hooks/useDevCountryOverride'
 import { useGameSession } from '../hooks/useGameSession'
 import { useViewPreference } from '../hooks/useViewPreference'
 import type { MapPoint } from '../types'
@@ -24,6 +25,8 @@ function formatPointLabel(point: MapPoint | null): string {
 export function GameShell() {
   const clientUserId = useClientUserId()
   const { viewMode, setViewMode } = useViewPreference()
+  const { isDev, overrideIso2, setOverrideIso2, countryOptions } =
+    useDevCountryOverride()
   const {
     dayKey,
     feedback,
@@ -41,6 +44,7 @@ export function GameShell() {
   } = useGameSession({
     clientUserId,
     viewMode,
+    overrideIso2,
   })
 
   const targetCountryFlag = iso2ToFlagEmoji(targetCountryIso2)
@@ -230,6 +234,27 @@ export function GameShell() {
             )}
           </div>
         </section>
+
+        {isDev ? (
+          <section className="dev-country-override">
+            <label className="dev-country-label" htmlFor="dev-country-select">
+              Dev target override
+            </label>
+            <select
+              id="dev-country-select"
+              className="dev-country-select"
+              value={overrideIso2}
+              onChange={(event) => setOverrideIso2(event.target.value)}
+            >
+              <option value="">Daily target</option>
+              {countryOptions.map((country) => (
+                <option key={country.iso2} value={country.iso2}>
+                  {country.name}
+                </option>
+              ))}
+            </select>
+          </section>
+        ) : null}
       </div>
     </main>
   )

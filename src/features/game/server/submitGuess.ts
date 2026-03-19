@@ -7,6 +7,7 @@ export interface SubmitGuessInput {
   lat: number
   lng: number
   viewMode: 'globe' | 'map'
+  overrideIso2?: string | null
 }
 
 export interface SubmitGuessResult {
@@ -73,7 +74,7 @@ export async function submitGuess(
   input: SubmitGuessInput,
 ): Promise<SubmitGuessResult> {
   const { lat, lng } = input
-  const challenge = await getDailyChallenge(input.dayKey)
+  const challenge = await getDailyChallenge(input.dayKey, input.overrideIso2)
   const countryFeature = await getCountryFeatureByIso2(challenge.targetCountryIso2)
 
   if (!countryFeature) {

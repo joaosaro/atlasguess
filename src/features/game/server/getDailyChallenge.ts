@@ -8,6 +8,7 @@ export interface DailyChallenge {
 }
 
 const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+const IS_PRODUCTION = process.env.NODE_ENV === 'production'
 
 async function getDeterministicCountry(dayKey: string) {
   const countryCatalog = await getCountryCatalog()
@@ -23,18 +24,30 @@ async function getDeterministicCountry(dayKey: string) {
   return countryCatalog[index]
 }
 
+async function getOverrideCountry(overrideIso2: string) {
+  const countryCatalog = await getCountryCatalog()
+  return countryCatalog.find((country) => country.iso2 === overrideIso2) ?? null
+}
+
 export async function getDailyChallenge(
   dayKey: string,
+  overrideIso2?: string | null,
 ): Promise<DailyChallenge> {
   if (!DAY_KEY_PATTERN.test(dayKey)) {
     throw new Error('Invalid dayKey format. Expected YYYY-MM-DD.')
   }
 
-  const pickedCountry = await getDeterministicCountry(dayKey)
+  const normalizedOverride = overrideIso2?.trim().toUpperCase() ?? null
+  const pickedCountry =
+    !IS_PRODUCTION && normalizedOverride
+      ? await getOverrideCountry(normalizedOverride)
+      : null
+
+  const resolvedCountry = pickedCountry ?? (await getDeterministicCountry(dayKey))
 
   return {
     dayKey,
-    targetCountryIso2: pickedCountry.iso2,
-    targetCountryName: pickedCountry.name,
+    targetCountryIso2: resolvedCountry.iso2,
+    targetCountryName: resolvedCountry.name,
   }
 }
