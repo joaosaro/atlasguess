@@ -163,12 +163,13 @@ export function GlobeView({
     const midLat = (selectedPoint.lat + revealPoint.lat) / 2
     const midLng = (selectedPoint.lng + revealPoint.lng) / 2
     const altitude =
-      distanceKm !== null && distanceKm < 500 ? 0.65 : distanceKm !== null && distanceKm < 2000 ? 0.85 : 1.05
+      distanceKm !== null && distanceKm < 500
+        ? 0.65
+        : distanceKm !== null && distanceKm < 2000
+          ? 0.85
+          : 1.05
 
-    globeRef.current.pointOfView(
-      { lat: midLat, lng: midLng, altitude },
-      1100,
-    )
+    globeRef.current.pointOfView({ lat: midLat, lng: midLng, altitude }, 1100)
   }, [distanceKm, revealPoint, selectedPoint])
 
   const RenderGlobeComponent = GlobeComponent

@@ -126,27 +126,27 @@ export function GameShell() {
 
         <section className="play-layout">
           <div className="play-stage">
-          {viewMode === 'globe' ? (
-            <GlobeView
-              disabled={hasGuessedToday}
-              selectedPoint={selectedPoint}
-              revealPoint={feedback?.targetPoint ?? null}
-              distanceKm={feedback?.distanceKm ?? null}
-              isCorrect={feedback?.inside ?? null}
-              revealGeometry={feedback?.targetGeometry ?? null}
-              onGuess={setSelectedPoint}
-            />
-          ) : (
-            <MapView
-              disabled={hasGuessedToday}
-              selectedPoint={selectedPoint}
-              revealPoint={feedback?.targetPoint ?? null}
-              distanceKm={feedback?.distanceKm ?? null}
-              isCorrect={feedback?.inside ?? null}
-              revealGeometry={feedback?.targetGeometry ?? null}
-              onGuess={setSelectedPoint}
-            />
-          )}
+            {viewMode === 'globe' ? (
+              <GlobeView
+                disabled={hasGuessedToday}
+                selectedPoint={selectedPoint}
+                revealPoint={feedback?.targetPoint ?? null}
+                distanceKm={feedback?.distanceKm ?? null}
+                isCorrect={feedback?.inside ?? null}
+                revealGeometry={feedback?.targetGeometry ?? null}
+                onGuess={setSelectedPoint}
+              />
+            ) : (
+              <MapView
+                disabled={hasGuessedToday}
+                selectedPoint={selectedPoint}
+                revealPoint={feedback?.targetPoint ?? null}
+                distanceKm={feedback?.distanceKm ?? null}
+                isCorrect={feedback?.inside ?? null}
+                revealGeometry={feedback?.targetGeometry ?? null}
+                onGuess={setSelectedPoint}
+              />
+            )}
 
             <section
               className="desktop-action-bar"
@@ -201,7 +201,10 @@ export function GameShell() {
           />
         </section>
 
-        <section className="mobile-action-bar" aria-label="Mobile guess actions">
+        <section
+          className="mobile-action-bar"
+          aria-label="Mobile guess actions"
+        >
           <div className="mobile-action-panel">
             <div className="mobile-action-copy" aria-live="polite">
               <p className="mobile-action-kicker">{mobileActionTitle}</p>

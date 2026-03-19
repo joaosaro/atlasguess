@@ -43,7 +43,8 @@ export async function getDailyChallenge(
       ? await getOverrideCountry(normalizedOverride)
       : null
 
-  const resolvedCountry = pickedCountry ?? (await getDeterministicCountry(dayKey))
+  const resolvedCountry =
+    pickedCountry ?? (await getDeterministicCountry(dayKey))
 
   return {
     dayKey,

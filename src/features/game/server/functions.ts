@@ -16,14 +16,13 @@ export const getDailyChallengeServerFn = createServerFn({
 
 export const getDevCountryCatalogServerFn = createServerFn({
   method: 'GET',
-})
-  .handler(async () => {
-    if (process.env.NODE_ENV === 'production') {
-      return []
-    }
+}).handler(async () => {
+  if (process.env.NODE_ENV === 'production') {
+    return []
+  }
 
-    return getCountryCatalog()
-  })
+  return getCountryCatalog()
+})
 
 export const submitGuessServerFn = createServerFn({
   method: 'POST',

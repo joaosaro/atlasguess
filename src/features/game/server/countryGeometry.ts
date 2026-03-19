@@ -1,7 +1,6 @@
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon'
 import { point as turfPoint } from '@turf/helpers'
+import countryGeometryRaw from '../../../../data/ne_110m_admin_0_countries.geojson?raw'
 
 type RingCoordinates = ReadonlyArray<readonly [number, number]>
 type PolygonCoordinates = ReadonlyArray<RingCoordinates>
@@ -29,7 +28,8 @@ interface FeatureCollection {
   }>
 }
 
-let countryFeatureCachePromise: Promise<Map<string, CountryFeature>> | null = null
+let countryFeatureCachePromise: Promise<Map<string, CountryFeature>> | null =
+  null
 const BORDER_EPSILON = 1e-9
 
 function isIso2(value: string): boolean {
@@ -37,9 +37,7 @@ function isIso2(value: string): boolean {
 }
 
 async function loadCountryFeatures(): Promise<Map<string, CountryFeature>> {
-  const filePath = join(process.cwd(), 'data', 'ne_110m_admin_0_countries.geojson')
-  const raw = await readFile(filePath, 'utf-8')
-  const parsed = JSON.parse(raw) as FeatureCollection
+  const parsed = JSON.parse(countryGeometryRaw) as FeatureCollection
 
   const features = new Map<string, CountryFeature>()
 
@@ -459,7 +457,7 @@ function getNearestPointOnSegment(
   }
 
   const projection = clamp(
-    (-(startX * segmentX + startY * segmentY)) / segmentLengthSquared,
+    -(startX * segmentX + startY * segmentY) / segmentLengthSquared,
     0,
     1,
   )

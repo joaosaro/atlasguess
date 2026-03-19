@@ -140,14 +140,24 @@ export function InfoPanel({
               {feedback ? (feedback.inside ? 'Inside' : 'Outside') : 'Pending'}
             </p>
           </div>
-          <div className="result-metrics" role="list" aria-label="Guess feedback">
+          <div
+            className="result-metrics"
+            role="list"
+            aria-label="Guess feedback"
+          >
             <div className="result-metric" role="listitem">
               <span className="detail-label">Distance</span>
-              <strong>{feedback ? `${feedback.distanceKm.toFixed(1)} km` : 'Awaiting guess'}</strong>
+              <strong>
+                {feedback
+                  ? `${feedback.distanceKm.toFixed(1)} km`
+                  : 'Awaiting guess'}
+              </strong>
             </div>
             <div className="result-metric" role="listitem">
               <span className="detail-label">Direction</span>
-              <strong>{feedback ? feedback.direction : 'Awaiting guess'}</strong>
+              <strong>
+                {feedback ? feedback.direction : 'Awaiting guess'}
+              </strong>
             </div>
           </div>
           <p className="result-lock-note">{lockMessage}</p>
@@ -156,7 +166,8 @@ export function InfoPanel({
         <section className="detail-card detail-card-soft info-card info-card-format">
           <p className="detail-label">Round format</p>
           <p className="detail-value detail-value-soft">
-            One target country. One confirmed guess. Reset at 04:00 in your local time.
+            One target country. One confirmed guess. Reset at 04:00 in your
+            local time.
           </p>
         </section>
       </div>

@@ -36,7 +36,12 @@ function toDegrees(radians: number): number {
   return (radians * 180) / Math.PI
 }
 
-function getDistanceKm(fromLat: number, fromLng: number, toLat: number, toLng: number) {
+function getDistanceKm(
+  fromLat: number,
+  fromLng: number,
+  toLat: number,
+  toLng: number,
+) {
   const earthRadiusKm = 6371
   const dLat = toRadians(toLat - fromLat)
   const dLng = toRadians(toLng - fromLng)
@@ -79,12 +84,12 @@ export async function submitGuess(
 ): Promise<SubmitGuessResult> {
   const { lat, lng } = input
   const challenge = await getDailyChallenge(input.dayKey, input.overrideIso2)
-  const countryFeature = await getCountryFeatureByIso2(challenge.targetCountryIso2)
+  const countryFeature = await getCountryFeatureByIso2(
+    challenge.targetCountryIso2,
+  )
 
   if (!countryFeature) {
-    throw new Error(
-      `No polygon found for ISO2 ${challenge.targetCountryIso2}.`,
-    )
+    throw new Error(`No polygon found for ISO2 ${challenge.targetCountryIso2}.`)
   }
 
   const inside = isPointInsideCountry(lat, lng, countryFeature)
@@ -95,12 +100,7 @@ export async function submitGuess(
       }
     : getNearestCountryBoundaryPoint(lat, lng, countryFeature)
 
-  const distanceKm = getDistanceKm(
-    lat,
-    lng,
-    targetPoint.lat,
-    targetPoint.lng,
-  )
+  const distanceKm = getDistanceKm(lat, lng, targetPoint.lat, targetPoint.lng)
   const direction = inside
     ? 'On target'
     : getCompassDirection(lat, lng, targetPoint.lat, targetPoint.lng)
