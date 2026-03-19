@@ -90,6 +90,23 @@ textarea {
   gap: var(--space-4);
 }
 
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.brand-logo {
+  width: clamp(58px, 8vw, 72px);
+  height: auto;
+  flex-shrink: 0;
+  border-radius: 22px;
+  box-shadow:
+    0 18px 34px rgba(23, 44, 85, 0.14),
+    0 2px 0 rgba(255, 255, 255, 0.9) inset;
+}
+
 .header-copy {
   min-width: 0;
 }
@@ -610,6 +627,10 @@ textarea {
   .app-header {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .brand-lockup {
+    gap: 0.75rem;
   }
 
   .footnote {

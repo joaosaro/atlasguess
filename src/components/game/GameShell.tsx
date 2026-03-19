@@ -22,7 +22,7 @@ function iso2ToFlagEmoji(iso2: string): string {
 }
 
 export function GameShell() {
-  const [viewMode, setViewMode] = useState<ViewMode>('globe')
+  const [viewMode, setViewMode] = useState<ViewMode>(() => getStoredViewMode())
   const [clientUserId, setClientUserId] = useState('')
   const [feedback, setFeedback] = useState<GuessFeedback | null>(null)
   const [selectedPoint, setSelectedPoint] = useState<MapPoint | null>(null)
@@ -106,9 +106,18 @@ export function GameShell() {
     <main className="app-page">
       <div className="app-frame">
         <header className="app-header">
-          <div className="header-copy">
+          <div className="brand-lockup">
+            <img
+              src="/atlasguess-logo.svg"
+              alt="AtlasGuess logo"
+              className="brand-logo"
+              width="72"
+              height="72"
+            />
+            <div className="header-copy">
             <p className="eyebrow">Daily Geography Game</p>
             <h1 className="brand">AtlasGuess</h1>
+            </div>
           </div>
           <ViewToggle mode={viewMode} onModeChange={setViewMode} />
         </header>

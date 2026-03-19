@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="ocean" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0a84ff" />
-      <stop offset="1" stop-color="#0054c8" />
+    <linearGradient id="favicon-ocean" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7fd6ff" />
+      <stop offset="52%" stop-color="#0a84ff" />
+      <stop offset="100%" stop-color="#0058cc" />
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="14" fill="#eef4ff" />
-  <circle cx="32" cy="32" r="22" fill="url(#ocean)" />
-  <path
-    d="M10 32h44M32 10c-7 6-7 38 0 44M32 10c7 6 7 38 0 44M16 22c5 3 27 3 32 0M16 42c5-3 27-3 32 0"
-    fill="none"
-    stroke="#d7ecff"
-    stroke-linecap="round"
-    stroke-width="2"
-  />
+  <rect width="64" height="64" rx="15" fill="#f4f8ff" />
+  <circle cx="30" cy="34" r="19" fill="url(#favicon-ocean)" />
+  <ellipse cx="30" cy="34" rx="12.5" ry="19" fill="none" stroke="#d8f1ff" stroke-width="1.8" opacity="0.92" />
+  <ellipse cx="30" cy="34" rx="5.5" ry="19" fill="none" stroke="#d8f1ff" stroke-width="1.5" opacity="0.88" />
+  <path d="M11 34h38M14 24c5 2.8 10.8 4.1 16 4.1 5.6 0 11.3-1.3 16-4.1M14 44c5-2.8 10.8-4.1 16-4.1 5.6 0 11.3 1.3 16 4.1" fill="none" stroke="#d8f1ff" stroke-width="1.8" stroke-linecap="round" opacity="0.92" />
+  <path d="M39 18c0-6.3 4.7-11 10.8-11 6.2 0 10.9 4.7 10.9 11 0 8-10.9 20.1-10.9 20.1S39 26 39 18Z" fill="#ff6a3d" />
+  <circle cx="49.8" cy="18" r="3.9" fill="#fff7f2" />
+  <circle cx="49.8" cy="18" r="1.5" fill="#ff6a3d" />
 </svg>

@@ -7,11 +7,11 @@ export const STORAGE_KEYS = {
 
 export function getStoredViewMode(): ViewMode {
   if (typeof window === 'undefined') {
-    return 'globe'
+    return 'map'
   }
 
   const value = window.localStorage.getItem(STORAGE_KEYS.viewMode)
-  return value === 'map' ? 'map' : 'globe'
+  return value === 'globe' || value === 'map' ? value : 'map'
 }
 
 export function setStoredViewMode(viewMode: ViewMode): void {

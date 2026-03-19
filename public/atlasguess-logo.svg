@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+  <title id="title">AtlasGuess logo</title>
+  <desc id="desc">A globe with a locator pin over the Atlantic.</desc>
+  <defs>
+    <linearGradient id="atlasguess-ocean" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7fd6ff" />
+      <stop offset="50%" stop-color="#0a84ff" />
+      <stop offset="100%" stop-color="#0058cc" />
+    </linearGradient>
+    <linearGradient id="atlasguess-land" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1ec28b" />
+      <stop offset="100%" stop-color="#0f8d69" />
+    </linearGradient>
+  </defs>
+  <rect width="160" height="160" rx="36" fill="#f4f8ff" />
+  <circle cx="80" cy="80" r="56" fill="url(#atlasguess-ocean)" />
+  <ellipse cx="80" cy="80" rx="38" ry="56" fill="none" stroke="#d8f1ff" stroke-width="3.5" opacity="0.9" />
+  <ellipse cx="80" cy="80" rx="18" ry="56" fill="none" stroke="#d8f1ff" stroke-width="3" opacity="0.85" />
+  <path d="M24 80h112M31 52c14 7 32 11 49 11 18 0 35-4 49-11M31 108c14-7 32-11 49-11 18 0 35 4 49 11" fill="none" stroke="#d8f1ff" stroke-width="3" stroke-linecap="round" opacity="0.92" />
+  <path d="M58 49c9-2 20 5 22 14 1 5-1 10-5 12-6 4-12 0-14-4-3-7-4-18-3-22ZM96 93c6-5 14-3 18 3 3 5 2 12-2 16-5 5-14 5-20 0-3-3-3-13 4-19Z" fill="url(#atlasguess-land)" opacity="0.95" />
+  <path d="M101 41c0-12 9-21 21-21s21 9 21 21c0 15-21 38-21 38S101 56 101 41Z" fill="#ff6a3d" />
+  <circle cx="122" cy="41" r="7.5" fill="#fff7f2" />
+  <circle cx="122" cy="41" r="3" fill="#ff6a3d" />
+</svg>
