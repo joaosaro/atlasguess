@@ -1,4 +1,8 @@
-import { getCountryFeatureByIso2, getCountryReferencePoint, isPointInsideCountry } from './countryGeometry'
+import {
+  getCountryFeatureByIso2,
+  getNearestCountryBoundaryPoint,
+  isPointInsideCountry,
+} from './countryGeometry'
 import { getDailyChallenge } from './getDailyChallenge'
 
 export interface SubmitGuessInput {
@@ -84,13 +88,12 @@ export async function submitGuess(
   }
 
   const inside = isPointInsideCountry(lat, lng, countryFeature)
-  const referencePoint = getCountryReferencePoint(countryFeature)
   const targetPoint = inside
     ? {
         lat,
         lng,
       }
-    : referencePoint
+    : getNearestCountryBoundaryPoint(lat, lng, countryFeature)
 
   const distanceKm = getDistanceKm(
     lat,

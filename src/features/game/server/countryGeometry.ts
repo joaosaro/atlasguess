@@ -412,3 +412,132 @@ export function getCountryReferencePoint(countryFeature: CountryFeature) {
     lng: point.lng,
   }
 }
+
+function normalizeLongitudeDelta(deltaLng: number): number {
+  if (deltaLng > 180) {
+    return deltaLng - 360
+  }
+
+  if (deltaLng < -180) {
+    return deltaLng + 360
+  }
+
+  return deltaLng
+}
+
+function normalizeLongitudeAround(lng: number, referenceLng: number): number {
+  return referenceLng + normalizeLongitudeDelta(lng - referenceLng)
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value))
+}
+
+function getNearestPointOnSegment(
+  lat: number,
+  lng: number,
+  start: readonly [number, number],
+  end: readonly [number, number],
+) {
+  const cosLat = Math.max(Math.cos((lat * Math.PI) / 180), 0.01)
+  const startLng = normalizeLongitudeAround(start[0], lng)
+  const endLng = normalizeLongitudeAround(end[0], lng)
+  const startX = (startLng - lng) * cosLat
+  const startY = start[1] - lat
+  const endX = (endLng - lng) * cosLat
+  const endY = end[1] - lat
+  const segmentX = endX - startX
+  const segmentY = endY - startY
+  const segmentLengthSquared = segmentX * segmentX + segmentY * segmentY
+
+  if (segmentLengthSquared <= BORDER_EPSILON) {
+    return {
+      lat: start[1],
+      lng: startLng,
+      distanceSquared: startX * startX + startY * startY,
+    }
+  }
+
+  const projection = clamp(
+    (-(startX * segmentX + startY * segmentY)) / segmentLengthSquared,
+    0,
+    1,
+  )
+  const nearestX = startX + segmentX * projection
+  const nearestY = startY + segmentY * projection
+
+  return {
+    lat: lat + nearestY,
+    lng: lng + nearestX / cosLat,
+    distanceSquared: nearestX * nearestX + nearestY * nearestY,
+  }
+}
+
+function getNearestBoundaryPointInRing(
+  lat: number,
+  lng: number,
+  ring: RingCoordinates,
+) {
+  let bestPoint: { lat: number; lng: number; distanceSquared: number } | null =
+    null
+
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const candidate = getNearestPointOnSegment(lat, lng, ring[j], ring[i])
+
+    if (!bestPoint || candidate.distanceSquared < bestPoint.distanceSquared) {
+      bestPoint = candidate
+    }
+  }
+
+  return bestPoint
+}
+
+function getNormalizedLongitude(lng: number): number {
+  if (lng > 180) {
+    return ((lng + 180) % 360) - 180
+  }
+
+  if (lng < -180) {
+    return ((lng - 180) % 360) + 180
+  }
+
+  return lng
+}
+
+export function getNearestCountryBoundaryPoint(
+  lat: number,
+  lng: number,
+  countryFeature: CountryFeature,
+) {
+  const polygons =
+    countryFeature.geometry.type === 'Polygon'
+      ? [countryFeature.geometry.coordinates]
+      : countryFeature.geometry.coordinates
+
+  let bestPoint: { lat: number; lng: number; distanceSquared: number } | null =
+    null
+
+  for (const polygon of polygons) {
+    for (const ring of polygon) {
+      const candidate = getNearestBoundaryPointInRing(lat, lng, ring)
+
+      if (!candidate) {
+        continue
+      }
+
+      if (!bestPoint || candidate.distanceSquared < bestPoint.distanceSquared) {
+        bestPoint = candidate
+      }
+    }
+  }
+
+  if (!bestPoint) {
+    const fallbackPoint = getCountryReferencePoint(countryFeature)
+    return fallbackPoint
+  }
+
+  return {
+    lat: bestPoint.lat,
+    lng: getNormalizedLongitude(bestPoint.lng),
+  }
+}
