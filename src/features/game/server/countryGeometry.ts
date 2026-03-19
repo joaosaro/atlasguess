@@ -1,5 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import booleanPointInPolygon from '@turf/boolean-point-in-polygon'
+import { point as turfPoint } from '@turf/helpers'
 
 type RingCoordinates = ReadonlyArray<readonly [number, number]>
 type PolygonCoordinates = ReadonlyArray<RingCoordinates>
@@ -213,6 +215,160 @@ function collectBoundsFromPolygon(
   }
 }
 
+function getRingArea(ring: RingCoordinates): number {
+  let area = 0
+
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [lngI, latI] = ring[i]
+    const [lngJ, latJ] = ring[j]
+    area += lngJ * latI - lngI * latJ
+  }
+
+  return area / 2
+}
+
+function getPolygonArea(polygon: PolygonCoordinates): number {
+  const outerArea = Math.abs(getRingArea(polygon[0] ?? []))
+  const holesArea = polygon
+    .slice(1)
+    .reduce((total, ring) => total + Math.abs(getRingArea(ring)), 0)
+
+  return Math.max(0, outerArea - holesArea)
+}
+
+function getLargestPolygon(countryFeature: CountryFeature): PolygonCoordinates {
+  if (countryFeature.geometry.type === 'Polygon') {
+    return countryFeature.geometry.coordinates
+  }
+
+  let largestPolygon = countryFeature.geometry.coordinates[0]
+  let largestArea = getPolygonArea(largestPolygon)
+
+  for (let i = 1; i < countryFeature.geometry.coordinates.length; i++) {
+    const polygon = countryFeature.geometry.coordinates[i]
+    const area = getPolygonArea(polygon)
+
+    if (area > largestArea) {
+      largestPolygon = polygon
+      largestArea = area
+    }
+  }
+
+  return largestPolygon
+}
+
+function getPolygonBounds(polygon: PolygonCoordinates) {
+  const bounds = {
+    minLat: Number.POSITIVE_INFINITY,
+    maxLat: Number.NEGATIVE_INFINITY,
+    minLng: Number.POSITIVE_INFINITY,
+    maxLng: Number.NEGATIVE_INFINITY,
+  }
+
+  collectBoundsFromPolygon(polygon, bounds)
+  return bounds
+}
+
+function getRingCentroid(ring: RingCoordinates) {
+  let areaFactor = 0
+  let lngSum = 0
+  let latSum = 0
+
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [lngI, latI] = ring[i]
+    const [lngJ, latJ] = ring[j]
+    const cross = lngJ * latI - lngI * latJ
+    areaFactor += cross
+    lngSum += (lngJ + lngI) * cross
+    latSum += (latJ + latI) * cross
+  }
+
+  if (Math.abs(areaFactor) <= BORDER_EPSILON) {
+    return null
+  }
+
+  return {
+    lng: lngSum / (3 * areaFactor),
+    lat: latSum / (3 * areaFactor),
+  }
+}
+
+function getRingAveragePoint(ring: RingCoordinates) {
+  if (ring.length === 0) {
+    return null
+  }
+
+  const total = ring.reduce(
+    (accumulator, [lng, lat]) => ({
+      lng: accumulator.lng + lng,
+      lat: accumulator.lat + lat,
+    }),
+    { lng: 0, lat: 0 },
+  )
+
+  return {
+    lng: total.lng / ring.length,
+    lat: total.lat / ring.length,
+  }
+}
+
+function findInteriorPointInPolygon(polygon: PolygonCoordinates) {
+  const bounds = getPolygonBounds(polygon)
+  const outerRing = polygon[0] ?? []
+  const candidatePoints = [
+    {
+      lng: (bounds.minLng + bounds.maxLng) / 2,
+      lat: (bounds.minLat + bounds.maxLat) / 2,
+    },
+    getRingCentroid(outerRing),
+    getRingAveragePoint(outerRing),
+  ].filter((point): point is { lng: number; lat: number } => point !== null)
+
+  for (const point of candidatePoints) {
+    if (isPointInPolygon(point.lat, point.lng, polygon)) {
+      return point
+    }
+  }
+
+  const columns = 12
+  const rows = 12
+  const lngStep = (bounds.maxLng - bounds.minLng) / (columns + 1)
+  const latStep = (bounds.maxLat - bounds.minLat) / (rows + 1)
+  let bestPoint: { lng: number; lat: number } | null = null
+  let bestScore = Number.POSITIVE_INFINITY
+  const centerLng = (bounds.minLng + bounds.maxLng) / 2
+  const centerLat = (bounds.minLat + bounds.maxLat) / 2
+
+  for (let row = 1; row <= rows; row++) {
+    for (let column = 1; column <= columns; column++) {
+      const point = {
+        lng: bounds.minLng + lngStep * column,
+        lat: bounds.minLat + latStep * row,
+      }
+
+      if (!isPointInPolygon(point.lat, point.lng, polygon)) {
+        continue
+      }
+
+      const score =
+        Math.abs(point.lng - centerLng) + Math.abs(point.lat - centerLat)
+
+      if (score < bestScore) {
+        bestPoint = point
+        bestScore = score
+      }
+    }
+  }
+
+  if (bestPoint) {
+    return bestPoint
+  }
+
+  return outerRing[0]
+    ? { lng: outerRing[0][0], lat: outerRing[0][1] }
+    : { lng: 0, lat: 0 }
+}
+
 export async function getCountryCatalogFromGeometry() {
   const features = await getCountryFeatureCache()
 
@@ -234,33 +390,25 @@ export function isPointInsideCountry(
   lng: number,
   countryFeature: CountryFeature,
 ): boolean {
-  if (countryFeature.geometry.type === 'Polygon') {
-    return isPointInPolygon(lat, lng, countryFeature.geometry.coordinates)
-  }
-
-  return countryFeature.geometry.coordinates.some((polygon) =>
-    isPointInPolygon(lat, lng, polygon),
+  return booleanPointInPolygon(
+    turfPoint([lng, lat]),
+    {
+      type: 'Feature',
+      properties: {},
+      geometry: countryFeature.geometry,
+    },
+    {
+      ignoreBoundary: false,
+    },
   )
 }
 
 export function getCountryReferencePoint(countryFeature: CountryFeature) {
-  const bounds = {
-    minLat: Number.POSITIVE_INFINITY,
-    maxLat: Number.NEGATIVE_INFINITY,
-    minLng: Number.POSITIVE_INFINITY,
-    maxLng: Number.NEGATIVE_INFINITY,
-  }
-
-  if (countryFeature.geometry.type === 'Polygon') {
-    collectBoundsFromPolygon(countryFeature.geometry.coordinates, bounds)
-  } else {
-    for (const polygon of countryFeature.geometry.coordinates) {
-      collectBoundsFromPolygon(polygon, bounds)
-    }
-  }
+  const largestPolygon = getLargestPolygon(countryFeature)
+  const point = findInteriorPointInPolygon(largestPolygon)
 
   return {
-    lat: (bounds.minLat + bounds.maxLat) / 2,
-    lng: (bounds.minLng + bounds.maxLng) / 2,
+    lat: point.lat,
+    lng: point.lng,
   }
 }

@@ -199,12 +199,25 @@ export function MapView({
       }
     }
 
-    if (!revealPoint || !selectedPoint) {
+    const isSameRevealPoint =
+      Boolean(revealPoint) &&
+      Boolean(selectedPoint) &&
+      revealPoint.lat === selectedPoint.lat &&
+      revealPoint.lng === selectedPoint.lng
+
+    if (!revealPoint || !selectedPoint || isSameRevealPoint) {
       clearMarker(map, revealMarkerRef)
 
       if (revealLineRef.current) {
         map.removeLayer(revealLineRef.current)
         revealLineRef.current = null
+      }
+
+      if (selectedPoint && isSameRevealPoint) {
+        map.flyTo([selectedPoint.lat, selectedPoint.lng], 4, {
+          animate: true,
+          duration: 0.9,
+        })
       }
 
       return

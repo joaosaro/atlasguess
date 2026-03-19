@@ -85,25 +85,28 @@ export async function submitGuess(
 
   const inside = isPointInsideCountry(lat, lng, countryFeature)
   const referencePoint = getCountryReferencePoint(countryFeature)
+  const targetPoint = inside
+    ? {
+        lat,
+        lng,
+      }
+    : referencePoint
 
   const distanceKm = getDistanceKm(
     lat,
     lng,
-    referencePoint.lat,
-    referencePoint.lng,
+    targetPoint.lat,
+    targetPoint.lng,
   )
-  const direction = getCompassDirection(
-    lat,
-    lng,
-    referencePoint.lat,
-    referencePoint.lng,
-  )
+  const direction = inside
+    ? 'On target'
+    : getCompassDirection(lat, lng, targetPoint.lat, targetPoint.lng)
 
   return {
     inside,
     distanceKm: Number(distanceKm.toFixed(1)),
     direction,
-    targetPoint: referencePoint,
+    targetPoint,
     targetGeometry: countryFeature.geometry,
   }
 }
