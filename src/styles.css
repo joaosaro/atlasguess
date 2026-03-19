@@ -182,14 +182,6 @@ textarea {
   box-shadow: 0 0 0 5px rgba(198, 149, 94, 0.12);
 }
 
-.prompt-meta {
-  margin-bottom: 0.9rem;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
-}
-
 .prompt-kicker {
   margin: 0;
   font-size: 0.74rem;
@@ -321,6 +313,10 @@ textarea {
 .play-layout {
   display: grid;
   gap: var(--space-4);
+}
+
+.play-stage {
+  position: relative;
 }
 
 .interaction-area {
@@ -556,6 +552,21 @@ textarea {
   gap: var(--space-4);
 }
 
+.info-panel-top {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.info-panel-grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 1fr;
+}
+
+.info-card {
+  min-width: 0;
+}
+
 .status-row-side {
   margin-bottom: 0;
 }
@@ -643,6 +654,10 @@ textarea {
 
 .cta-wrap-top {
   margin-bottom: 0;
+}
+
+.desktop-action-bar {
+  display: none;
 }
 
 .cta-actions {
@@ -873,8 +888,75 @@ textarea {
 
 @media (min-width: 980px) {
   .play-layout {
-    grid-template-columns: minmax(0, 1fr) 320px;
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: var(--space-5);
+  }
+
+  .interaction-area {
+    min-height: clamp(520px, 74vh, 860px);
+  }
+
+  .desktop-action-bar {
+    position: absolute;
+    right: 0;
+    bottom: 1.1rem;
+    left: 0;
+    z-index: 4;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .desktop-action-buttons {
+    display: grid;
+    grid-template-columns: minmax(180px, 0.92fr) minmax(220px, 1.08fr);
+    gap: 0.75rem;
+  }
+
+  .desktop-action-bar .cta-button,
+  .desktop-action-buttons {
+    pointer-events: auto;
+  }
+
+  .desktop-action-bar .cta-button {
+    min-width: 220px;
+    box-shadow: 0 18px 40px rgba(22, 24, 19, 0.18);
+  }
+
+  .cta-wrap-top {
+    display: none;
+  }
+
+  .info-panel {
+    gap: var(--space-5);
+    padding: var(--space-6);
+  }
+
+  .info-panel-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .status-row-side {
+    order: 2;
+  }
+
+  .info-panel-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .info-card-hero {
+    grid-column: span 2;
+  }
+
+  .info-card-feedback {
+    grid-column: span 2;
+  }
+
+  .info-card-format {
+    grid-column: span 2;
   }
 }
 

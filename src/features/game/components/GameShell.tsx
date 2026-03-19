@@ -13,16 +13,6 @@ function iso2ToFlagEmoji(iso2: string): string {
     .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)))
 }
 
-function formatDayLabel(dayKey: string): string {
-  const date = new Date(`${dayKey}T12:00:00`)
-
-  return new Intl.DateTimeFormat(undefined, {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-  }).format(date)
-}
-
 function formatPointLabel(point: MapPoint | null): string {
   if (!point) {
     return 'Place a pin to unlock actions'
@@ -54,7 +44,6 @@ export function GameShell() {
   })
 
   const targetCountryFlag = iso2ToFlagEmoji(targetCountryIso2)
-  const formattedDayLabel = formatDayLabel(dayKey)
   const mobilePointLabel = formatPointLabel(pointForPanel)
   const mobileActionTitle = hasGuessedToday
     ? feedback?.inside
@@ -100,11 +89,6 @@ export function GameShell() {
             <span className="prompt-ornament-dot" />
             <span className="prompt-ornament-line" />
           </div>
-          <div className="prompt-meta" aria-label="Round details">
-            <span className="status-pill">Daily round</span>
-            <span className="status-pill">{formattedDayLabel}</span>
-            <span className="status-pill">Resets at 04:00 local</span>
-          </div>
           <p className="prompt-kicker">Today&apos;s Question</p>
           <p className="prompt-question">
             Where is{' '}
@@ -137,19 +121,51 @@ export function GameShell() {
         </section>
 
         <section className="play-layout">
-          {viewMode === 'globe' ? (
-            <GlobeView
-              disabled={hasGuessedToday}
-              selectedPoint={selectedPoint}
-              onGuess={setSelectedPoint}
-            />
-          ) : (
-            <MapView
-              disabled={hasGuessedToday}
-              selectedPoint={selectedPoint}
-              onGuess={setSelectedPoint}
-            />
-          )}
+          <div className="play-stage">
+            {viewMode === 'globe' ? (
+              <GlobeView
+                disabled={hasGuessedToday}
+                selectedPoint={selectedPoint}
+                onGuess={setSelectedPoint}
+              />
+            ) : (
+              <MapView
+                disabled={hasGuessedToday}
+                selectedPoint={selectedPoint}
+                onGuess={setSelectedPoint}
+              />
+            )}
+
+            <section
+              className="desktop-action-bar"
+              aria-label="Desktop guess actions"
+            >
+              {hasGuessedToday ? (
+                <button type="button" className="cta-button" disabled>
+                  Guess locked
+                </button>
+              ) : (
+                <div className="desktop-action-buttons">
+                  <button
+                    type="button"
+                    className="cta-button cta-button-secondary"
+                    onClick={handleResetGuess}
+                    disabled={!selectedPoint || isSubmittingGuess}
+                  >
+                    Clear pin
+                  </button>
+                  <button
+                    type="button"
+                    className="cta-button"
+                    onClick={handleConfirmGuess}
+                    disabled={!selectedPoint || isSubmittingGuess}
+                  >
+                    {isSubmittingGuess ? 'Locking...' : 'Lock my guess'}
+                  </button>
+                </div>
+              )}
+            </section>
+          </div>
 
           <InfoPanel
             dayKey={dayKey}

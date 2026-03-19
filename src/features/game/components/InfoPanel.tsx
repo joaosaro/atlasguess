@@ -60,41 +60,43 @@ export function InfoPanel({
 
   return (
     <aside className="info-panel" aria-live="polite">
-      <div className="panel-intro">
-        <p className="panel-kicker">Your Guess</p>
-        <h2 className="panel-heading">{resultTitle}</h2>
-        <p className="panel-copy">{resultBody}</p>
-      </div>
-
-      <section className="cta-wrap cta-wrap-top">
-        <div className="cta-actions">
-          <button
-            type="button"
-            className="cta-button"
-            onClick={onConfirmGuess}
-            disabled={!selectedPoint || isGuessConfirmed || isSubmittingGuess}
-          >
-            {isGuessConfirmed
-              ? 'Guess locked'
-              : isSubmittingGuess
-                ? 'Locking...'
-                : 'Lock my guess'}
-          </button>
-          <button
-            type="button"
-            className="cta-button cta-button-secondary"
-            onClick={onResetGuess}
-            disabled={!selectedPoint || isGuessConfirmed || isSubmittingGuess}
-          >
-            Clear pin
-          </button>
+      <div className="info-panel-top">
+        <div className="panel-intro">
+          <p className="panel-kicker">Your Guess</p>
+          <h2 className="panel-heading">{resultTitle}</h2>
+          <p className="panel-copy">{resultBody}</p>
         </div>
-        <p className="cta-note">
-          {isGuessConfirmed
-            ? 'Today is complete. A new round unlocks after your next 04:00 local reset.'
-            : 'Once you lock in your guess, the round is over for today.'}
-        </p>
-      </section>
+
+        <section className="cta-wrap cta-wrap-top">
+          <div className="cta-actions">
+            <button
+              type="button"
+              className="cta-button"
+              onClick={onConfirmGuess}
+              disabled={!selectedPoint || isGuessConfirmed || isSubmittingGuess}
+            >
+              {isGuessConfirmed
+                ? 'Guess locked'
+                : isSubmittingGuess
+                  ? 'Locking...'
+                  : 'Lock my guess'}
+            </button>
+            <button
+              type="button"
+              className="cta-button cta-button-secondary"
+              onClick={onResetGuess}
+              disabled={!selectedPoint || isGuessConfirmed || isSubmittingGuess}
+            >
+              Clear pin
+            </button>
+          </div>
+          <p className="cta-note">
+            {isGuessConfirmed
+              ? 'Today is complete. A new round unlocks after your next 04:00 local reset.'
+              : 'Once you lock in your guess, the round is over for today.'}
+          </p>
+        </section>
+      </div>
 
       <section className="status-row status-row-side" aria-label="Game status">
         {statusItems.map((item, index) => (
@@ -109,53 +111,55 @@ export function InfoPanel({
         ))}
       </section>
 
-      <section className={resultAccent}>
-        <div className="result-hero-mark" aria-hidden="true">
-          {resultIcon}
-        </div>
-        <div className="result-hero-copy">
-          <p className="result-hero-kicker">{resultBadge}</p>
-          <h3 className="result-hero-title">{resultTitle}</h3>
-          <p className="result-hero-text">{resultBody}</p>
-        </div>
-      </section>
+      <div className="info-panel-grid">
+        <section className={`${resultAccent} info-card info-card-hero`}>
+          <div className="result-hero-mark" aria-hidden="true">
+            {resultIcon}
+          </div>
+          <div className="result-hero-copy">
+            <p className="result-hero-kicker">{resultBadge}</p>
+            <h3 className="result-hero-title">{resultTitle}</h3>
+            <p className="result-hero-text">{resultBody}</p>
+          </div>
+        </section>
 
-      <section className="detail-card">
-        <p className="detail-label">Challenge day</p>
-        <p className="detail-value">{dayKey}</p>
-      </section>
+        <section className="detail-card info-card info-card-day">
+          <p className="detail-label">Challenge day</p>
+          <p className="detail-value">{dayKey}</p>
+        </section>
 
-      <section className="detail-card">
-        <p className="detail-label">Placed pin</p>
-        <p className="detail-value">{selectedPointText}</p>
-      </section>
+        <section className="detail-card info-card info-card-pin">
+          <p className="detail-label">Placed pin</p>
+          <p className="detail-value">{selectedPointText}</p>
+        </section>
 
-      <section className={verdictClassName}>
-        <div className="result-card-head">
-          <p className="detail-label">Feedback</p>
-          <p className="result-verdict">
-            {feedback ? (feedback.inside ? 'Inside' : 'Outside') : 'Pending'}
+        <section className={`${verdictClassName} info-card info-card-feedback`}>
+          <div className="result-card-head">
+            <p className="detail-label">Feedback</p>
+            <p className="result-verdict">
+              {feedback ? (feedback.inside ? 'Inside' : 'Outside') : 'Pending'}
+            </p>
+          </div>
+          <div className="result-metrics" role="list" aria-label="Guess feedback">
+            <div className="result-metric" role="listitem">
+              <span className="detail-label">Distance</span>
+              <strong>{feedback ? `${feedback.distanceKm.toFixed(1)} km` : 'Awaiting guess'}</strong>
+            </div>
+            <div className="result-metric" role="listitem">
+              <span className="detail-label">Direction</span>
+              <strong>{feedback ? feedback.direction : 'Awaiting guess'}</strong>
+            </div>
+          </div>
+          <p className="result-lock-note">{lockMessage}</p>
+        </section>
+
+        <section className="detail-card detail-card-soft info-card info-card-format">
+          <p className="detail-label">Round format</p>
+          <p className="detail-value detail-value-soft">
+            One target country. One confirmed guess. Reset at 04:00 in your local time.
           </p>
-        </div>
-        <div className="result-metrics" role="list" aria-label="Guess feedback">
-          <div className="result-metric" role="listitem">
-            <span className="detail-label">Distance</span>
-            <strong>{feedback ? `${feedback.distanceKm.toFixed(1)} km` : 'Awaiting guess'}</strong>
-          </div>
-          <div className="result-metric" role="listitem">
-            <span className="detail-label">Direction</span>
-            <strong>{feedback ? feedback.direction : 'Awaiting guess'}</strong>
-          </div>
-        </div>
-        <p className="result-lock-note">{lockMessage}</p>
-      </section>
-
-      <section className="detail-card detail-card-soft">
-        <p className="detail-label">Round format</p>
-        <p className="detail-value detail-value-soft">
-          One target country. One confirmed guess. Reset at 04:00 in your local time.
-        </p>
-      </section>
+        </section>
+      </div>
     </aside>
   )
 }
