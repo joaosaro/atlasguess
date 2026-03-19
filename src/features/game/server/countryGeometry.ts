@@ -28,6 +28,7 @@ interface FeatureCollection {
 }
 
 let countryFeatureCachePromise: Promise<Map<string, CountryFeature>> | null = null
+const BORDER_EPSILON = 1e-9
 
 function isIso2(value: string): boolean {
   return /^[A-Z]{2}$/.test(value)
@@ -119,6 +120,55 @@ function isPointInRing(
   return inside
 }
 
+function isPointOnSegment(
+  lat: number,
+  lng: number,
+  segmentStart: readonly [number, number],
+  segmentEnd: readonly [number, number],
+): boolean {
+  const [startLng, startLat] = segmentStart
+  const [endLng, endLat] = segmentEnd
+  const crossProduct =
+    (lng - startLng) * (endLat - startLat) -
+    (lat - startLat) * (endLng - startLng)
+
+  if (Math.abs(crossProduct) > BORDER_EPSILON) {
+    return false
+  }
+
+  const dotProduct =
+    (lng - startLng) * (endLng - startLng) +
+    (lat - startLat) * (endLat - startLat)
+
+  if (dotProduct < -BORDER_EPSILON) {
+    return false
+  }
+
+  const squaredLength =
+    (endLng - startLng) * (endLng - startLng) +
+    (endLat - startLat) * (endLat - startLat)
+
+  if (dotProduct - squaredLength > BORDER_EPSILON) {
+    return false
+  }
+
+  return true
+}
+
+function isPointOnRingBoundary(
+  lat: number,
+  lng: number,
+  ring: RingCoordinates,
+): boolean {
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    if (isPointOnSegment(lat, lng, ring[j], ring[i])) {
+      return true
+    }
+  }
+
+  return false
+}
+
 function isPointInPolygon(
   lat: number,
   lng: number,
@@ -126,12 +176,20 @@ function isPointInPolygon(
 ): boolean {
   const outerRing = polygon[0]
 
+  if (isPointOnRingBoundary(lat, lng, outerRing)) {
+    return true
+  }
+
   if (!isPointInRing(lat, lng, outerRing)) {
     return false
   }
 
   for (let i = 1; i < polygon.length; i++) {
     const hole = polygon[i]
+
+    if (isPointOnRingBoundary(lat, lng, hole)) {
+      return true
+    }
 
     if (isPointInRing(lat, lng, hole)) {
       return false

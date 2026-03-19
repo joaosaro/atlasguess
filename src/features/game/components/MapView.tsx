@@ -1,13 +1,15 @@
 import { useEffect, useRef } from 'react'
 import type { MutableRefObject } from 'react'
 import 'leaflet/dist/leaflet.css'
-import type { MapPoint } from '../types'
+import type { CountryGeometry, MapPoint } from '../types'
 
 interface MapViewProps {
   disabled?: boolean
   selectedPoint: MapPoint | null
   revealPoint: MapPoint | null
+  revealGeometry: CountryGeometry | null
   distanceKm: number | null
+  isCorrect: boolean | null
   onGuess: (point: MapPoint) => void
 }
 
@@ -53,7 +55,9 @@ export function MapView({
   disabled,
   selectedPoint,
   revealPoint,
+  revealGeometry,
   distanceKm,
+  isCorrect,
   onGuess,
 }: MapViewProps) {
   const mapElementRef = useRef<HTMLDivElement | null>(null)
@@ -61,6 +65,7 @@ export function MapView({
   const markerRef = useRef<any>(null)
   const revealMarkerRef = useRef<any>(null)
   const revealLineRef = useRef<any>(null)
+  const revealGeometryRef = useRef<any>(null)
   const disabledRef = useRef(Boolean(disabled))
   const onGuessRef = useRef(onGuess)
   const leafletRef = useRef<any>(null)
@@ -138,6 +143,7 @@ export function MapView({
       markerRef.current = null
       revealMarkerRef.current = null
       revealLineRef.current = null
+      revealGeometryRef.current = null
       mapRef.current?.remove()
       mapRef.current = null
     }
@@ -163,6 +169,35 @@ export function MapView({
 
     const leaflet = leafletRef.current
     const map = mapRef.current
+
+    if (!revealGeometry) {
+      if (revealGeometryRef.current) {
+        map.removeLayer(revealGeometryRef.current)
+        revealGeometryRef.current = null
+      }
+    } else {
+      const feature = {
+        type: 'Feature',
+        properties: {},
+        geometry: revealGeometry,
+      }
+
+      if (!revealGeometryRef.current) {
+        revealGeometryRef.current = leaflet
+          .geoJSON(feature, {
+            style: {
+              color: '#c6955e',
+              weight: 1.5,
+              fillColor: '#c6955e',
+              fillOpacity: 0.24,
+            },
+          })
+          .addTo(map)
+      } else {
+        revealGeometryRef.current.clearLayers()
+        revealGeometryRef.current.addData(feature)
+      }
+    }
 
     if (!revealPoint || !selectedPoint) {
       clearMarker(map, revealMarkerRef)
@@ -207,6 +242,14 @@ export function MapView({
       revealLineRef.current.setLatLngs(lineLatLngs)
     }
 
+    revealLineRef.current.bindTooltip(`${distanceKm?.toFixed(1) ?? '0.0'} km`, {
+      permanent: true,
+      direction: 'center',
+      className: 'map-line-distance-tooltip',
+      offset: [0, 0],
+    })
+    revealLineRef.current.openTooltip()
+
     const bounds = leaflet.latLngBounds(lineLatLngs)
     map.fitBounds(bounds, {
       animate: true,
@@ -214,7 +257,7 @@ export function MapView({
       padding: [48, 48],
       maxZoom: getRevealMaxZoom(distanceKm ?? Number.POSITIVE_INFINITY),
     })
-  }, [distanceKm, revealPoint, selectedPoint])
+  }, [distanceKm, revealGeometry, revealPoint, selectedPoint])
 
   return (
     <section

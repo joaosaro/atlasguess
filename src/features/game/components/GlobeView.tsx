@@ -1,12 +1,14 @@
 import type { ComponentType } from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { MapPoint } from '../types'
+import type { CountryGeometry, MapPoint } from '../types'
 
 interface GlobeViewProps {
   disabled?: boolean
   selectedPoint: MapPoint | null
   revealPoint: MapPoint | null
+  revealGeometry: CountryGeometry | null
   distanceKm: number | null
+  isCorrect: boolean | null
   onGuess: (point: MapPoint) => void
 }
 
@@ -43,7 +45,9 @@ export function GlobeView({
   disabled,
   selectedPoint,
   revealPoint,
+  revealGeometry,
   distanceKm,
+  isCorrect,
   onGuess,
 }: GlobeViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -132,6 +136,14 @@ export function GlobeView({
     ]
   }, [revealPoint, selectedPoint])
 
+  const polygonsData = useMemo(() => {
+    if (!revealGeometry) {
+      return []
+    }
+
+    return [{ geometry: revealGeometry }]
+  }, [revealGeometry])
+
   function handleGlobeClick(point: GlobeClickPoint) {
     if (disabled) {
       return
@@ -206,6 +218,12 @@ export function GlobeView({
             arcDashGap={0.25}
             arcDashAnimateTime={900}
             arcStroke={0.8}
+            polygonsData={polygonsData}
+            polygonGeoJsonGeometry="geometry"
+            polygonCapColor={() => 'rgba(198, 149, 94, 0.6)'}
+            polygonSideColor={() => 'rgba(198, 149, 94, 0.15)'}
+            polygonStrokeColor={() => '#c6955e'}
+            polygonAltitude={0.012}
             onGlobeClick={handleGlobeClick}
           />
         ) : (

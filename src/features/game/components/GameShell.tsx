@@ -128,6 +128,8 @@ export function GameShell() {
               selectedPoint={selectedPoint}
               revealPoint={feedback?.targetPoint ?? null}
               distanceKm={feedback?.distanceKm ?? null}
+              isCorrect={feedback?.inside ?? null}
+              revealGeometry={feedback?.targetGeometry ?? null}
               onGuess={setSelectedPoint}
             />
           ) : (
@@ -136,6 +138,8 @@ export function GameShell() {
               selectedPoint={selectedPoint}
               revealPoint={feedback?.targetPoint ?? null}
               distanceKm={feedback?.distanceKm ?? null}
+              isCorrect={feedback?.inside ?? null}
+              revealGeometry={feedback?.targetGeometry ?? null}
               onGuess={setSelectedPoint}
             />
           )}

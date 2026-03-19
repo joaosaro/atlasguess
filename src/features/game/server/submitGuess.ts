@@ -17,6 +17,10 @@ export interface SubmitGuessResult {
     lat: number
     lng: number
   }
+  targetGeometry: {
+    type: 'Polygon' | 'MultiPolygon'
+    coordinates: unknown
+  }
 }
 
 function toRadians(degrees: number): number {
@@ -99,5 +103,6 @@ export async function submitGuess(
     distanceKm: Number(distanceKm.toFixed(1)),
     direction,
     targetPoint: referencePoint,
+    targetGeometry: countryFeature.geometry,
   }
 }

@@ -479,6 +479,22 @@ textarea {
   align-items: center;
 }
 
+.map-line-distance-tooltip {
+  background: rgba(255, 251, 246, 0.92);
+  border: 1px solid rgba(62, 56, 43, 0.16);
+  border-radius: 999px;
+  box-shadow: 0 8px 18px rgba(22, 24, 19, 0.12);
+  color: #1b1d17;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  padding: 0.22rem 0.55rem;
+}
+
+.map-line-distance-tooltip::before {
+  display: none;
+}
+
 .globe-placeholder {
   background:
     radial-gradient(
@@ -1047,4 +1063,5 @@ textarea {
     grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
     gap: 0.6rem;
   }
+
 }
