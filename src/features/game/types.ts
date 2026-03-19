@@ -4,6 +4,7 @@ export interface GuessFeedback {
   inside: boolean
   distanceKm: number
   direction: string
+  targetPoint: MapPoint
 }
 
 export interface MapPoint {

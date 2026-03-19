@@ -13,6 +13,10 @@ export interface SubmitGuessResult {
   inside: boolean
   distanceKm: number
   direction: string
+  targetPoint: {
+    lat: number
+    lng: number
+  }
 }
 
 function toRadians(degrees: number): number {
@@ -94,5 +98,6 @@ export async function submitGuess(
     inside,
     distanceKm: Number(distanceKm.toFixed(1)),
     direction,
+    targetPoint: referencePoint,
   }
 }

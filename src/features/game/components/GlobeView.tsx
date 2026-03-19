@@ -5,6 +5,8 @@ import type { MapPoint } from '../types'
 interface GlobeViewProps {
   disabled?: boolean
   selectedPoint: MapPoint | null
+  revealPoint: MapPoint | null
+  distanceKm: number | null
   onGuess: (point: MapPoint) => void
 }
 
@@ -40,6 +42,8 @@ function getAdaptiveAltitude(width: number, height: number): number {
 export function GlobeView({
   disabled,
   selectedPoint,
+  revealPoint,
+  distanceKm,
   onGuess,
 }: GlobeViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -105,9 +109,28 @@ export function GlobeView({
   }, [])
 
   const pointsData = useMemo(
-    () => (selectedPoint ? [selectedPoint] : []),
-    [selectedPoint],
+    () =>
+      [
+        selectedPoint ? { ...selectedPoint, kind: 'guess' as const } : null,
+        revealPoint ? { ...revealPoint, kind: 'target' as const } : null,
+      ].filter(Boolean),
+    [revealPoint, selectedPoint],
   )
+
+  const arcsData = useMemo(() => {
+    if (!selectedPoint || !revealPoint) {
+      return []
+    }
+
+    return [
+      {
+        startLat: selectedPoint.lat,
+        startLng: selectedPoint.lng,
+        endLat: revealPoint.lat,
+        endLng: revealPoint.lng,
+      },
+    ]
+  }, [revealPoint, selectedPoint])
 
   function handleGlobeClick(point: GlobeClickPoint) {
     if (disabled) {
@@ -119,6 +142,22 @@ export function GlobeView({
       lng: Number(point.lng.toFixed(6)),
     })
   }
+
+  useEffect(() => {
+    if (!globeRef.current || !selectedPoint || !revealPoint) {
+      return
+    }
+
+    const midLat = (selectedPoint.lat + revealPoint.lat) / 2
+    const midLng = (selectedPoint.lng + revealPoint.lng) / 2
+    const altitude =
+      distanceKm !== null && distanceKm < 500 ? 0.65 : distanceKm !== null && distanceKm < 2000 ? 0.85 : 1.05
+
+    globeRef.current.pointOfView(
+      { lat: midLat, lng: midLng, altitude },
+      1100,
+    )
+  }, [distanceKm, revealPoint, selectedPoint])
 
   const RenderGlobeComponent = GlobeComponent
 
@@ -154,7 +193,19 @@ export function GlobeView({
             pointLng="lng"
             pointAltitude={0.01}
             pointRadius={0.7}
-            pointColor={() => '#0a84ff'}
+            pointColor={(point: { kind: 'guess' | 'target' }) =>
+              point.kind === 'target' ? '#c6955e' : '#0f6e78'
+            }
+            arcsData={arcsData}
+            arcStartLat="startLat"
+            arcStartLng="startLng"
+            arcEndLat="endLat"
+            arcEndLng="endLng"
+            arcColor={() => ['#0f6e78', '#c6955e']}
+            arcDashLength={0.55}
+            arcDashGap={0.25}
+            arcDashAnimateTime={900}
+            arcStroke={0.8}
             onGlobeClick={handleGlobeClick}
           />
         ) : (

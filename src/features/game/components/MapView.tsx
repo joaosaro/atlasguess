@@ -6,6 +6,8 @@ import type { MapPoint } from '../types'
 interface MapViewProps {
   disabled?: boolean
   selectedPoint: MapPoint | null
+  revealPoint: MapPoint | null
+  distanceKm: number | null
   onGuess: (point: MapPoint) => void
 }
 
@@ -40,10 +42,25 @@ function clearMarker(map: any, markerRef: MutableRefObject<any>) {
   markerRef.current = null
 }
 
-export function MapView({ disabled, selectedPoint, onGuess }: MapViewProps) {
+function getRevealMaxZoom(distanceKm: number): number {
+  if (distanceKm <= 120) return 6
+  if (distanceKm <= 350) return 5
+  if (distanceKm <= 1200) return 4
+  return 3
+}
+
+export function MapView({
+  disabled,
+  selectedPoint,
+  revealPoint,
+  distanceKm,
+  onGuess,
+}: MapViewProps) {
   const mapElementRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<any>(null)
   const markerRef = useRef<any>(null)
+  const revealMarkerRef = useRef<any>(null)
+  const revealLineRef = useRef<any>(null)
   const disabledRef = useRef(Boolean(disabled))
   const onGuessRef = useRef(onGuess)
   const leafletRef = useRef<any>(null)
@@ -119,6 +136,8 @@ export function MapView({ disabled, selectedPoint, onGuess }: MapViewProps) {
     return () => {
       isDisposed = true
       markerRef.current = null
+      revealMarkerRef.current = null
+      revealLineRef.current = null
       mapRef.current?.remove()
       mapRef.current = null
     }
@@ -136,6 +155,66 @@ export function MapView({ disabled, selectedPoint, onGuess }: MapViewProps) {
 
     ensureMarker(leafletRef.current, mapRef.current, markerRef, selectedPoint)
   }, [selectedPoint])
+
+  useEffect(() => {
+    if (!mapRef.current || !leafletRef.current) {
+      return
+    }
+
+    const leaflet = leafletRef.current
+    const map = mapRef.current
+
+    if (!revealPoint || !selectedPoint) {
+      clearMarker(map, revealMarkerRef)
+
+      if (revealLineRef.current) {
+        map.removeLayer(revealLineRef.current)
+        revealLineRef.current = null
+      }
+
+      return
+    }
+
+    if (!revealMarkerRef.current) {
+      revealMarkerRef.current = leaflet
+        .circleMarker([revealPoint.lat, revealPoint.lng], {
+          radius: 9,
+          color: '#c6955e',
+          fillColor: '#fff7ec',
+          fillOpacity: 0.96,
+          weight: 3,
+        })
+        .addTo(map)
+    } else {
+      revealMarkerRef.current.setLatLng([revealPoint.lat, revealPoint.lng])
+    }
+
+    const lineLatLngs = [
+      [selectedPoint.lat, selectedPoint.lng],
+      [revealPoint.lat, revealPoint.lng],
+    ]
+
+    if (!revealLineRef.current) {
+      revealLineRef.current = leaflet
+        .polyline(lineLatLngs, {
+          color: '#0f6e78',
+          weight: 2.5,
+          opacity: 0.8,
+          dashArray: '8 8',
+        })
+        .addTo(map)
+    } else {
+      revealLineRef.current.setLatLngs(lineLatLngs)
+    }
+
+    const bounds = leaflet.latLngBounds(lineLatLngs)
+    map.fitBounds(bounds, {
+      animate: true,
+      duration: 0.9,
+      padding: [48, 48],
+      maxZoom: getRevealMaxZoom(distanceKm ?? Number.POSITIVE_INFINITY),
+    })
+  }, [distanceKm, revealPoint, selectedPoint])
 
   return (
     <section

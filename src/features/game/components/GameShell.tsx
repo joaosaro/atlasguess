@@ -122,19 +122,23 @@ export function GameShell() {
 
         <section className="play-layout">
           <div className="play-stage">
-            {viewMode === 'globe' ? (
-              <GlobeView
-                disabled={hasGuessedToday}
-                selectedPoint={selectedPoint}
-                onGuess={setSelectedPoint}
-              />
-            ) : (
-              <MapView
-                disabled={hasGuessedToday}
-                selectedPoint={selectedPoint}
-                onGuess={setSelectedPoint}
-              />
-            )}
+          {viewMode === 'globe' ? (
+            <GlobeView
+              disabled={hasGuessedToday}
+              selectedPoint={selectedPoint}
+              revealPoint={feedback?.targetPoint ?? null}
+              distanceKm={feedback?.distanceKm ?? null}
+              onGuess={setSelectedPoint}
+            />
+          ) : (
+            <MapView
+              disabled={hasGuessedToday}
+              selectedPoint={selectedPoint}
+              revealPoint={feedback?.targetPoint ?? null}
+              distanceKm={feedback?.distanceKm ?? null}
+              onGuess={setSelectedPoint}
+            />
+          )}
 
             <section
               className="desktop-action-bar"
