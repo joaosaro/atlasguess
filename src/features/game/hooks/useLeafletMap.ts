@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
 import type { MutableRefObject } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { CountryGeometry, MapPoint } from '../types'
 
 interface UseLeafletMapOptions {
@@ -187,6 +187,27 @@ export function useLeafletMap({
   const disabledRef = useRef(Boolean(disabled))
   const onGuessRef = useRef(onGuess)
   const leafletRef = useRef<LeafletModule | null>(null)
+  const [isMapReady, setIsMapReady] = useState(false)
+  const selectedPointRef = useRef<MapPoint | null>(selectedPoint)
+  const revealPointRef = useRef<MapPoint | null>(revealPoint)
+  const revealGeometryDataRef = useRef<CountryGeometry | null>(revealGeometry)
+  const distanceKmRef = useRef<number | null>(distanceKm)
+
+  useEffect(() => {
+    selectedPointRef.current = selectedPoint
+  }, [selectedPoint])
+
+  useEffect(() => {
+    revealPointRef.current = revealPoint
+  }, [revealPoint])
+
+  useEffect(() => {
+    revealGeometryDataRef.current = revealGeometry
+  }, [revealGeometry])
+
+  useEffect(() => {
+    distanceKmRef.current = distanceKm
+  }, [distanceKm])
 
   useEffect(() => {
     disabledRef.current = Boolean(disabled)
@@ -253,9 +274,10 @@ export function useLeafletMap({
       })
 
       mapRef.current = map
+      setIsMapReady(true)
 
-      if (selectedPoint) {
-        ensureMarker(leaflet, map, markerRef, selectedPoint, {
+      if (selectedPointRef.current) {
+        ensureMarker(leaflet, map, markerRef, selectedPointRef.current, {
           radius: 8,
           color: '#0a84ff',
           fillColor: '#0a84ff',
@@ -273,13 +295,14 @@ export function useLeafletMap({
       revealMarkerRef.current = null
       revealLineRef.current = null
       revealGeometryRef.current = null
+      setIsMapReady(false)
       mapRef.current?.remove()
       mapRef.current = null
     }
-  }, [selectedPoint])
+  }, [])
 
   useEffect(() => {
-    if (!mapRef.current || !leafletRef.current) {
+    if (!isMapReady || !mapRef.current || !leafletRef.current) {
       return
     }
 
@@ -295,10 +318,10 @@ export function useLeafletMap({
       fillOpacity: 0.84,
       weight: 2,
     })
-  }, [selectedPoint])
+  }, [isMapReady, selectedPoint])
 
   useEffect(() => {
-    if (!mapRef.current || !leafletRef.current) {
+    if (!isMapReady || !mapRef.current || !leafletRef.current) {
       return
     }
 
@@ -399,7 +422,7 @@ export function useLeafletMap({
       padding: [48, 48],
       maxZoom: getRevealMaxZoom(distanceKm ?? Number.POSITIVE_INFINITY),
     })
-  }, [distanceKm, revealGeometry, revealPoint, selectedPoint])
+  }, [distanceKm, isMapReady, revealGeometry, revealPoint, selectedPoint])
 
   return {
     mapElementRef,

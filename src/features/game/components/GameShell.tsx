@@ -132,6 +132,11 @@ export function GameShell() {
               mode={viewMode}
               disabled={isInteractionLocked}
               hasSelection={selectedPoint !== null}
+              actionTitle={mobileActionTitle}
+              actionBody={mobileActionBody}
+              isSubmittingGuess={isSubmittingGuess}
+              onConfirmGuess={handleConfirmGuess}
+              onResetGuess={handleResetGuess}
             >
               {viewMode === 'globe' ? (
                 <GlobeView
@@ -153,36 +158,6 @@ export function GameShell() {
                 />
               )}
             </InteractionViewport>
-
-            <section
-              className="desktop-action-bar"
-              aria-label="Desktop guess actions"
-            >
-              {hasGuessedToday ? (
-                <button type="button" className="cta-button" disabled>
-                  Guess locked
-                </button>
-              ) : (
-                <div className="desktop-action-buttons">
-                  <button
-                    type="button"
-                    className="cta-button cta-button-secondary"
-                    onClick={handleResetGuess}
-                    disabled={!selectedPoint || isSubmittingGuess}
-                  >
-                    Clear pin
-                  </button>
-                  <button
-                    type="button"
-                    className="cta-button"
-                    onClick={handleConfirmGuess}
-                    disabled={!selectedPoint || isSubmittingGuess}
-                  >
-                    {isSubmittingGuess ? 'Locking...' : 'Lock my guess'}
-                  </button>
-                </div>
-              )}
-            </section>
           </div>
 
           <InfoPanel
@@ -190,9 +165,6 @@ export function GameShell() {
             feedback={feedback}
             selectedPoint={pointForPanel}
             isGuessConfirmed={isGuessConfirmed}
-            isSubmittingGuess={isSubmittingGuess}
-            onConfirmGuess={handleConfirmGuess}
-            onResetGuess={handleResetGuess}
             statusItems={[
               'Today only',
               hasGuessedToday ? 'Locked for today' : 'One guess available',
@@ -205,43 +177,6 @@ export function GameShell() {
                   : 'Awaiting pin',
             ]}
           />
-        </section>
-
-        <section
-          className="mobile-action-bar"
-          aria-label="Mobile guess actions"
-        >
-          <div className="mobile-action-panel">
-            <div className="mobile-action-copy" aria-live="polite">
-              <p className="mobile-action-kicker">{mobileActionTitle}</p>
-              <p className="mobile-action-text">{mobileActionBody}</p>
-            </div>
-
-            {hasGuessedToday ? (
-              <button type="button" className="cta-button" disabled>
-                Guess locked
-              </button>
-            ) : (
-              <div className="mobile-action-buttons">
-                <button
-                  type="button"
-                  className="cta-button cta-button-secondary"
-                  onClick={handleResetGuess}
-                  disabled={!selectedPoint || isSubmittingGuess}
-                >
-                  Clear pin
-                </button>
-                <button
-                  type="button"
-                  className="cta-button"
-                  onClick={handleConfirmGuess}
-                  disabled={!selectedPoint || isSubmittingGuess}
-                >
-                  {isSubmittingGuess ? 'Locking...' : 'Lock my guess'}
-                </button>
-              </div>
-            )}
-          </div>
         </section>
 
         {isDev ? (

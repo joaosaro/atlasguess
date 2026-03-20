@@ -5,9 +5,6 @@ interface InfoPanelProps {
   feedback: GuessFeedback | null
   selectedPoint: MapPoint | null
   isGuessConfirmed: boolean
-  isSubmittingGuess: boolean
-  onConfirmGuess: () => void
-  onResetGuess: () => void
   statusItems: string[]
 }
 
@@ -16,9 +13,6 @@ export function InfoPanel({
   feedback,
   selectedPoint,
   isGuessConfirmed,
-  isSubmittingGuess,
-  onConfirmGuess,
-  onResetGuess,
   statusItems,
 }: InfoPanelProps) {
   const selectedPointText = selectedPoint
@@ -70,36 +64,6 @@ export function InfoPanel({
           <h2 className="panel-heading">{resultTitle}</h2>
           <p className="panel-copy">{resultBody}</p>
         </div>
-
-        <section className="cta-wrap cta-wrap-top">
-          <div className="cta-actions">
-            <button
-              type="button"
-              className="cta-button"
-              onClick={onConfirmGuess}
-              disabled={!selectedPoint || isGuessConfirmed || isSubmittingGuess}
-            >
-              {isGuessConfirmed
-                ? 'Guess locked'
-                : isSubmittingGuess
-                  ? 'Locking...'
-                  : 'Lock my guess'}
-            </button>
-            <button
-              type="button"
-              className="cta-button cta-button-secondary"
-              onClick={onResetGuess}
-              disabled={!selectedPoint || isGuessConfirmed || isSubmittingGuess}
-            >
-              Clear pin
-            </button>
-          </div>
-          <p className="cta-note">
-            {isGuessConfirmed
-              ? 'Today is complete. A new round unlocks after your next 04:00 local reset.'
-              : 'Once you lock in your guess, the round is over for today.'}
-          </p>
-        </section>
       </div>
 
       <section className="status-row status-row-side" aria-label="Game status">
