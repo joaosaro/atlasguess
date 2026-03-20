@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { computeLocalDayKey } from '../lib/dayKey'
 import {
   clearStoredDailyGuess,
@@ -32,10 +32,21 @@ export function useGameSession({
   const [isGuessStatusLoading, setIsGuessStatusLoading] = useState(true)
   const [targetCountry, setTargetCountry] = useState('')
   const [targetCountryIso2, setTargetCountryIso2] = useState('')
+  const isGuessStatusCancelledRef = useRef(false)
+  const selectedPointRef = useRef<MapPoint | null>(null)
+  const isGuessConfirmedRef = useRef(false)
 
   const dayKey = useMemo(() => computeLocalDayKey(), [])
   const hasGuessedToday = isGuessConfirmed
   const pointForPanel = confirmedPoint ?? selectedPoint
+
+  useEffect(() => {
+    selectedPointRef.current = selectedPoint
+  }, [selectedPoint])
+
+  useEffect(() => {
+    isGuessConfirmedRef.current = isGuessConfirmed
+  }, [isGuessConfirmed])
 
   useEffect(() => {
     setFeedback(null)
@@ -63,6 +74,8 @@ export function useGameSession({
       return
     }
 
+    isGuessStatusCancelledRef.current = false
+
     void (async () => {
       try {
         setIsGuessStatusLoading(true)
@@ -75,9 +88,18 @@ export function useGameSession({
           },
         })
 
+        if (
+          isGuessStatusCancelledRef.current ||
+          selectedPointRef.current !== null ||
+          isGuessConfirmedRef.current
+        ) {
+          return
+        }
+
         if (!status.hasGuessed || !status.confirmedPoint || !status.feedback) {
           clearStoredDailyGuess()
           setFeedback(null)
+          setSelectedPoint(null)
           setConfirmedPoint(null)
           setIsGuessConfirmed(false)
           return
@@ -97,6 +119,10 @@ export function useGameSession({
         setIsGuessStatusLoading(false)
       }
     })()
+
+    return () => {
+      isGuessStatusCancelledRef.current = true
+    }
   }, [clientUserId, dayKey, overrideIso2])
 
   function handleResetGuess() {

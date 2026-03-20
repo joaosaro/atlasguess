@@ -36,6 +36,7 @@ export function GameShell() {
     isGuessConfirmed,
     isSubmittingGuess,
     isChallengeLoading,
+    isGuessStatusLoading,
     targetCountry,
     targetCountryIso2,
     setSelectedPoint,
@@ -48,6 +49,7 @@ export function GameShell() {
   })
 
   const targetCountryFlag = iso2ToFlagEmoji(targetCountryIso2)
+  const isInteractionLocked = hasGuessedToday || isGuessStatusLoading
   const mobilePointLabel = formatPointLabel(pointForPanel)
   const mobileActionTitle = hasGuessedToday
     ? feedback?.inside
@@ -128,7 +130,7 @@ export function GameShell() {
           <div className="play-stage">
             {viewMode === 'globe' ? (
               <GlobeView
-                disabled={hasGuessedToday}
+                disabled={isInteractionLocked}
                 selectedPoint={selectedPoint}
                 revealPoint={feedback?.targetPoint ?? null}
                 distanceKm={feedback?.distanceKm ?? null}
@@ -138,7 +140,7 @@ export function GameShell() {
               />
             ) : (
               <MapView
-                disabled={hasGuessedToday}
+                disabled={isInteractionLocked}
                 selectedPoint={selectedPoint}
                 revealPoint={feedback?.targetPoint ?? null}
                 distanceKm={feedback?.distanceKm ?? null}
@@ -162,7 +164,9 @@ export function GameShell() {
                     type="button"
                     className="cta-button cta-button-secondary"
                     onClick={handleResetGuess}
-                    disabled={!selectedPoint || isSubmittingGuess}
+                    disabled={
+                      !selectedPoint || isSubmittingGuess || isGuessStatusLoading
+                    }
                   >
                     Clear pin
                   </button>
@@ -170,7 +174,9 @@ export function GameShell() {
                     type="button"
                     className="cta-button"
                     onClick={handleConfirmGuess}
-                    disabled={!selectedPoint || isSubmittingGuess}
+                    disabled={
+                      !selectedPoint || isSubmittingGuess || isGuessStatusLoading
+                    }
                   >
                     {isSubmittingGuess ? 'Locking...' : 'Lock my guess'}
                   </button>
@@ -221,7 +227,9 @@ export function GameShell() {
                   type="button"
                   className="cta-button cta-button-secondary"
                   onClick={handleResetGuess}
-                  disabled={!selectedPoint || isSubmittingGuess}
+                  disabled={
+                    !selectedPoint || isSubmittingGuess || isGuessStatusLoading
+                  }
                 >
                   Clear pin
                 </button>
@@ -229,7 +237,9 @@ export function GameShell() {
                   type="button"
                   className="cta-button"
                   onClick={handleConfirmGuess}
-                  disabled={!selectedPoint || isSubmittingGuess}
+                  disabled={
+                    !selectedPoint || isSubmittingGuess || isGuessStatusLoading
+                  }
                 >
                   {isSubmittingGuess ? 'Locking...' : 'Lock my guess'}
                 </button>
