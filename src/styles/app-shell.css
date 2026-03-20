@@ -11,20 +11,6 @@
   position: relative;
 }
 
-.app-frame::before {
-  content: '';
-  position: absolute;
-  inset: 2.2rem 0 auto;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(15, 110, 120, 0.18),
-    transparent
-  );
-  pointer-events: none;
-}
-
 .app-header {
   display: flex;
   align-items: flex-start;
