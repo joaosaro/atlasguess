@@ -1,10 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { computeLocalDayKey } from '../lib/dayKey'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import {
   clearStoredDailyGuess,
   getStoredDailyGuess,
   setStoredDailyGuess,
 } from '../lib/localStorage'
+import {
+  createInitialSessionState,
+  gameSessionReducer,
+} from '../lib/gameSessionReducer'
+import {
+  getHasGuessedToday,
+  getIsGuessConfirmed,
+  getIsSubmittingGuess,
+  getPointForPanel,
+} from '../lib/gameSessionSelectors'
+import { useCurrentDayKey } from './useCurrentDayKey'
 import {
   getDailyChallengeServerFn,
   getGuessStatusServerFn,
@@ -24,56 +34,26 @@ export function useGameSession({
   viewMode,
   overrideIso2,
 }: UseGameSessionOptions) {
-  const [feedback, setFeedback] = useState<GuessFeedback | null>(null)
-  const [selectedPoint, setSelectedPoint] = useState<MapPoint | null>(null)
-  const [confirmedPoint, setConfirmedPoint] = useState<MapPoint | null>(null)
-  const [isGuessConfirmed, setIsGuessConfirmed] = useState(false)
-  const [isSubmittingGuess, setIsSubmittingGuess] = useState(false)
   const [isChallengeLoading, setIsChallengeLoading] = useState(true)
   const [isGuessStatusLoading, setIsGuessStatusLoading] = useState(true)
   const [targetCountry, setTargetCountry] = useState('')
   const [targetCountryIso2, setTargetCountryIso2] = useState('')
+  const dayKey = useCurrentDayKey()
+  const [sessionState, dispatch] = useReducer(
+    gameSessionReducer,
+    dayKey,
+    createInitialSessionState,
+  )
+  const sessionStateRef = useRef(sessionState)
   const isGuessStatusCancelledRef = useRef(false)
-  const hasLocalInteractionRef = useRef(false)
-  const selectedPointRef = useRef<MapPoint | null>(null)
-  const isGuessConfirmedRef = useRef(false)
-
-  const dayKey = useMemo(() => computeLocalDayKey(), [])
-  const hasGuessedToday = isGuessConfirmed
-  const pointForPanel = confirmedPoint ?? selectedPoint
 
   useEffect(() => {
-    selectedPointRef.current = selectedPoint
-  }, [selectedPoint])
+    sessionStateRef.current = sessionState
+  }, [sessionState])
 
   useEffect(() => {
-    isGuessConfirmedRef.current = isGuessConfirmed
-  }, [isGuessConfirmed])
-
-  useEffect(() => {
-    setFeedback(null)
-    setSelectedPoint(null)
-    setConfirmedPoint(null)
-    setIsGuessConfirmed(false)
-    setIsSubmittingGuess(false)
-    selectedPointRef.current = null
-    isGuessConfirmedRef.current = false
-    hasLocalInteractionRef.current = false
+    dispatch({ type: 'DAYKEY_CHANGED', dayKey })
   }, [dayKey, overrideIso2])
-
-  useEffect(() => {
-    const storedGuess = getStoredDailyGuess(dayKey, clientUserId)
-
-    if (!storedGuess) {
-      return
-    }
-
-    setFeedback(storedGuess.feedback)
-    setSelectedPoint(storedGuess.confirmedPoint)
-    setConfirmedPoint(storedGuess.confirmedPoint)
-    setIsGuessConfirmed(true)
-    hasLocalInteractionRef.current = Boolean(storedGuess.feedback)
-  }, [clientUserId, dayKey])
 
   useEffect(() => {
     if (!clientUserId) {
@@ -81,8 +61,27 @@ export function useGameSession({
     }
 
     isGuessStatusCancelledRef.current = false
+    const isCancelled = () => isGuessStatusCancelledRef.current
 
     void (async () => {
+      const storedGuess = getStoredDailyGuess(dayKey, clientUserId)
+
+      dispatch({
+        type: 'BOOTSTRAP_FROM_STORAGE',
+        storedGuess: storedGuess
+          ? storedGuess.status === 'pending'
+            ? {
+                status: 'pending',
+                confirmedPoint: storedGuess.confirmedPoint,
+              }
+            : {
+                status: 'resolved',
+                confirmedPoint: storedGuess.confirmedPoint,
+                feedback: storedGuess.feedback,
+              }
+          : null,
+      })
+
       try {
         setIsGuessStatusLoading(true)
 
@@ -94,110 +93,114 @@ export function useGameSession({
           },
         })
 
-        const storedGuess = getStoredDailyGuess(dayKey, clientUserId)
-
-        if (
-          isGuessStatusCancelledRef.current ||
-          (hasLocalInteractionRef.current && !storedGuess?.confirmedPoint) ||
-          Boolean(storedGuess?.feedback) ||
-          isGuessConfirmedRef.current
-        ) {
+        if (isCancelled()) {
           return
         }
 
-        if (!status.hasGuessed || !status.confirmedPoint || !status.feedback) {
-          if (storedGuess?.confirmedPoint) {
-            setSelectedPoint(storedGuess.confirmedPoint)
-            setConfirmedPoint(storedGuess.confirmedPoint)
-            setIsGuessConfirmed(true)
+        if (status.hasGuessed && status.confirmedPoint && status.feedback) {
+          dispatch({
+            type: 'STATUS_LOADED',
+            status: {
+              hasGuessed: true,
+              confirmedPoint: status.confirmedPoint,
+              feedback: status.feedback,
+            },
+          })
+          setStoredDailyGuess({
+            status: 'resolved',
+            clientUserId,
+            dayKey,
+            confirmedPoint: status.confirmedPoint,
+            feedback: status.feedback,
+          })
+          return
+        }
 
-            if (!storedGuess.feedback) {
-              const recoveredFeedback = (await submitGuessServerFn({
-                data: {
-                  dayKey,
-                  clientUserId,
-                  lat: storedGuess.confirmedPoint.lat,
-                  lng: storedGuess.confirmedPoint.lng,
-                  viewMode,
-                  overrideIso2,
-                },
-              })) as GuessFeedback
+        if (storedGuess?.status === 'pending') {
+          dispatch({
+            type: 'RECOVERY_STARTED',
+            point: storedGuess.confirmedPoint,
+          })
 
-              setFeedback(recoveredFeedback)
-              setStoredDailyGuess({
-                clientUserId,
-                dayKey,
-                confirmedPoint: storedGuess.confirmedPoint,
-                feedback: recoveredFeedback,
-              })
-            }
+          const recoveredFeedback = (await submitGuessServerFn({
+            data: {
+              dayKey,
+              clientUserId,
+              lat: storedGuess.confirmedPoint.lat,
+              lng: storedGuess.confirmedPoint.lng,
+              viewMode,
+              overrideIso2,
+            },
+          })) as GuessFeedback
 
+          if (isCancelled()) {
             return
           }
 
-          clearStoredDailyGuess()
-          setFeedback(null)
-          setSelectedPoint(null)
-          setConfirmedPoint(null)
-          setIsGuessConfirmed(false)
+          dispatch({
+            type: 'SUBMIT_SUCCEEDED',
+            point: storedGuess.confirmedPoint,
+            feedback: recoveredFeedback,
+          })
+          setStoredDailyGuess({
+            status: 'resolved',
+            clientUserId,
+            dayKey,
+            confirmedPoint: storedGuess.confirmedPoint,
+            feedback: recoveredFeedback,
+          })
           return
         }
 
-        setFeedback(status.feedback)
-        setSelectedPoint(status.confirmedPoint)
-        setConfirmedPoint(status.confirmedPoint)
-        setIsGuessConfirmed(true)
-        hasLocalInteractionRef.current = true
-        setStoredDailyGuess({
-          clientUserId,
-          dayKey,
-          confirmedPoint: status.confirmedPoint,
-          feedback: status.feedback,
-        })
+        if (sessionStateRef.current.status === 'booting') {
+          clearStoredDailyGuess()
+          dispatch({
+            type: 'STATUS_LOADED',
+            status: {
+              hasGuessed: false,
+              confirmedPoint: null,
+              feedback: null,
+            },
+          })
+        }
       } finally {
-        setIsGuessStatusLoading(false)
+        if (!isCancelled()) {
+          setIsGuessStatusLoading(false)
+        }
       }
     })()
 
     return () => {
       isGuessStatusCancelledRef.current = true
     }
-  }, [clientUserId, dayKey, overrideIso2])
+  }, [clientUserId, dayKey, overrideIso2, viewMode])
 
   function handleResetGuess() {
-    if (isGuessConfirmed) {
-      return
-    }
-
-    hasLocalInteractionRef.current = false
-    selectedPointRef.current = null
-    setSelectedPoint(null)
-    setConfirmedPoint(null)
-    setFeedback(null)
+    dispatch({ type: 'POINT_RESET' })
   }
 
   function handleSelectPoint(point: MapPoint) {
-    hasLocalInteractionRef.current = true
-    selectedPointRef.current = point
-    setSelectedPoint(point)
+    dispatch({ type: 'POINT_SELECTED', point })
   }
 
   function handleConfirmGuess() {
-    const confirmedSelection = selectedPointRef.current
+    if (sessionState.status !== 'ready') {
+      return
+    }
 
-    if (!confirmedSelection || isGuessConfirmed || !clientUserId) {
+    const confirmedSelection = sessionState.selectedPoint
+
+    if (!confirmedSelection || !clientUserId) {
       return
     }
 
     void (async () => {
-      setIsSubmittingGuess(true)
-      setConfirmedPoint(confirmedSelection)
-      setIsGuessConfirmed(true)
+      dispatch({ type: 'CONFIRM_STARTED', point: confirmedSelection })
       setStoredDailyGuess({
+        status: 'pending',
         clientUserId,
         dayKey,
         confirmedPoint: confirmedSelection,
-        feedback: null,
       })
 
       try {
@@ -212,22 +215,25 @@ export function useGameSession({
           },
         })) as GuessFeedback
 
-        setFeedback(result)
-        setConfirmedPoint(confirmedSelection)
-        setIsGuessConfirmed(true)
+        dispatch({
+          type: 'SUBMIT_SUCCEEDED',
+          point: confirmedSelection,
+          feedback: result,
+        })
         setStoredDailyGuess({
+          status: 'resolved',
           clientUserId,
           dayKey,
           confirmedPoint: confirmedSelection,
           feedback: result,
         })
       } catch {
-        setIsGuessConfirmed(false)
-        setConfirmedPoint(null)
+        dispatch({
+          type: 'SUBMIT_FAILED',
+          point: confirmedSelection,
+          message: 'Unable to lock your guess right now.',
+        })
         clearStoredDailyGuess()
-        setSelectedPoint(confirmedSelection)
-      } finally {
-        setIsSubmittingGuess(false)
       }
     })()
   }
@@ -253,13 +259,13 @@ export function useGameSession({
 
   return {
     dayKey,
-    feedback,
-    selectedPoint,
-    confirmedPoint,
-    pointForPanel,
-    hasGuessedToday,
-    isGuessConfirmed,
-    isSubmittingGuess,
+    feedback: sessionState.feedback,
+    selectedPoint: sessionState.selectedPoint,
+    confirmedPoint: sessionState.confirmedPoint,
+    pointForPanel: getPointForPanel(sessionState),
+    hasGuessedToday: getHasGuessedToday(sessionState),
+    isGuessConfirmed: getIsGuessConfirmed(sessionState),
+    isSubmittingGuess: getIsSubmittingGuess(sessionState),
     isChallengeLoading,
     isGuessStatusLoading,
     targetCountry,

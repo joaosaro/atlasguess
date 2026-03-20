@@ -1,4 +1,3 @@
-import { getIpCountryFromHeaders } from '../../../server/geo/ipCountry'
 import { evaluateGuess } from './guessFeedback'
 import { getGuessStatus } from './getGuessStatus'
 import {
@@ -19,7 +18,6 @@ export type SubmitGuessResult = Awaited<ReturnType<typeof evaluateGuess>>
 
 export async function submitGuess(
   input: SubmitGuessInput,
-  requestHeaders?: Headers,
 ): Promise<SubmitGuessResult> {
   const feedback = await evaluateGuess({
     dayKey: input.dayKey,
@@ -41,7 +39,6 @@ export async function submitGuess(
         lng: input.lng,
       },
       feedback,
-      ipCountry: requestHeaders ? getIpCountryFromHeaders(requestHeaders) : null,
     })
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)

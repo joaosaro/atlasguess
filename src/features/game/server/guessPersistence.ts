@@ -11,7 +11,6 @@ interface PersistGuessInput {
   clientUserId: string
   confirmedPoint: MapPoint
   feedback: GuessFeedback
-  ipCountry: string | null
 }
 
 export const IS_GUESS_PERSISTENCE_ENABLED =
@@ -58,7 +57,6 @@ export async function persistGuess(input: PersistGuessInput): Promise<void> {
       inside: input.feedback.inside,
       distance_km: input.feedback.distanceKm,
       direction: input.feedback.direction,
-      ip_country: input.ipCountry,
     },
     prefer: 'return=minimal',
   })

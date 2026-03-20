@@ -6,12 +6,31 @@ export const STORAGE_KEYS = {
   viewMode: 'atlasguess:viewMode',
 } as const
 
-interface StoredDailyGuess {
+export type StoredDailyGuess =
+  | {
+      status: 'pending'
+      clientUserId: string
+      dayKey: string
+      confirmedPoint: MapPoint
+    }
+  | {
+      status: 'resolved'
+      clientUserId: string
+      dayKey: string
+      confirmedPoint: MapPoint
+      feedback: GuessFeedback
+    }
+
+interface LegacyStoredDailyGuess {
   clientUserId: string
   dayKey: string
   confirmedPoint: MapPoint
   feedback: GuessFeedback | null
 }
+
+type ParsedStoredDailyGuess =
+  | Partial<StoredDailyGuess>
+  | Partial<LegacyStoredDailyGuess>
 
 function isStoredPoint(value: unknown): value is MapPoint {
   return (
@@ -84,27 +103,63 @@ export function getStoredDailyGuess(
   }
 
   try {
-    const parsed = JSON.parse(rawValue) as Partial<StoredDailyGuess>
+    const parsed = JSON.parse(rawValue) as ParsedStoredDailyGuess
 
     if (
       parsed.dayKey !== dayKey ||
       parsed.clientUserId !== clientUserId ||
-      !isStoredPoint(parsed.confirmedPoint) ||
-      !(
-        parsed.feedback === null || parsed.feedback === undefined
-          ? true
-          : isStoredGuessFeedback(parsed.feedback)
-      )
+      !isStoredPoint(parsed.confirmedPoint)
     ) {
       return null
     }
 
-    return {
-      clientUserId: parsed.clientUserId,
-      dayKey: parsed.dayKey,
-      confirmedPoint: parsed.confirmedPoint,
-      feedback: parsed.feedback === undefined ? null : parsed.feedback,
+    if ('status' in parsed && parsed.status === 'pending') {
+      return {
+        status: 'pending',
+        clientUserId: parsed.clientUserId,
+        dayKey: parsed.dayKey,
+        confirmedPoint: parsed.confirmedPoint,
+      }
     }
+
+    if (
+      'status' in parsed &&
+      parsed.status === 'resolved' &&
+      'feedback' in parsed &&
+      isStoredGuessFeedback(parsed.feedback)
+    ) {
+      return {
+        status: 'resolved',
+        clientUserId: parsed.clientUserId,
+        dayKey: parsed.dayKey,
+        confirmedPoint: parsed.confirmedPoint,
+        feedback: parsed.feedback,
+      }
+    }
+
+    if (
+      'feedback' in parsed &&
+      (parsed.feedback === null || isStoredGuessFeedback(parsed.feedback))
+    ) {
+      if (parsed.feedback === null) {
+        return {
+          status: 'pending',
+          clientUserId: parsed.clientUserId,
+          dayKey: parsed.dayKey,
+          confirmedPoint: parsed.confirmedPoint,
+        }
+      }
+
+      return {
+        status: 'resolved',
+        clientUserId: parsed.clientUserId,
+        dayKey: parsed.dayKey,
+        confirmedPoint: parsed.confirmedPoint,
+        feedback: parsed.feedback,
+      }
+    }
+
+    return null
   } catch {
     return null
   }
