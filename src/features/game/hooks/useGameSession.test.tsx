@@ -135,6 +135,13 @@ describe('useGameSession', () => {
 
     await act(async () => {
       screen.getByText('select').click()
+    })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('selected').textContent).toBe('38.72,-9.13')
+    })
+
+    await act(async () => {
       screen.getByText('confirm').click()
     })
 
@@ -144,5 +151,52 @@ describe('useGameSession', () => {
     })
 
     expect(mockClearStoredDailyGuess).toHaveBeenCalled()
+  })
+
+  it('reconciles from persisted status when submit response fails after the guess is saved', async () => {
+    mockSubmitGuessServerFn.mockRejectedValueOnce(new Error('response decode failed'))
+    mockGuessStatusServerFn
+      .mockResolvedValueOnce({
+        hasGuessed: false,
+        confirmedPoint: null,
+        feedback: null,
+      })
+      .mockResolvedValueOnce({
+        hasGuessed: true,
+        confirmedPoint: { lat: 38.72, lng: -9.13 },
+        feedback,
+      })
+
+    render(<SessionHarness />)
+
+    await waitFor(() => {
+      expect(screen.getByTestId('confirmed').textContent).toBe('no')
+    })
+
+    await act(async () => {
+      screen.getByText('select').click()
+    })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('selected').textContent).toBe('38.72,-9.13')
+    })
+
+    await act(async () => {
+      screen.getByText('confirm').click()
+    })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('confirmed').textContent).toBe('yes')
+      expect(screen.getByTestId('feedback').textContent).toBe('NE')
+    })
+
+    expect(mockClearStoredDailyGuess).not.toHaveBeenCalled()
+    expect(mockSetStoredDailyGuess).toHaveBeenLastCalledWith({
+      status: 'resolved',
+      clientUserId: 'client-id',
+      dayKey: '2026-03-20',
+      confirmedPoint: { lat: 38.72, lng: -9.13 },
+      feedback,
+    })
   })
 })

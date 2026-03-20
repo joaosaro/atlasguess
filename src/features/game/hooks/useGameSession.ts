@@ -1,9 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
-import {
-  clearStoredDailyGuess,
-  getStoredDailyGuess,
-  setStoredDailyGuess,
-} from '../lib/localStorage'
+import { clearStoredDailyGuess, getStoredDailyGuess, setStoredDailyGuess } from '../lib/localStorage'
 import {
   createInitialSessionState,
   gameSessionReducer,
@@ -44,12 +40,7 @@ export function useGameSession({
     dayKey,
     createInitialSessionState,
   )
-  const sessionStateRef = useRef(sessionState)
   const isGuessStatusCancelledRef = useRef(false)
-
-  useEffect(() => {
-    sessionStateRef.current = sessionState
-  }, [sessionState])
 
   useEffect(() => {
     dispatch({ type: 'DAYKEY_CHANGED', dayKey })
@@ -152,17 +143,14 @@ export function useGameSession({
           return
         }
 
-        if (sessionStateRef.current.status === 'booting') {
-          clearStoredDailyGuess()
-          dispatch({
-            type: 'STATUS_LOADED',
-            status: {
-              hasGuessed: false,
-              confirmedPoint: null,
-              feedback: null,
-            },
-          })
-        }
+        dispatch({
+          type: 'STATUS_LOADED',
+          status: {
+            hasGuessed: false,
+            confirmedPoint: null,
+            feedback: null,
+          },
+        })
       } finally {
         if (!isCancelled()) {
           setIsGuessStatusLoading(false)
@@ -228,6 +216,41 @@ export function useGameSession({
           feedback: result,
         })
       } catch {
+        try {
+          const persistedStatus: GuessStatus = await getGuessStatusServerFn({
+            data: {
+              clientUserId,
+              dayKey,
+              overrideIso2,
+            },
+          })
+
+          if (
+            persistedStatus.hasGuessed &&
+            persistedStatus.confirmedPoint &&
+            persistedStatus.feedback
+          ) {
+            dispatch({
+              type: 'STATUS_LOADED',
+              status: {
+                hasGuessed: true,
+                confirmedPoint: persistedStatus.confirmedPoint,
+                feedback: persistedStatus.feedback,
+              },
+            })
+            setStoredDailyGuess({
+              status: 'resolved',
+              clientUserId,
+              dayKey,
+              confirmedPoint: persistedStatus.confirmedPoint,
+              feedback: persistedStatus.feedback,
+            })
+            return
+          }
+        } catch {
+          // If reconciliation fails too, fall back to the local rollback path.
+        }
+
         dispatch({
           type: 'SUBMIT_FAILED',
           point: confirmedSelection,
