@@ -9,6 +9,8 @@ interface RendererSwitcherProps {
   revealPoint: MapPoint | null
   distanceKm: number | null
   revealGeometry: CountryGeometry | null
+  isCorrectGuess: boolean
+  targetCountry: string
   onGuess: (point: MapPoint) => void
 }
 
@@ -19,6 +21,8 @@ export function RendererSwitcher({
   revealPoint,
   distanceKm,
   revealGeometry,
+  isCorrectGuess,
+  targetCountry,
   onGuess,
 }: RendererSwitcherProps) {
   if (viewMode === 'globe') {
@@ -29,6 +33,8 @@ export function RendererSwitcher({
         revealPoint={revealPoint}
         distanceKm={distanceKm}
         revealGeometry={revealGeometry}
+        isCorrectGuess={isCorrectGuess}
+        targetCountry={targetCountry}
         onGuess={onGuess}
       />
     )
@@ -41,6 +47,8 @@ export function RendererSwitcher({
       revealPoint={revealPoint}
       distanceKm={distanceKm}
       revealGeometry={revealGeometry}
+      isCorrectGuess={isCorrectGuess}
+      targetCountry={targetCountry}
       onGuess={onGuess}
     />
   )

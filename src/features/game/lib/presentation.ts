@@ -36,8 +36,8 @@ export function getViewportActionModel({
 
     return feedback.inside
       ? {
-          title: 'Direct hit',
-          body: `${feedback.distanceKm.toFixed(1)} km · ${feedback.direction} · new round after 04:00 local`,
+          title: 'Correct! You found it',
+          body: `Your pin is inside the country. ${feedback.distanceKm.toFixed(1)} km · ${feedback.direction} · new round after 04:00 local`,
         }
       : {
           title: 'Guess locked for today',
@@ -78,7 +78,7 @@ export function getGuessSummaryModel({
   const tone = getSummaryTone(feedback)
   const title = feedback
     ? feedback.inside
-      ? 'Direct hit'
+      ? 'Correct! You found the country'
       : 'Missed the country'
     : isGuessConfirmed
       ? 'Guess locked'
@@ -87,7 +87,7 @@ export function getGuessSummaryModel({
         : 'Pick a spot to begin'
   const body = feedback
     ? feedback.inside
-      ? 'Your pin landed inside the country boundary. This round is complete and locked.'
+      ? 'Your pin landed inside the country boundary. You got it right, and this round is now locked.'
       : 'Your pin landed outside the country boundary. This round is complete and locked until the next reset.'
     : isGuessConfirmed
       ? 'Your guess is locked in. Final feedback is being restored.'
@@ -100,7 +100,7 @@ export function getGuessSummaryModel({
     body,
     badge: feedback
       ? feedback.inside
-        ? 'Inside target'
+        ? 'Correct guess'
         : 'Outside target'
       : 'Awaiting guess',
     tone,

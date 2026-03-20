@@ -94,6 +94,8 @@ export function GameScreen({ overrideIso2 }: GameScreenProps) {
               revealPoint={feedback?.targetPoint ?? null}
               distanceKm={feedback?.distanceKm ?? null}
               revealGeometry={feedback?.targetGeometry ?? null}
+              isCorrectGuess={feedback?.inside ?? false}
+              targetCountry={targetCountry}
               onGuess={setSelectedPoint}
             />
           </InteractionViewport>

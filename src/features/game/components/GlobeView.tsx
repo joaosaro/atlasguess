@@ -8,6 +8,8 @@ interface GlobeViewProps {
   revealPoint: MapPoint | null
   revealGeometry: CountryGeometry | null
   distanceKm: number | null
+  isCorrectGuess: boolean
+  targetCountry: string
   onGuess: (point: MapPoint) => void
 }
 
@@ -26,6 +28,8 @@ export function GlobeView({
   revealPoint,
   revealGeometry,
   distanceKm,
+  isCorrectGuess,
+  targetCountry,
   onGuess,
 }: GlobeViewProps) {
   const { containerRef, globeRef, GlobeComponent, size } = useGlobeViewport(
@@ -65,6 +69,32 @@ export function GlobeView({
 
     return [{ geometry: revealGeometry }]
   }, [revealGeometry])
+
+  const htmlElementsData = useMemo(() => {
+    if (!isCorrectGuess || !revealPoint) {
+      return []
+    }
+
+    return [
+      {
+        lat: revealPoint.lat,
+        lng: revealPoint.lng,
+        altitude: 0.03,
+        label: `Correct! ${targetCountry} found`,
+        hemisphere: revealPoint.lat < 0 ? 'south' : 'north',
+      },
+    ]
+  }, [isCorrectGuess, revealPoint, targetCountry])
+
+  function buildSuccessElement(point: {
+    label: string
+    hemisphere: 'south' | 'north'
+  }) {
+    const element = document.createElement('div')
+    element.className = `success-marker-chip success-marker-chip-${point.hemisphere}`
+    element.textContent = point.label
+    return element
+  }
 
   function handleGlobeClick(point: GlobeClickPoint) {
     if (disabled) {
@@ -114,6 +144,11 @@ export function GlobeView({
           polygonSideColor={() => 'rgba(198, 149, 94, 0.15)'}
           polygonStrokeColor={() => '#c6955e'}
           polygonAltitude={0.012}
+          htmlElementsData={htmlElementsData}
+          htmlLat="lat"
+          htmlLng="lng"
+          htmlAltitude="altitude"
+          htmlElement={buildSuccessElement}
           onGlobeClick={handleGlobeClick}
         />
       ) : (

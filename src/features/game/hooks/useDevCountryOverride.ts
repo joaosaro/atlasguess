@@ -49,10 +49,19 @@ export function useDevCountryOverride() {
     window.localStorage.removeItem(DEV_OVERRIDE_STORAGE_KEY)
   }, [isDev, overrideIso2])
 
+  function handleResetLocalGuess() {
+    if (!isDev) {
+      return
+    }
+
+    clearStoredDailyGuess()
+  }
+
   return {
     isDev,
     overrideIso2,
     setOverrideIso2,
     countryOptions,
+    resetLocalGuess: handleResetLocalGuess,
   }
 }

@@ -8,6 +8,8 @@ interface MapViewProps {
   revealPoint: MapPoint | null
   revealGeometry: CountryGeometry | null
   distanceKm: number | null
+  isCorrectGuess: boolean
+  targetCountry: string
   onGuess: (point: MapPoint) => void
 }
 
@@ -17,6 +19,8 @@ export function MapView({
   revealPoint,
   revealGeometry,
   distanceKm,
+  isCorrectGuess,
+  targetCountry,
   onGuess,
 }: MapViewProps) {
   const { mapElementRef } = useLeafletMap({
@@ -25,10 +29,14 @@ export function MapView({
     revealPoint,
     revealGeometry,
     distanceKm,
+    isCorrectGuess,
+    targetCountry,
     onGuess,
   })
 
   return (
-    <div ref={mapElementRef} className="map-canvas" />
+    <div className="map-canvas-shell">
+      <div ref={mapElementRef} className="map-canvas" />
+    </div>
   )
 }

@@ -8,6 +8,8 @@ interface UseLeafletMapOptions {
   revealPoint: MapPoint | null
   revealGeometry: CountryGeometry | null
   distanceKm: number | null
+  isCorrectGuess: boolean
+  targetCountry: string
   onGuess: (point: MapPoint) => void
 }
 
@@ -20,6 +22,17 @@ interface LeafletMouseEvent {
 
 interface LeafletCircleMarker {
   setLatLng: (latLng: [number, number]) => void
+  bindTooltip: (
+    content: string,
+    options: {
+      permanent: boolean
+      direction: 'top' | 'bottom'
+      className: string
+      offset: [number, number]
+    },
+  ) => void
+  openTooltip: () => void
+  unbindTooltip: () => void
 }
 
 interface LeafletPolyline {
@@ -176,6 +189,8 @@ export function useLeafletMap({
   revealPoint,
   revealGeometry,
   distanceKm,
+  isCorrectGuess,
+  targetCountry,
   onGuess,
 }: UseLeafletMapOptions) {
   const mapElementRef = useRef<HTMLDivElement | null>(null)
@@ -423,6 +438,30 @@ export function useLeafletMap({
       maxZoom: getRevealMaxZoom(distanceKm ?? Number.POSITIVE_INFINITY),
     })
   }, [distanceKm, isMapReady, revealGeometry, revealPoint, selectedPoint])
+
+  useEffect(() => {
+    if (!isMapReady || !mapRef.current || !markerRef.current || !selectedPoint) {
+      return
+    }
+
+    if (!isCorrectGuess || !revealPoint) {
+      markerRef.current.unbindTooltip()
+      return
+    }
+
+    const tooltipDirection = revealPoint.lat < 0 ? 'top' : 'bottom'
+    const tooltipOffset: [number, number] =
+      tooltipDirection === 'top' ? [0, -14] : [0, 14]
+    const tooltipLabel = `Correct! ${targetCountry} found`
+
+    markerRef.current.bindTooltip(tooltipLabel, {
+      permanent: true,
+      direction: tooltipDirection,
+      className: 'map-success-tooltip',
+      offset: tooltipOffset,
+    })
+    markerRef.current.openTooltip()
+  }, [isCorrectGuess, isMapReady, revealPoint, selectedPoint, targetCountry])
 
   return {
     mapElementRef,
