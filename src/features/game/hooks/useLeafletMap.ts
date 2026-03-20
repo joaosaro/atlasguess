@@ -1,4 +1,4 @@
-import type { MutableRefObject } from 'react'
+import type { RefObject } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import type { CountryGeometry, MapPoint } from '../types'
 
@@ -131,7 +131,7 @@ interface LeafletModule {
 function ensureMarker(
   leaflet: LeafletModule,
   map: LeafletMap,
-  markerRef: MutableRefObject<LeafletCircleMarker | null>,
+  markerRef: RefObject<LeafletCircleMarker | null>,
   point: MapPoint,
   style: {
     radius: number
@@ -153,7 +153,7 @@ function ensureMarker(
 
 function clearMarker(
   map: LeafletMap,
-  markerRef: MutableRefObject<LeafletCircleMarker | null>,
+  markerRef: RefObject<LeafletCircleMarker | null>,
 ) {
   if (!markerRef.current) {
     return
