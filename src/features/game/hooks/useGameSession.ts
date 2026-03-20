@@ -33,6 +33,7 @@ export function useGameSession({
   const [targetCountry, setTargetCountry] = useState('')
   const [targetCountryIso2, setTargetCountryIso2] = useState('')
   const isGuessStatusCancelledRef = useRef(false)
+  const hasLocalInteractionRef = useRef(false)
   const selectedPointRef = useRef<MapPoint | null>(null)
   const isGuessConfirmedRef = useRef(false)
 
@@ -54,6 +55,7 @@ export function useGameSession({
     setConfirmedPoint(null)
     setIsGuessConfirmed(false)
     setIsSubmittingGuess(false)
+    hasLocalInteractionRef.current = false
   }, [dayKey, overrideIso2])
 
   useEffect(() => {
@@ -67,6 +69,7 @@ export function useGameSession({
     setSelectedPoint(storedGuess.confirmedPoint)
     setConfirmedPoint(storedGuess.confirmedPoint)
     setIsGuessConfirmed(true)
+    hasLocalInteractionRef.current = true
   }, [clientUserId, dayKey])
 
   useEffect(() => {
@@ -90,7 +93,7 @@ export function useGameSession({
 
         if (
           isGuessStatusCancelledRef.current ||
-          selectedPointRef.current !== null ||
+          hasLocalInteractionRef.current ||
           isGuessConfirmedRef.current
         ) {
           return
@@ -109,6 +112,7 @@ export function useGameSession({
         setSelectedPoint(status.confirmedPoint)
         setConfirmedPoint(status.confirmedPoint)
         setIsGuessConfirmed(true)
+        hasLocalInteractionRef.current = true
         setStoredDailyGuess({
           clientUserId,
           dayKey,
@@ -130,9 +134,15 @@ export function useGameSession({
       return
     }
 
+    hasLocalInteractionRef.current = false
     setSelectedPoint(null)
     setConfirmedPoint(null)
     setFeedback(null)
+  }
+
+  function handleSelectPoint(point: MapPoint) {
+    hasLocalInteractionRef.current = true
+    setSelectedPoint(point)
   }
 
   function handleConfirmGuess() {
@@ -202,7 +212,7 @@ export function useGameSession({
     isGuessStatusLoading,
     targetCountry,
     targetCountryIso2,
-    setSelectedPoint,
+    setSelectedPoint: handleSelectPoint,
     handleConfirmGuess,
     handleResetGuess,
   }

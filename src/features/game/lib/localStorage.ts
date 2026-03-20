@@ -13,6 +13,29 @@ interface StoredDailyGuess {
   feedback: GuessFeedback
 }
 
+function isStoredPoint(value: unknown): value is MapPoint {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as MapPoint).lat === 'number' &&
+    typeof (value as MapPoint).lng === 'number'
+  )
+}
+
+function isStoredGuessFeedback(value: unknown): value is GuessFeedback {
+  const feedback = value as Partial<GuessFeedback>
+
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof feedback.inside === 'boolean' &&
+    typeof feedback.distanceKm === 'number' &&
+    typeof feedback.direction === 'string' &&
+    isStoredPoint(feedback.targetPoint) &&
+    typeof feedback.targetGeometry === 'object'
+  )
+}
+
 export function getStoredViewMode(): ViewMode {
   if (typeof window === 'undefined') {
     return 'map'
@@ -66,8 +89,8 @@ export function getStoredDailyGuess(
     if (
       parsed.dayKey !== dayKey ||
       parsed.clientUserId !== clientUserId ||
-      !parsed.confirmedPoint ||
-      !parsed.feedback
+      !isStoredPoint(parsed.confirmedPoint) ||
+      !isStoredGuessFeedback(parsed.feedback)
     ) {
       return null
     }

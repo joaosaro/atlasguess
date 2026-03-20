@@ -49,7 +49,7 @@ export function GameShell() {
   })
 
   const targetCountryFlag = iso2ToFlagEmoji(targetCountryIso2)
-  const isInteractionLocked = hasGuessedToday || isGuessStatusLoading
+  const isInteractionLocked = hasGuessedToday
   const mobilePointLabel = formatPointLabel(pointForPanel)
   const mobileActionTitle = hasGuessedToday
     ? feedback?.inside
@@ -164,9 +164,7 @@ export function GameShell() {
                     type="button"
                     className="cta-button cta-button-secondary"
                     onClick={handleResetGuess}
-                    disabled={
-                      !selectedPoint || isSubmittingGuess || isGuessStatusLoading
-                    }
+                    disabled={!selectedPoint || isSubmittingGuess}
                   >
                     Clear pin
                   </button>
@@ -174,9 +172,7 @@ export function GameShell() {
                     type="button"
                     className="cta-button"
                     onClick={handleConfirmGuess}
-                    disabled={
-                      !selectedPoint || isSubmittingGuess || isGuessStatusLoading
-                    }
+                    disabled={!selectedPoint || isSubmittingGuess}
                   >
                     {isSubmittingGuess ? 'Locking...' : 'Lock my guess'}
                   </button>
@@ -227,9 +223,7 @@ export function GameShell() {
                   type="button"
                   className="cta-button cta-button-secondary"
                   onClick={handleResetGuess}
-                  disabled={
-                    !selectedPoint || isSubmittingGuess || isGuessStatusLoading
-                  }
+                  disabled={!selectedPoint || isSubmittingGuess}
                 >
                   Clear pin
                 </button>
@@ -237,9 +231,7 @@ export function GameShell() {
                   type="button"
                   className="cta-button"
                   onClick={handleConfirmGuess}
-                  disabled={
-                    !selectedPoint || isSubmittingGuess || isGuessStatusLoading
-                  }
+                  disabled={!selectedPoint || isSubmittingGuess}
                 >
                   {isSubmittingGuess ? 'Locking...' : 'Lock my guess'}
                 </button>
