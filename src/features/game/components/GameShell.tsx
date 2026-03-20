@@ -2,9 +2,9 @@ import { useClientUserId } from '../hooks/useClientUserId'
 import { useDevCountryOverride } from '../hooks/useDevCountryOverride'
 import { useGameSession } from '../hooks/useGameSession'
 import { useViewPreference } from '../hooks/useViewPreference'
-import type { MapPoint } from '../types'
+import { getStatusPillModels, getViewportActionModel } from '../lib/presentation'
+import { GuessSummaryPanel } from './GuessSummaryPanel'
 import { GlobeView } from './GlobeView'
-import { InfoPanel } from './InfoPanel'
 import { InteractionViewport } from './InteractionViewport'
 import { MapView } from './MapView'
 import { ViewToggle } from './ViewToggle'
@@ -13,14 +13,6 @@ function iso2ToFlagEmoji(iso2: string): string {
   return iso2
     .toUpperCase()
     .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)))
-}
-
-function formatPointLabel(point: MapPoint | null): string {
-  if (!point) {
-    return 'Place a pin to unlock actions'
-  }
-
-  return `${point.lat.toFixed(2)}°, ${point.lng.toFixed(2)}°`
 }
 
 export function GameShell() {
@@ -50,23 +42,17 @@ export function GameShell() {
 
   const targetCountryFlag = iso2ToFlagEmoji(targetCountryIso2)
   const isInteractionLocked = hasGuessedToday
-  const mobilePointLabel = formatPointLabel(pointForPanel)
-  const mobileActionTitle = hasGuessedToday
-    ? feedback?.inside
-      ? 'Direct hit'
-      : 'Guess locked for today'
-    : selectedPoint
-      ? 'Pin ready to submit'
-      : 'Place a pin'
-  const mobileActionBody = hasGuessedToday
-    ? feedback
-      ? feedback.inside
-        ? `${feedback.distanceKm.toFixed(1)} km · ${feedback.direction} · new round after 04:00 local`
-        : `${feedback.distanceKm.toFixed(1)} km ${feedback.direction} of the target · new round after 04:00 local`
-      : 'A new round opens after your next 04:00 local reset.'
-    : selectedPoint
-      ? mobilePointLabel
-      : 'Tap the globe or map. Your confirm controls stay docked here.'
+  const viewportAction = getViewportActionModel({
+    feedback,
+    selectedPoint,
+    pointForPanel,
+    hasGuessedToday,
+  })
+  const statusPills = getStatusPillModels({
+    feedback,
+    selectedPoint,
+    hasGuessedToday,
+  })
 
   return (
     <main className="app-page">
@@ -132,8 +118,8 @@ export function GameShell() {
               mode={viewMode}
               disabled={isInteractionLocked}
               hasSelection={selectedPoint !== null}
-              actionTitle={mobileActionTitle}
-              actionBody={mobileActionBody}
+              actionTitle={viewportAction.title}
+              actionBody={viewportAction.body}
               isSubmittingGuess={isSubmittingGuess}
               onConfirmGuess={handleConfirmGuess}
               onResetGuess={handleResetGuess}
@@ -160,22 +146,12 @@ export function GameShell() {
             </InteractionViewport>
           </div>
 
-          <InfoPanel
+          <GuessSummaryPanel
             dayKey={dayKey}
             feedback={feedback}
             selectedPoint={pointForPanel}
             isGuessConfirmed={isGuessConfirmed}
-            statusItems={[
-              'Today only',
-              hasGuessedToday ? 'Locked for today' : 'One guess available',
-              feedback
-                ? feedback.inside
-                  ? 'Inside target'
-                  : 'Outside target'
-                : selectedPoint
-                  ? 'Pin ready'
-                  : 'Awaiting pin',
-            ]}
+            statusPills={statusPills}
           />
         </section>
 

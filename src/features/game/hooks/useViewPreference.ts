@@ -3,18 +3,20 @@ import { getStoredViewMode, setStoredViewMode } from '../lib/localStorage'
 import type { ViewMode } from '../types'
 
 export function useViewPreference() {
-  const [viewMode, setViewMode] = useState<ViewMode>(() => getStoredViewMode())
+  const [preferredViewMode, setPreferredViewMode] = useState<ViewMode>(() =>
+    getStoredViewMode(),
+  )
 
   useEffect(() => {
-    setViewMode(getStoredViewMode())
+    setPreferredViewMode(getStoredViewMode())
   }, [])
 
   useEffect(() => {
-    setStoredViewMode(viewMode)
-  }, [viewMode])
+    setStoredViewMode(preferredViewMode)
+  }, [preferredViewMode])
 
   return {
-    viewMode,
-    setViewMode,
+    viewMode: preferredViewMode,
+    setViewMode: setPreferredViewMode,
   }
 }

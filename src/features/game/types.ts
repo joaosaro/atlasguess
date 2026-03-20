@@ -1,4 +1,6 @@
 export type ViewMode = 'globe' | 'map'
+export type SurfaceMode = ViewMode
+export type Tone = 'neutral' | 'success' | 'danger'
 
 export type RingCoordinates = ReadonlyArray<readonly [number, number]>
 export type PolygonCoordinates = ReadonlyArray<RingCoordinates>
@@ -14,15 +16,40 @@ export interface CountryOption {
   name: string
 }
 
+export interface GeoPoint {
+  lat: number
+  lng: number
+}
+
 export interface GuessFeedback {
   inside: boolean
   distanceKm: number
   direction: string
-  targetPoint: MapPoint
+  targetPoint: GeoPoint
   targetGeometry: CountryGeometry
 }
 
-export interface MapPoint {
-  lat: number
-  lng: number
+export type MapPoint = GeoPoint
+
+export interface StatusPillModel {
+  label: string
+  accent?: boolean
+}
+
+export interface ViewportActionModel {
+  title: string
+  body: string
+}
+
+export interface GuessSummaryModel {
+  title: string
+  body: string
+  badge: string
+  tone: Tone
+  icon: string
+  selectedPointLabel: string
+  verdict: string
+  distanceLabel: string
+  directionLabel: string
+  lockMessage: string
 }

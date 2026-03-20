@@ -158,11 +158,11 @@ Acceptance criteria:
 
 ### Phase 8: Naming and Type Cleanup
 
-Status: Not started
+Status: Completed
 
-- [ ] Audit names like `InfoPanel`, `MapView`, and `GlobeView` against actual responsibility.
-- [ ] Consolidate feature-local state models and shared UI prop types.
-- [ ] Prefer structured state over stringly-typed UI assembly where useful.
+- [x] Audit names like `InfoPanel`, `MapView`, and `GlobeView` against actual responsibility.
+- [x] Consolidate feature-local state models and shared UI prop types.
+- [x] Prefer structured state over stringly-typed UI assembly where useful.
 
 Acceptance criteria:
 
@@ -171,12 +171,12 @@ Acceptance criteria:
 
 ### Phase 9: Regression Coverage
 
-Status: Not started
+Status: Completed
 
-- [ ] Add unit tests for `dayKey` rollover logic.
-- [ ] Add tests for deterministic challenge selection.
-- [ ] Add tests for guess evaluation helpers.
-- [ ] Add component tests for view preference restore and action-state transitions.
+- [x] Add unit tests for `dayKey` rollover logic.
+- [x] Add tests for deterministic challenge selection.
+- [x] Add tests for guess evaluation helpers.
+- [x] Add component tests for view preference restore and action-state transitions.
 
 Acceptance criteria:
 
@@ -193,6 +193,8 @@ Completed so far:
 - imperative renderer hook extraction
 - server game module extraction
 - stylesheet ownership split
+- naming and shared presentation model cleanup
+- gameplay regression coverage
 
 Current architecture:
 
@@ -203,6 +205,9 @@ Current architecture:
 - renderer lifecycles live in `useLeafletMap` and `useGlobeViewport`
 - geometry store, spatial math, and persistence now live in separate server modules
 - global CSS is now a manifest that imports tokens, base, app shell, and game-owned styles
+- `GuessSummaryPanel` now owns the summary UI that used to live under the generic `InfoPanel` name
+- shared presentation selectors build viewport and summary models from gameplay state
+- gameplay regressions are covered by Vitest unit and component tests
 
 Current open issues:
 
@@ -210,11 +215,13 @@ Current open issues:
 
 ## Next Recommended Step
 
-Execute Phase 8:
+The refactor plan is complete.
 
-1. Audit names against current responsibility after the refactors.
-2. Consolidate shared view/game state types where they still duplicate intent.
-3. Reduce stringly-typed UI state assembly where structured state reads clearer.
+Recommended follow-up work:
+
+1. Add more geometry edge-case coverage for seam-crossing countries and border-distance calculations.
+2. Address the large `react-globe.gl` client chunk with route/component-level code splitting or manual chunking.
+3. Consider replacing remaining ad hoc server-function mocks with higher-level integration tests once persistence flows stabilize.
 
 ## Verification Log
 
@@ -224,4 +231,5 @@ Execute Phase 8:
 - `npm run lint`, `npm run typecheck`, and `npm run build` passed after Phase 5 imperative hook extraction.
 - `npm run lint`, `npm run typecheck`, and `npm run build` passed after Phase 6 server module extraction.
 - `npm run lint`, `npm run typecheck`, and `npm run build` passed after Phase 7 stylesheet ownership split.
+- `npm test` and `npm run typecheck` passed after Phase 8 naming/type cleanup and Phase 9 regression coverage.
 - Vite warns that Node `20.18.0` is below its recommended minimum, but builds still complete successfully in the current environment.
