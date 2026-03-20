@@ -1,9 +1,11 @@
 import { createServerFn } from '@tanstack/react-start'
+import { getStartContext } from '@tanstack/start-storage-context'
+import { getIpCountryFromHeaders } from '../../../server/geo/ipCountry'
 import { getCountryCatalog } from './countryCatalog'
 import { getDailyChallenge } from './getDailyChallenge'
 import { getGuessStatus } from './getGuessStatus'
-import { submitGuess } from './submitGuess'
 import type { SubmitGuessInput } from './submitGuess'
+import { submitGuess } from './submitGuess'
 
 export const getDailyChallengeServerFn = createServerFn({
   method: 'GET',
@@ -43,4 +45,8 @@ export const submitGuessServerFn = createServerFn({
   method: 'POST',
 })
   .inputValidator((input: SubmitGuessInput) => input)
-  .handler(async ({ data }) => submitGuess(data))
+  .handler(async ({ data }) =>
+    submitGuess(data, {
+      ipCountry: getIpCountryFromHeaders(getStartContext().request.headers),
+    }),
+  )

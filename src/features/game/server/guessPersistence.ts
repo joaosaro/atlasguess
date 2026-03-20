@@ -9,6 +9,7 @@ interface GuessRow {
 interface PersistGuessInput {
   dayKey: string
   clientUserId: string
+  ipCountry: string | null
   confirmedPoint: MapPoint
   feedback: GuessFeedback
 }
@@ -52,6 +53,7 @@ export async function persistGuess(input: PersistGuessInput): Promise<void> {
     body: {
       day_key: input.dayKey,
       client_user_id: input.clientUserId,
+      ip_country: input.ipCountry,
       guess_lat: input.confirmedPoint.lat,
       guess_lng: input.confirmedPoint.lng,
       inside: input.feedback.inside,

@@ -18,6 +18,9 @@ export type SubmitGuessResult = Awaited<ReturnType<typeof evaluateGuess>>
 
 export async function submitGuess(
   input: SubmitGuessInput,
+  options?: {
+    ipCountry?: string | null
+  },
 ): Promise<SubmitGuessResult> {
   const feedback = await evaluateGuess({
     dayKey: input.dayKey,
@@ -34,6 +37,7 @@ export async function submitGuess(
     await persistGuess({
       dayKey: input.dayKey,
       clientUserId: input.clientUserId,
+      ipCountry: options?.ipCountry ?? null,
       confirmedPoint: {
         lat: input.lat,
         lng: input.lng,

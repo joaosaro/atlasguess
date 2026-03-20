@@ -53,8 +53,17 @@ describe('submitGuess', () => {
       lat: 1,
       lng: 2,
       viewMode: 'map',
+    }, {
+      ipCountry: 'PT',
     })
 
     expect(result).toEqual(feedback)
+    expect(mockPersistGuess).toHaveBeenCalledWith({
+      dayKey: '2026-03-20',
+      clientUserId: 'client-id',
+      ipCountry: 'PT',
+      confirmedPoint: { lat: 1, lng: 2 },
+      feedback,
+    })
   })
 })
