@@ -1,5 +1,5 @@
-import type { ComponentType } from 'react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo } from 'react'
+import { useGlobeViewport } from '../hooks/useGlobeViewport'
 import type { CountryGeometry, MapPoint } from '../types'
 
 interface GlobeViewProps {
@@ -16,29 +16,9 @@ interface GlobeClickPoint {
   lng: number
 }
 
-interface GlobeSize {
-  width: number
-  height: number
-}
-
 const EARTH_IMAGE_URL =
   '//unpkg.com/three-globe/example/img/earth-blue-marble.jpg'
 const BUMP_IMAGE_URL = '//unpkg.com/three-globe/example/img/earth-topology.png'
-
-function getAdaptiveAltitude(width: number, height: number): number {
-  if (width <= 0 || height <= 0) {
-    return 1.035
-  }
-
-  const aspect = width / height
-
-  if (aspect >= 1.9) return 0.81
-  if (aspect >= 1.6) return 0.81
-  if (aspect >= 1.3) return 0.9
-  if (aspect >= 1.05) return 0.9
-
-  return 1.08
-}
 
 export function GlobeView({
   disabled,
@@ -48,67 +28,11 @@ export function GlobeView({
   distanceKm,
   onGuess,
 }: GlobeViewProps) {
-  const containerRef = useRef<HTMLDivElement | null>(null)
-  const globeRef = useRef<any>(null)
-  const [GlobeComponent, setGlobeComponent] =
-    useState<ComponentType<any> | null>(null)
-  const [size, setSize] = useState<GlobeSize>({ width: 0, height: 0 })
-
-  useEffect(() => {
-    let isDisposed = false
-
-    import('react-globe.gl').then((module) => {
-      if (isDisposed) {
-        return
-      }
-
-      setGlobeComponent(() => module.default)
-    })
-
-    return () => {
-      isDisposed = true
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!globeRef.current || size.width === 0 || size.height === 0) {
-      return
-    }
-
-    // Adapt altitude by aspect ratio so the globe keeps a strong visual fill
-    // on resize and across desktop/mobile shapes.
-    globeRef.current.pointOfView(
-      { altitude: getAdaptiveAltitude(size.width, size.height) },
-      220,
-    )
-  }, [size.width, size.height])
-
-  useEffect(() => {
-    if (!containerRef.current) {
-      return
-    }
-
-    const observer = new ResizeObserver((entries) => {
-      const entry = entries[0]
-
-      const nextWidth = Math.floor(entry.contentRect.width)
-      const nextHeight = Math.floor(entry.contentRect.height)
-
-      setSize((current) => {
-        if (current.width === nextWidth && current.height === nextHeight) {
-          return current
-        }
-
-        return { width: nextWidth, height: nextHeight }
-      })
-    })
-
-    observer.observe(containerRef.current)
-
-    return () => {
-      observer.disconnect()
-    }
-  }, [])
+  const { containerRef, globeRef, GlobeComponent, size } = useGlobeViewport(
+    selectedPoint,
+    revealPoint,
+    distanceKm,
+  )
 
   const pointsData = useMemo(
     () =>
@@ -153,29 +77,10 @@ export function GlobeView({
     })
   }
 
-  useEffect(() => {
-    if (!globeRef.current || !selectedPoint || !revealPoint) {
-      return
-    }
-
-    const midLat = (selectedPoint.lat + revealPoint.lat) / 2
-    const midLng = (selectedPoint.lng + revealPoint.lng) / 2
-    const altitude =
-      distanceKm !== null && distanceKm < 500
-        ? 0.65
-        : distanceKm !== null && distanceKm < 2000
-          ? 0.85
-          : 1.05
-
-    globeRef.current.pointOfView({ lat: midLat, lng: midLng, altitude }, 1100)
-  }, [distanceKm, revealPoint, selectedPoint])
-
-  const RenderGlobeComponent = GlobeComponent
-
   return (
     <div ref={containerRef} className="globe-canvas">
-      {RenderGlobeComponent && size.width > 0 && size.height > 0 ? (
-        <RenderGlobeComponent
+      {GlobeComponent && size.width > 0 && size.height > 0 ? (
+        <GlobeComponent
           ref={globeRef}
           width={size.width}
           height={size.height}

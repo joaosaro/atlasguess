@@ -1,0 +1,407 @@
+import { useEffect, useRef } from 'react'
+import type { MutableRefObject } from 'react'
+import type { CountryGeometry, MapPoint } from '../types'
+
+interface UseLeafletMapOptions {
+  disabled?: boolean
+  selectedPoint: MapPoint | null
+  revealPoint: MapPoint | null
+  revealGeometry: CountryGeometry | null
+  distanceKm: number | null
+  onGuess: (point: MapPoint) => void
+}
+
+interface LeafletMouseEvent {
+  latlng: {
+    lat: number
+    lng: number
+  }
+}
+
+interface LeafletCircleMarker {
+  setLatLng: (latLng: [number, number]) => void
+}
+
+interface LeafletPolyline {
+  setLatLngs: (latLngs: Array<[number, number]>) => void
+  bindTooltip: (
+    content: string,
+    options: {
+      permanent: boolean
+      direction: 'center'
+      className: string
+      offset: [number, number]
+    },
+  ) => void
+  openTooltip: () => void
+}
+
+interface LeafletGeoJson {
+  clearLayers: () => void
+  addData: (feature: {
+    type: 'Feature'
+    properties: Record<string, never>
+    geometry: CountryGeometry
+  }) => void
+}
+
+interface LeafletMap {
+  on: (event: 'click', handler: (event: LeafletMouseEvent) => void) => void
+  removeLayer: (layer: unknown) => void
+  remove: () => void
+  flyTo: (
+    latLng: [number, number],
+    zoom: number,
+    options: { animate: boolean; duration: number },
+  ) => void
+  fitBounds: (
+    bounds: unknown,
+    options: {
+      animate: boolean
+      duration: number
+      padding: [number, number]
+      maxZoom: number
+    },
+  ) => void
+}
+
+interface LeafletModule {
+  map: (
+    element: HTMLDivElement,
+    options: {
+      center: [number, number]
+      zoom: number
+      minZoom: number
+      maxZoom: number
+      worldCopyJump: boolean
+    },
+  ) => LeafletMap
+  tileLayer: (
+    url: string,
+    options: {
+      attribution: string
+      subdomains: string
+    },
+  ) => {
+    addTo: (map: LeafletMap) => void
+  }
+  circleMarker: (
+    latLng: [number, number],
+    options: {
+      radius: number
+      color: string
+      fillColor: string
+      fillOpacity: number
+      weight: number
+    },
+  ) => {
+    addTo: (map: LeafletMap) => LeafletCircleMarker
+  }
+  geoJSON: (
+    feature: {
+      type: 'Feature'
+      properties: Record<string, never>
+      geometry: CountryGeometry
+    },
+    options: {
+      style: {
+        color: string
+        weight: number
+        fillColor: string
+        fillOpacity: number
+      }
+    },
+  ) => {
+    addTo: (map: LeafletMap) => LeafletGeoJson
+  }
+  polyline: (
+    latLngs: [[number, number], [number, number]],
+    options: {
+      color: string
+      weight: number
+      opacity: number
+      dashArray: string
+    },
+  ) => {
+    addTo: (map: LeafletMap) => LeafletPolyline
+  }
+  latLngBounds: (latLngs: [[number, number], [number, number]]) => unknown
+}
+
+function ensureMarker(
+  leaflet: LeafletModule,
+  map: LeafletMap,
+  markerRef: MutableRefObject<LeafletCircleMarker | null>,
+  point: MapPoint,
+  style: {
+    radius: number
+    color: string
+    fillColor: string
+    fillOpacity: number
+    weight: number
+  },
+) {
+  if (!markerRef.current) {
+    markerRef.current = leaflet
+      .circleMarker([point.lat, point.lng], style)
+      .addTo(map)
+    return
+  }
+
+  markerRef.current.setLatLng([point.lat, point.lng])
+}
+
+function clearMarker(
+  map: LeafletMap,
+  markerRef: MutableRefObject<LeafletCircleMarker | null>,
+) {
+  if (!markerRef.current) {
+    return
+  }
+
+  map.removeLayer(markerRef.current)
+  markerRef.current = null
+}
+
+function getRevealMaxZoom(distanceKm: number): number {
+  if (distanceKm <= 120) return 6
+  if (distanceKm <= 350) return 5
+  if (distanceKm <= 1200) return 4
+  return 3
+}
+
+export function useLeafletMap({
+  disabled,
+  selectedPoint,
+  revealPoint,
+  revealGeometry,
+  distanceKm,
+  onGuess,
+}: UseLeafletMapOptions) {
+  const mapElementRef = useRef<HTMLDivElement | null>(null)
+  const mapRef = useRef<LeafletMap | null>(null)
+  const markerRef = useRef<LeafletCircleMarker | null>(null)
+  const revealMarkerRef = useRef<LeafletCircleMarker | null>(null)
+  const revealLineRef = useRef<LeafletPolyline | null>(null)
+  const revealGeometryRef = useRef<LeafletGeoJson | null>(null)
+  const disabledRef = useRef(Boolean(disabled))
+  const onGuessRef = useRef(onGuess)
+  const leafletRef = useRef<LeafletModule | null>(null)
+
+  useEffect(() => {
+    disabledRef.current = Boolean(disabled)
+  }, [disabled])
+
+  useEffect(() => {
+    onGuessRef.current = onGuess
+  }, [onGuess])
+
+  useEffect(() => {
+    let isDisposed = false
+
+    async function createMap() {
+      const mapElement = mapElementRef.current
+
+      if (!mapElement || mapRef.current) {
+        return
+      }
+
+      const leaflet = (await import('leaflet')) as unknown as LeafletModule
+
+      if (isDisposed) {
+        return
+      }
+
+      leafletRef.current = leaflet
+
+      const map = leaflet.map(mapElement, {
+        center: [20, 0],
+        zoom: 2,
+        minZoom: 2,
+        maxZoom: 6,
+        worldCopyJump: true,
+      })
+
+      leaflet
+        .tileLayer(
+          'https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',
+          {
+            attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+            subdomains: 'abcd',
+          },
+        )
+        .addTo(map)
+
+      map.on('click', (event: LeafletMouseEvent) => {
+        if (disabledRef.current) {
+          return
+        }
+
+        const point = {
+          lat: Number(event.latlng.lat.toFixed(6)),
+          lng: Number(event.latlng.lng.toFixed(6)),
+        }
+
+        ensureMarker(leaflet, map, markerRef, point, {
+          radius: 8,
+          color: '#0a84ff',
+          fillColor: '#0a84ff',
+          fillOpacity: 0.84,
+          weight: 2,
+        })
+        onGuessRef.current(point)
+      })
+
+      mapRef.current = map
+
+      if (selectedPoint) {
+        ensureMarker(leaflet, map, markerRef, selectedPoint, {
+          radius: 8,
+          color: '#0a84ff',
+          fillColor: '#0a84ff',
+          fillOpacity: 0.84,
+          weight: 2,
+        })
+      }
+    }
+
+    void createMap()
+
+    return () => {
+      isDisposed = true
+      markerRef.current = null
+      revealMarkerRef.current = null
+      revealLineRef.current = null
+      revealGeometryRef.current = null
+      mapRef.current?.remove()
+      mapRef.current = null
+    }
+  }, [selectedPoint])
+
+  useEffect(() => {
+    if (!mapRef.current || !leafletRef.current) {
+      return
+    }
+
+    if (!selectedPoint) {
+      clearMarker(mapRef.current, markerRef)
+      return
+    }
+
+    ensureMarker(leafletRef.current, mapRef.current, markerRef, selectedPoint, {
+      radius: 8,
+      color: '#0a84ff',
+      fillColor: '#0a84ff',
+      fillOpacity: 0.84,
+      weight: 2,
+    })
+  }, [selectedPoint])
+
+  useEffect(() => {
+    if (!mapRef.current || !leafletRef.current) {
+      return
+    }
+
+    const leaflet = leafletRef.current
+    const map = mapRef.current
+
+    if (!revealGeometry) {
+      if (revealGeometryRef.current) {
+        map.removeLayer(revealGeometryRef.current)
+        revealGeometryRef.current = null
+      }
+    } else {
+      const feature = {
+        type: 'Feature' as const,
+        properties: {},
+        geometry: revealGeometry,
+      }
+
+      if (!revealGeometryRef.current) {
+        revealGeometryRef.current = leaflet
+          .geoJSON(feature, {
+            style: {
+              color: '#c6955e',
+              weight: 1.5,
+              fillColor: '#c6955e',
+              fillOpacity: 0.24,
+            },
+          })
+          .addTo(map)
+      } else {
+        revealGeometryRef.current.clearLayers()
+        revealGeometryRef.current.addData(feature)
+      }
+    }
+
+    const isSameRevealPoint =
+      revealPoint !== null &&
+      selectedPoint !== null &&
+      revealPoint.lat === selectedPoint.lat &&
+      revealPoint.lng === selectedPoint.lng
+
+    if (!revealPoint || !selectedPoint || isSameRevealPoint) {
+      clearMarker(map, revealMarkerRef)
+
+      if (revealLineRef.current) {
+        map.removeLayer(revealLineRef.current)
+        revealLineRef.current = null
+      }
+
+      if (selectedPoint && isSameRevealPoint) {
+        map.flyTo([selectedPoint.lat, selectedPoint.lng], 4, {
+          animate: true,
+          duration: 0.9,
+        })
+      }
+
+      return
+    }
+
+    ensureMarker(leaflet, map, revealMarkerRef, revealPoint, {
+      radius: 9,
+      color: '#c6955e',
+      fillColor: '#fff7ec',
+      fillOpacity: 0.96,
+      weight: 3,
+    })
+
+    const lineLatLngs: [[number, number], [number, number]] = [
+      [selectedPoint.lat, selectedPoint.lng],
+      [revealPoint.lat, revealPoint.lng],
+    ]
+
+    if (!revealLineRef.current) {
+      revealLineRef.current = leaflet
+        .polyline(lineLatLngs, {
+          color: '#0f6e78',
+          weight: 2.5,
+          opacity: 0.8,
+          dashArray: '8 8',
+        })
+        .addTo(map)
+    } else {
+      revealLineRef.current.setLatLngs(lineLatLngs)
+    }
+
+    revealLineRef.current.bindTooltip(`${distanceKm?.toFixed(1) ?? '0.0'} km`, {
+      permanent: true,
+      direction: 'center',
+      className: 'map-line-distance-tooltip',
+      offset: [0, 0],
+    })
+    revealLineRef.current.openTooltip()
+
+    const bounds = leaflet.latLngBounds(lineLatLngs)
+    map.fitBounds(bounds, {
+      animate: true,
+      duration: 0.9,
+      padding: [48, 48],
+      maxZoom: getRevealMaxZoom(distanceKm ?? Number.POSITIVE_INFINITY),
+    })
+  }, [distanceKm, revealGeometry, revealPoint, selectedPoint])
+
+  return {
+    mapElementRef,
+  }
+}

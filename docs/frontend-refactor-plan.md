@@ -1,6 +1,6 @@
 # AtlasGuess Frontend Refactor Plan
 
-Last updated: 2026-03-19
+Last updated: 2026-03-20
 
 ## Goal
 
@@ -103,12 +103,12 @@ Implemented hooks:
 
 ### Phase 4: Split Shared Viewport Shell from Renderers
 
-Status: Not started
+Status: Completed
 
-- [ ] Create a shared `InteractionViewport` wrapper for shared frame, overlays, labels, and status UI.
-- [ ] Reduce `MapView` to a renderer-focused component.
-- [ ] Reduce `GlobeView` to a renderer-focused component.
-- [ ] Remove duplicated overlay/status markup between the two views.
+- [x] Create a shared `InteractionViewport` wrapper for shared frame, overlays, labels, and status UI.
+- [x] Reduce `MapView` to a renderer-focused component.
+- [x] Reduce `GlobeView` to a renderer-focused component.
+- [x] Remove duplicated overlay/status markup between the two views.
 
 Acceptance criteria:
 
@@ -117,12 +117,12 @@ Acceptance criteria:
 
 ### Phase 5: Extract Imperative Map/Globe Hooks
 
-Status: Not started
+Status: Completed
 
-- [ ] Create `useLeafletMap` for Leaflet setup, marker sync, and teardown.
-- [ ] Create a globe hook for resize/loading/viewport behavior.
-- [ ] Reduce `any` usage in map integration code.
-- [ ] Keep third-party refs and imperative code out of presentation components.
+- [x] Create `useLeafletMap` for Leaflet setup, marker sync, and teardown.
+- [x] Create a globe hook for resize/loading/viewport behavior.
+- [x] Reduce `any` usage in map integration code.
+- [x] Keep third-party refs and imperative code out of presentation components.
 
 Acceptance criteria:
 
@@ -189,30 +189,34 @@ Completed so far:
 - scaffold cleanup
 - feature-slice reorganization
 - `GameShell` hook extraction
+- shared viewport extraction
+- imperative renderer hook extraction
 
 Current architecture:
 
 - home route renders `GameShell` from `src/features/game/components`
 - game state is split across feature hooks
 - server game modules live under the same feature slice
+- shared interaction chrome lives in `InteractionViewport`
+- renderer lifecycles live in `useLeafletMap` and `useGlobeViewport`
 
 Current open issues:
 
-- shared viewport UI is still duplicated between map and globe renderers
-- map integration still relies on `any`
 - `styles.css` is still monolithic
 - stale Tailwind entries remain in `package-lock.json`
 
 ## Next Recommended Step
 
-Execute Phase 4:
+Execute Phase 6:
 
-1. Introduce `InteractionViewport`.
-2. Move shared overlays and interaction status into it.
-3. Keep `MapView` and `GlobeView` focused on renderer behavior only.
+1. Split remaining geometry and evaluation responsibilities into smaller server modules.
+2. Keep transport wrappers thin around pure game logic.
+3. Prepare the server helpers for direct unit tests in Phase 9.
 
 ## Verification Log
 
 - `npm run build` passed after Phase 2 reorganization.
 - `npm run build` passed after Phase 3 hook extraction.
+- `npm run lint`, `npm run typecheck`, and `npm run build` passed after Phase 4 viewport extraction.
+- `npm run lint`, `npm run typecheck`, and `npm run build` passed after Phase 5 imperative hook extraction.
 - Vite warns that Node `20.18.0` is below its recommended minimum, but builds still complete successfully in the current environment.
