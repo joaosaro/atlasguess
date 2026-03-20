@@ -173,62 +173,47 @@ export function GlobeView({
   const RenderGlobeComponent = GlobeComponent
 
   return (
-    <section
-      className={`interaction-area globe-live ${disabled ? '' : 'is-aiming'}`}
-      aria-label="3D globe area"
-    >
-      <div className="map-overlay-left">
-        <span className="placeholder-chip">Orbital globe</span>
-      </div>
-      <p className="map-overlay-right">
-        {disabled
-          ? 'Round sealed'
-          : selectedPoint
-            ? 'Pin on globe'
-            : 'Place pin on globe'}
-      </p>
-      <div ref={containerRef} className="globe-canvas">
-        {RenderGlobeComponent && size.width > 0 && size.height > 0 ? (
-          <RenderGlobeComponent
-            ref={globeRef}
-            width={size.width}
-            height={size.height}
-            backgroundColor="rgba(0,0,0,0)"
-            globeImageUrl={EARTH_IMAGE_URL}
-            bumpImageUrl={BUMP_IMAGE_URL}
-            showAtmosphere
-            atmosphereColor="#8fbfff"
-            atmosphereAltitude={0.18}
-            pointsData={pointsData}
-            pointLat="lat"
-            pointLng="lng"
-            pointAltitude={0.01}
-            pointRadius={0.7}
-            pointColor={(point: { kind: 'guess' | 'target' }) =>
-              point.kind === 'target' ? '#c6955e' : '#0f6e78'
-            }
-            arcsData={arcsData}
-            arcStartLat="startLat"
-            arcStartLng="startLng"
-            arcEndLat="endLat"
-            arcEndLng="endLng"
-            arcColor={() => ['#0f6e78', '#c6955e']}
-            arcDashLength={0.55}
-            arcDashGap={0.25}
-            arcDashAnimateTime={900}
-            arcStroke={0.8}
-            polygonsData={polygonsData}
-            polygonGeoJsonGeometry="geometry"
-            polygonCapColor={() => 'rgba(198, 149, 94, 0.6)'}
-            polygonSideColor={() => 'rgba(198, 149, 94, 0.15)'}
-            polygonStrokeColor={() => '#c6955e'}
-            polygonAltitude={0.012}
-            onGlobeClick={handleGlobeClick}
-          />
-        ) : (
-          <div className="globe-loading">Loading globe...</div>
-        )}
-      </div>
-    </section>
+    <div ref={containerRef} className="globe-canvas">
+      {RenderGlobeComponent && size.width > 0 && size.height > 0 ? (
+        <RenderGlobeComponent
+          ref={globeRef}
+          width={size.width}
+          height={size.height}
+          backgroundColor="rgba(0,0,0,0)"
+          globeImageUrl={EARTH_IMAGE_URL}
+          bumpImageUrl={BUMP_IMAGE_URL}
+          showAtmosphere
+          atmosphereColor="#8fbfff"
+          atmosphereAltitude={0.18}
+          pointsData={pointsData}
+          pointLat="lat"
+          pointLng="lng"
+          pointAltitude={0.01}
+          pointRadius={0.7}
+          pointColor={(point: { kind: 'guess' | 'target' }) =>
+            point.kind === 'target' ? '#c6955e' : '#0f6e78'
+          }
+          arcsData={arcsData}
+          arcStartLat="startLat"
+          arcStartLng="startLng"
+          arcEndLat="endLat"
+          arcEndLng="endLng"
+          arcColor={() => ['#0f6e78', '#c6955e']}
+          arcDashLength={0.55}
+          arcDashGap={0.25}
+          arcDashAnimateTime={900}
+          arcStroke={0.8}
+          polygonsData={polygonsData}
+          polygonGeoJsonGeometry="geometry"
+          polygonCapColor={() => 'rgba(198, 149, 94, 0.6)'}
+          polygonSideColor={() => 'rgba(198, 149, 94, 0.15)'}
+          polygonStrokeColor={() => '#c6955e'}
+          polygonAltitude={0.012}
+          onGlobeClick={handleGlobeClick}
+        />
+      ) : (
+        <div className="globe-loading">Loading globe...</div>
+      )}
+    </div>
   )
 }

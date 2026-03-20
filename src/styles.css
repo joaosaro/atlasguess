@@ -483,18 +483,18 @@ textarea {
   background: #dfe7e7;
 }
 
-.map-overlay-left,
-.map-overlay-right {
+.interaction-overlay-left,
+.interaction-overlay-right {
   position: absolute;
   z-index: 2;
 }
 
-.map-overlay-left {
+.interaction-overlay-left {
   bottom: 12px;
   left: 12px;
 }
 
-.map-overlay-right {
+.interaction-overlay-right {
   top: 12px;
   right: 12px;
   margin: 0;

@@ -270,21 +270,6 @@ export function MapView({
   }, [distanceKm, revealGeometry, revealPoint, selectedPoint])
 
   return (
-    <section
-      className={`interaction-area map-live ${disabled ? '' : 'is-aiming'}`}
-      aria-label="2D map area"
-    >
-      <div className="map-overlay-left">
-        <span className="placeholder-chip">Planisphere</span>
-      </div>
-      <p className="map-overlay-right">
-        {disabled
-          ? 'Round sealed'
-          : selectedPoint
-            ? 'Pin on chart'
-            : 'Place pin on chart'}
-      </p>
-      <div ref={mapElementRef} className="map-canvas" />
-    </section>
+    <div ref={mapElementRef} className="map-canvas" />
   )
 }

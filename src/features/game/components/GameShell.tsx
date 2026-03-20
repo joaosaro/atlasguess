@@ -5,6 +5,7 @@ import { useViewPreference } from '../hooks/useViewPreference'
 import type { MapPoint } from '../types'
 import { GlobeView } from './GlobeView'
 import { InfoPanel } from './InfoPanel'
+import { InteractionViewport } from './InteractionViewport'
 import { MapView } from './MapView'
 import { ViewToggle } from './ViewToggle'
 
@@ -127,25 +128,31 @@ export function GameShell() {
 
         <section className="play-layout">
           <div className="play-stage">
-            {viewMode === 'globe' ? (
-              <GlobeView
-                disabled={isInteractionLocked}
-                selectedPoint={selectedPoint}
-                revealPoint={feedback?.targetPoint ?? null}
-                distanceKm={feedback?.distanceKm ?? null}
-                revealGeometry={feedback?.targetGeometry ?? null}
-                onGuess={setSelectedPoint}
-              />
-            ) : (
-              <MapView
-                disabled={isInteractionLocked}
-                selectedPoint={selectedPoint}
-                revealPoint={feedback?.targetPoint ?? null}
-                distanceKm={feedback?.distanceKm ?? null}
-                revealGeometry={feedback?.targetGeometry ?? null}
-                onGuess={setSelectedPoint}
-              />
-            )}
+            <InteractionViewport
+              mode={viewMode}
+              disabled={isInteractionLocked}
+              hasSelection={selectedPoint !== null}
+            >
+              {viewMode === 'globe' ? (
+                <GlobeView
+                  disabled={isInteractionLocked}
+                  selectedPoint={selectedPoint}
+                  revealPoint={feedback?.targetPoint ?? null}
+                  distanceKm={feedback?.distanceKm ?? null}
+                  revealGeometry={feedback?.targetGeometry ?? null}
+                  onGuess={setSelectedPoint}
+                />
+              ) : (
+                <MapView
+                  disabled={isInteractionLocked}
+                  selectedPoint={selectedPoint}
+                  revealPoint={feedback?.targetPoint ?? null}
+                  distanceKm={feedback?.distanceKm ?? null}
+                  revealGeometry={feedback?.targetGeometry ?? null}
+                  onGuess={setSelectedPoint}
+                />
+              )}
+            </InteractionViewport>
 
             <section
               className="desktop-action-bar"
