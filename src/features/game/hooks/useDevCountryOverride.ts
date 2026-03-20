@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { clearStoredDailyGuess } from '../lib/localStorage'
 import { getDevCountryCatalogServerFn } from '../server/functions'
 import type { CountryOption } from '../types'
 
@@ -16,6 +17,7 @@ export function useDevCountryOverride() {
   const isDev = import.meta.env.DEV
   const [overrideIso2, setOverrideIso2] = useState(() => getStoredDevOverride())
   const [countryOptions, setCountryOptions] = useState<CountryOption[]>([])
+  const didMountRef = useRef(false)
 
   useEffect(() => {
     if (!isDev) {
@@ -31,6 +33,12 @@ export function useDevCountryOverride() {
   useEffect(() => {
     if (!isDev || typeof window === 'undefined') {
       return
+    }
+
+    if (didMountRef.current) {
+      clearStoredDailyGuess()
+    } else {
+      didMountRef.current = true
     }
 
     if (overrideIso2) {

@@ -28,6 +28,8 @@ export function InfoPanel({
     ? feedback.inside
       ? 'Direct hit'
       : 'Missed the country'
+    : isGuessConfirmed
+      ? 'Guess locked'
     : selectedPoint
       ? 'Pin ready to lock in'
       : 'Pick a spot to begin'
@@ -35,6 +37,8 @@ export function InfoPanel({
     ? feedback.inside
       ? 'Your pin landed inside the country boundary. This round is complete and locked.'
       : 'Your pin landed outside the country boundary. This round is complete and locked until the next reset.'
+    : isGuessConfirmed
+      ? 'Your guess is locked in. Final feedback is being restored.'
     : selectedPoint
       ? 'Review the position and confirm when you are ready. You cannot change it after submission.'
       : 'Tap anywhere on the globe or map to place a pin. You only get one confirmed guess per day.'
@@ -150,13 +154,19 @@ export function InfoPanel({
               <strong>
                 {feedback
                   ? `${feedback.distanceKm.toFixed(1)} km`
+                  : isGuessConfirmed
+                    ? 'Calculating...'
                   : 'Awaiting guess'}
               </strong>
             </div>
             <div className="result-metric" role="listitem">
               <span className="detail-label">Direction</span>
               <strong>
-                {feedback ? feedback.direction : 'Awaiting guess'}
+                {feedback
+                  ? feedback.direction
+                  : isGuessConfirmed
+                    ? 'Calculating...'
+                    : 'Awaiting guess'}
               </strong>
             </div>
           </div>

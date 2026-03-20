@@ -8,7 +8,6 @@ interface GlobeViewProps {
   revealPoint: MapPoint | null
   revealGeometry: CountryGeometry | null
   distanceKm: number | null
-  isCorrect: boolean | null
   onGuess: (point: MapPoint) => void
 }
 
@@ -47,7 +46,6 @@ export function GlobeView({
   revealPoint,
   revealGeometry,
   distanceKm,
-  isCorrect,
   onGuess,
 }: GlobeViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)

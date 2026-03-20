@@ -10,7 +10,7 @@ interface StoredDailyGuess {
   clientUserId: string
   dayKey: string
   confirmedPoint: MapPoint
-  feedback: GuessFeedback
+  feedback: GuessFeedback | null
 }
 
 function isStoredPoint(value: unknown): value is MapPoint {
@@ -90,12 +90,21 @@ export function getStoredDailyGuess(
       parsed.dayKey !== dayKey ||
       parsed.clientUserId !== clientUserId ||
       !isStoredPoint(parsed.confirmedPoint) ||
-      !isStoredGuessFeedback(parsed.feedback)
+      !(
+        parsed.feedback === null || parsed.feedback === undefined
+          ? true
+          : isStoredGuessFeedback(parsed.feedback)
+      )
     ) {
       return null
     }
 
-    return parsed as StoredDailyGuess
+    return {
+      clientUserId: parsed.clientUserId,
+      dayKey: parsed.dayKey,
+      confirmedPoint: parsed.confirmedPoint,
+      feedback: parsed.feedback === undefined ? null : parsed.feedback,
+    }
   } catch {
     return null
   }

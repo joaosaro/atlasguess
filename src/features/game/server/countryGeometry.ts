@@ -393,7 +393,7 @@ export function isPointInsideCountry(
     {
       type: 'Feature',
       properties: {},
-      geometry: countryFeature.geometry,
+      geometry: countryFeature.geometry as never,
     },
     {
       ignoreBoundary: false,
@@ -423,12 +423,30 @@ function normalizeLongitudeDelta(deltaLng: number): number {
   return deltaLng
 }
 
-function normalizeLongitudeAround(lng: number, referenceLng: number): number {
-  return referenceLng + normalizeLongitudeDelta(lng - referenceLng)
-}
-
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
+}
+
+function toRadians(degrees: number): number {
+  return (degrees * Math.PI) / 180
+}
+
+function getDistanceKm(
+  fromLat: number,
+  fromLng: number,
+  toLat: number,
+  toLng: number,
+) {
+  const earthRadiusKm = 6371
+  const dLat = toRadians(toLat - fromLat)
+  const dLng = toRadians(normalizeLongitudeDelta(toLng - fromLng))
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRadians(fromLat)) *
+      Math.cos(toRadians(toLat)) *
+      Math.sin(dLng / 2) ** 2
+
+  return 2 * earthRadiusKm * Math.asin(Math.sqrt(a))
 }
 
 function getNearestPointOnSegment(
@@ -437,38 +455,41 @@ function getNearestPointOnSegment(
   start: readonly [number, number],
   end: readonly [number, number],
 ) {
-  const cosLat = Math.max(Math.cos((lat * Math.PI) / 180), 0.01)
-  const startLng = normalizeLongitudeAround(start[0], lng)
-  const endLng = normalizeLongitudeAround(end[0], lng)
-  const startX = (startLng - lng) * cosLat
-  const startY = start[1] - lat
-  const endX = (endLng - lng) * cosLat
-  const endY = end[1] - lat
-  const segmentX = endX - startX
-  const segmentY = endY - startY
-  const segmentLengthSquared = segmentX * segmentX + segmentY * segmentY
+  const startLng = start[0]
+  const deltaLng = normalizeLongitudeDelta(end[0] - start[0])
+  const deltaLat = end[1] - start[1]
+  const segmentLength = Math.max(
+    Math.hypot(deltaLat, deltaLng),
+    BORDER_EPSILON,
+  )
+  const sampleCount = Math.max(8, Math.min(48, Math.ceil(segmentLength * 2)))
+  let bestPoint = {
+    lat: start[1],
+    lng: getNormalizedLongitude(startLng),
+    distanceKm: getDistanceKm(lat, lng, start[1], startLng),
+  }
 
-  if (segmentLengthSquared <= BORDER_EPSILON) {
-    return {
-      lat: start[1],
-      lng: startLng,
-      distanceSquared: startX * startX + startY * startY,
+  for (let sampleIndex = 0; sampleIndex <= sampleCount; sampleIndex++) {
+    const t = clamp(sampleIndex / sampleCount, 0, 1)
+    const candidateLat = start[1] + deltaLat * t
+    const candidateLng = getNormalizedLongitude(startLng + deltaLng * t)
+    const candidateDistanceKm = getDistanceKm(
+      lat,
+      lng,
+      candidateLat,
+      candidateLng,
+    )
+
+    if (candidateDistanceKm < bestPoint.distanceKm) {
+      bestPoint = {
+        lat: candidateLat,
+        lng: candidateLng,
+        distanceKm: candidateDistanceKm,
+      }
     }
   }
 
-  const projection = clamp(
-    -(startX * segmentX + startY * segmentY) / segmentLengthSquared,
-    0,
-    1,
-  )
-  const nearestX = startX + segmentX * projection
-  const nearestY = startY + segmentY * projection
-
-  return {
-    lat: lat + nearestY,
-    lng: lng + nearestX / cosLat,
-    distanceSquared: nearestX * nearestX + nearestY * nearestY,
-  }
+  return bestPoint
 }
 
 function getNearestBoundaryPointInRing(
@@ -476,13 +497,13 @@ function getNearestBoundaryPointInRing(
   lng: number,
   ring: RingCoordinates,
 ) {
-  let bestPoint: { lat: number; lng: number; distanceSquared: number } | null =
+  let bestPoint: { lat: number; lng: number; distanceKm: number } | null =
     null
 
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     const candidate = getNearestPointOnSegment(lat, lng, ring[j], ring[i])
 
-    if (!bestPoint || candidate.distanceSquared < bestPoint.distanceSquared) {
+    if (!bestPoint || candidate.distanceKm < bestPoint.distanceKm) {
       bestPoint = candidate
     }
   }
@@ -512,7 +533,7 @@ export function getNearestCountryBoundaryPoint(
       ? [countryFeature.geometry.coordinates]
       : countryFeature.geometry.coordinates
 
-  let bestPoint: { lat: number; lng: number; distanceSquared: number } | null =
+  let bestPoint: { lat: number; lng: number; distanceKm: number } | null =
     null
 
   for (const polygon of polygons) {
@@ -523,7 +544,7 @@ export function getNearestCountryBoundaryPoint(
         continue
       }
 
-      if (!bestPoint || candidate.distanceSquared < bestPoint.distanceSquared) {
+      if (!bestPoint || candidate.distanceKm < bestPoint.distanceKm) {
         bestPoint = candidate
       }
     }

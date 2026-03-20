@@ -11,6 +11,7 @@ import {
   submitGuessServerFn,
 } from '../server/functions'
 import type { GuessFeedback, MapPoint, ViewMode } from '../types'
+import type { GuessStatus } from '../server/getGuessStatus'
 
 interface UseGameSessionOptions {
   clientUserId: string
@@ -55,6 +56,8 @@ export function useGameSession({
     setConfirmedPoint(null)
     setIsGuessConfirmed(false)
     setIsSubmittingGuess(false)
+    selectedPointRef.current = null
+    isGuessConfirmedRef.current = false
     hasLocalInteractionRef.current = false
   }, [dayKey, overrideIso2])
 
@@ -83,7 +86,7 @@ export function useGameSession({
       try {
         setIsGuessStatusLoading(true)
 
-        const status = await getGuessStatusServerFn({
+        const status: GuessStatus = await getGuessStatusServerFn({
           data: {
             clientUserId,
             dayKey,
@@ -91,15 +94,47 @@ export function useGameSession({
           },
         })
 
+        const storedGuess = getStoredDailyGuess(dayKey, clientUserId)
+
         if (
           isGuessStatusCancelledRef.current ||
           hasLocalInteractionRef.current ||
+          Boolean(storedGuess?.feedback) ||
           isGuessConfirmedRef.current
         ) {
           return
         }
 
         if (!status.hasGuessed || !status.confirmedPoint || !status.feedback) {
+          if (storedGuess?.confirmedPoint) {
+            setSelectedPoint(storedGuess.confirmedPoint)
+            setConfirmedPoint(storedGuess.confirmedPoint)
+            setIsGuessConfirmed(true)
+
+            if (!storedGuess.feedback) {
+              const recoveredFeedback = (await submitGuessServerFn({
+                data: {
+                  dayKey,
+                  clientUserId,
+                  lat: storedGuess.confirmedPoint.lat,
+                  lng: storedGuess.confirmedPoint.lng,
+                  viewMode,
+                  overrideIso2,
+                },
+              })) as GuessFeedback
+
+              setFeedback(recoveredFeedback)
+              setStoredDailyGuess({
+                clientUserId,
+                dayKey,
+                confirmedPoint: storedGuess.confirmedPoint,
+                feedback: recoveredFeedback,
+              })
+            }
+
+            return
+          }
+
           clearStoredDailyGuess()
           setFeedback(null)
           setSelectedPoint(null)
@@ -135,6 +170,7 @@ export function useGameSession({
     }
 
     hasLocalInteractionRef.current = false
+    selectedPointRef.current = null
     setSelectedPoint(null)
     setConfirmedPoint(null)
     setFeedback(null)
@@ -142,38 +178,54 @@ export function useGameSession({
 
   function handleSelectPoint(point: MapPoint) {
     hasLocalInteractionRef.current = true
+    selectedPointRef.current = point
     setSelectedPoint(point)
   }
 
   function handleConfirmGuess() {
-    if (!selectedPoint || isGuessConfirmed || !clientUserId) {
+    const confirmedSelection = selectedPointRef.current
+
+    if (!confirmedSelection || isGuessConfirmed || !clientUserId) {
       return
     }
 
     void (async () => {
       setIsSubmittingGuess(true)
+      setConfirmedPoint(confirmedSelection)
+      setIsGuessConfirmed(true)
+      setStoredDailyGuess({
+        clientUserId,
+        dayKey,
+        confirmedPoint: confirmedSelection,
+        feedback: null,
+      })
 
       try {
-        const result = await submitGuessServerFn({
+        const result = (await submitGuessServerFn({
           data: {
             dayKey,
             clientUserId,
-            lat: selectedPoint.lat,
-            lng: selectedPoint.lng,
+            lat: confirmedSelection.lat,
+            lng: confirmedSelection.lng,
             viewMode,
             overrideIso2,
           },
-        })
+        })) as GuessFeedback
 
         setFeedback(result)
-        setConfirmedPoint(selectedPoint)
+        setConfirmedPoint(confirmedSelection)
         setIsGuessConfirmed(true)
         setStoredDailyGuess({
           clientUserId,
           dayKey,
-          confirmedPoint: selectedPoint,
+          confirmedPoint: confirmedSelection,
           feedback: result,
         })
+      } catch {
+        setIsGuessConfirmed(false)
+        setConfirmedPoint(null)
+        clearStoredDailyGuess()
+        setSelectedPoint(confirmedSelection)
       } finally {
         setIsSubmittingGuess(false)
       }

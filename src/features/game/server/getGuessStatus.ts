@@ -13,11 +13,21 @@ export interface GuessStatus {
   feedback: GuessFeedback | null
 }
 
+const IS_PRODUCTION = process.env.NODE_ENV === 'production'
+
 export async function getGuessStatus(
   clientUserId: string,
   dayKey: string,
   overrideIso2?: string | null,
 ): Promise<GuessStatus> {
+  if (!IS_PRODUCTION) {
+    return {
+      hasGuessed: false,
+      confirmedPoint: null,
+      feedback: null,
+    }
+  }
+
   const rows = await supabaseAdminRequest<GuessRow[]>({
     path: 'guesses',
     method: 'GET',

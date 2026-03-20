@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react'
-import type { MutableRefObject } from 'react'
 import 'leaflet/dist/leaflet.css'
+import type { MutableRefObject } from 'react'
+import { useEffect, useRef } from 'react'
 import type { CountryGeometry, MapPoint } from '../types'
 
 interface MapViewProps {
@@ -9,7 +9,6 @@ interface MapViewProps {
   revealPoint: MapPoint | null
   revealGeometry: CountryGeometry | null
   distanceKm: number | null
-  isCorrect: boolean | null
   onGuess: (point: MapPoint) => void
 }
 
@@ -57,7 +56,6 @@ export function MapView({
   revealPoint,
   revealGeometry,
   distanceKm,
-  isCorrect,
   onGuess,
 }: MapViewProps) {
   const mapElementRef = useRef<HTMLDivElement | null>(null)
@@ -199,8 +197,8 @@ export function MapView({
     }
 
     const isSameRevealPoint =
-      Boolean(revealPoint) &&
-      Boolean(selectedPoint) &&
+      revealPoint !== null &&
+      selectedPoint !== null &&
       revealPoint.lat === selectedPoint.lat &&
       revealPoint.lng === selectedPoint.lng
 

@@ -1,3 +1,4 @@
+import type { CountryGeometry } from '../types'
 import {
   getCountryFeatureByIso2,
   getNearestCountryBoundaryPoint,
@@ -14,8 +15,8 @@ export interface GuessFeedbackResult {
     lng: number
   }
   targetGeometry: {
-    type: 'Polygon' | 'MultiPolygon'
-    coordinates: unknown
+    type: CountryGeometry['type']
+    coordinates: CountryGeometry['coordinates']
   }
 }
 

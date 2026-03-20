@@ -43,4 +43,4 @@ export const submitGuessServerFn = createServerFn({
   method: 'POST',
 })
   .inputValidator((input: SubmitGuessInput) => input)
-  .handler(async ({ data, request }) => submitGuess(data, request.headers))
+  .handler(async ({ data }) => submitGuess(data))

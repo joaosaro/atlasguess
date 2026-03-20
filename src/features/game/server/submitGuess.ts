@@ -14,6 +14,8 @@ export interface SubmitGuessInput {
 
 export type SubmitGuessResult = Awaited<ReturnType<typeof evaluateGuess>>
 
+const IS_PRODUCTION = process.env.NODE_ENV === 'production'
+
 export async function submitGuess(
   input: SubmitGuessInput,
   requestHeaders?: Headers,
@@ -24,6 +26,10 @@ export async function submitGuess(
     lng: input.lng,
     overrideIso2: input.overrideIso2,
   })
+
+  if (!IS_PRODUCTION) {
+    return feedback
+  }
 
   try {
     await supabaseAdminRequest({
