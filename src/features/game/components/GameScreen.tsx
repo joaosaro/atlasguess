@@ -9,12 +9,16 @@ import { RendererSwitcher } from './RendererSwitcher'
 import { ViewToggle } from './ViewToggle'
 
 interface GameScreenProps {
+  persist?: boolean
   overrideIso2?: string | null
 }
 
-export function GameScreen({ overrideIso2 }: GameScreenProps) {
-  const clientUserId = useClientUserId()
-  const { viewMode, setViewMode } = useViewPreference()
+export function GameScreen({
+  persist = true,
+  overrideIso2,
+}: GameScreenProps) {
+  const clientUserId = useClientUserId({ persist })
+  const { viewMode, setViewMode } = useViewPreference({ persist })
   const {
     dayKey,
     feedback,
@@ -32,6 +36,7 @@ export function GameScreen({ overrideIso2 }: GameScreenProps) {
   } = useGameSession({
     clientUserId,
     viewMode,
+    persist,
     overrideIso2,
   })
 

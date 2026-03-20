@@ -1,15 +1,29 @@
+import { useEffect } from 'react'
 import { useDevCountryOverride } from '../hooks/useDevCountryOverride'
+import { clearStoredGameState } from '../lib/localStorage'
 import { DevGameControls } from './DevGameControls'
 import { GameScreen } from './GameScreen'
 
-export function GameShell() {
+interface GameShellProps {
+  persist?: boolean
+}
+
+export function GameShell({ persist = true }: GameShellProps) {
   const { isDev, overrideIso2, setOverrideIso2, countryOptions, resetLocalGuess } =
-    useDevCountryOverride()
+    useDevCountryOverride({ persist })
+
+  useEffect(() => {
+    if (persist) {
+      return
+    }
+
+    clearStoredGameState()
+  }, [persist])
 
   return (
     <main className="app-page">
       <div className="app-frame">
-        <GameScreen overrideIso2={overrideIso2} />
+        <GameScreen persist={persist} overrideIso2={overrideIso2} />
         <DevGameControls
           isVisible={isDev}
           overrideIso2={overrideIso2}

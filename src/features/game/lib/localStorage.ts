@@ -183,3 +183,14 @@ export function clearStoredDailyGuess(): void {
 
   window.localStorage.removeItem(STORAGE_KEYS.dailyGuess)
 }
+
+export function clearStoredGameState(): void {
+  if (typeof window === 'undefined') {
+    return
+  }
+
+  window.localStorage.removeItem(STORAGE_KEYS.clientUserId)
+  window.localStorage.removeItem(STORAGE_KEYS.dailyGuess)
+  window.localStorage.removeItem(STORAGE_KEYS.viewMode)
+  window.localStorage.removeItem('atlasguess:devOverrideCountryIso2')
+}

@@ -13,6 +13,8 @@ import {
 import { useCurrentDayKey } from './useCurrentDayKey'
 import {
   getDailyChallengeServerFn,
+  getEphemeralGuessStatusServerFn,
+  submitEphemeralGuessServerFn,
   getGuessStatusServerFn,
   submitGuessServerFn,
 } from '../server/functions'
@@ -22,12 +24,14 @@ import type { GuessStatus } from '../server/getGuessStatus'
 interface UseGameSessionOptions {
   clientUserId: string
   viewMode: ViewMode
+  persist?: boolean
   overrideIso2?: string | null
 }
 
 export function useGameSession({
   clientUserId,
   viewMode,
+  persist = true,
   overrideIso2,
 }: UseGameSessionOptions) {
   const [isChallengeLoading, setIsChallengeLoading] = useState(true)
@@ -55,7 +59,9 @@ export function useGameSession({
     const isCancelled = () => isGuessStatusCancelledRef.current
 
     void (async () => {
-      const storedGuess = getStoredDailyGuess(dayKey, clientUserId)
+      const storedGuess = persist
+        ? getStoredDailyGuess(dayKey, clientUserId)
+        : null
 
       dispatch({
         type: 'BOOTSTRAP_FROM_STORAGE',
@@ -76,13 +82,15 @@ export function useGameSession({
       try {
         setIsGuessStatusLoading(true)
 
-        const status: GuessStatus = await getGuessStatusServerFn({
-          data: {
-            clientUserId,
-            dayKey,
-            overrideIso2,
-          },
-        })
+        const status: GuessStatus = await (persist
+          ? getGuessStatusServerFn({
+              data: {
+                clientUserId,
+                dayKey,
+                overrideIso2,
+              },
+            })
+          : getEphemeralGuessStatusServerFn()) as GuessStatus
 
         if (isCancelled()) {
           return
@@ -97,13 +105,15 @@ export function useGameSession({
               feedback: status.feedback,
             },
           })
-          setStoredDailyGuess({
-            status: 'resolved',
-            clientUserId,
-            dayKey,
-            confirmedPoint: status.confirmedPoint,
-            feedback: status.feedback,
-          })
+          if (persist) {
+            setStoredDailyGuess({
+              status: 'resolved',
+              clientUserId,
+              dayKey,
+              confirmedPoint: status.confirmedPoint,
+              feedback: status.feedback,
+            })
+          }
           return
         }
 
@@ -161,7 +171,7 @@ export function useGameSession({
     return () => {
       isGuessStatusCancelledRef.current = true
     }
-  }, [clientUserId, dayKey, overrideIso2, viewMode])
+  }, [clientUserId, dayKey, overrideIso2, persist, viewMode])
 
   function handleResetGuess() {
     dispatch({ type: 'POINT_RESET' })
@@ -184,46 +194,63 @@ export function useGameSession({
 
     void (async () => {
       dispatch({ type: 'CONFIRM_STARTED', point: confirmedSelection })
-      setStoredDailyGuess({
-        status: 'pending',
-        clientUserId,
-        dayKey,
-        confirmedPoint: confirmedSelection,
-      })
+      if (persist) {
+        setStoredDailyGuess({
+          status: 'pending',
+          clientUserId,
+          dayKey,
+          confirmedPoint: confirmedSelection,
+        })
+      }
 
       try {
-        const result = (await submitGuessServerFn({
-          data: {
-            dayKey,
-            clientUserId,
-            lat: confirmedSelection.lat,
-            lng: confirmedSelection.lng,
-            viewMode,
-            overrideIso2,
-          },
-        })) as GuessFeedback
+        const result = (await (persist
+          ? submitGuessServerFn({
+              data: {
+                dayKey,
+                clientUserId,
+                lat: confirmedSelection.lat,
+                lng: confirmedSelection.lng,
+                viewMode,
+                overrideIso2,
+              },
+            })
+          : submitEphemeralGuessServerFn({
+              data: {
+                dayKey,
+                clientUserId,
+                lat: confirmedSelection.lat,
+                lng: confirmedSelection.lng,
+                viewMode,
+                overrideIso2,
+              },
+            }))) as GuessFeedback
 
         dispatch({
           type: 'SUBMIT_SUCCEEDED',
           point: confirmedSelection,
           feedback: result,
         })
-        setStoredDailyGuess({
-          status: 'resolved',
-          clientUserId,
-          dayKey,
-          confirmedPoint: confirmedSelection,
-          feedback: result,
-        })
+        if (persist) {
+          setStoredDailyGuess({
+            status: 'resolved',
+            clientUserId,
+            dayKey,
+            confirmedPoint: confirmedSelection,
+            feedback: result,
+          })
+        }
       } catch {
         try {
-          const persistedStatus: GuessStatus = await getGuessStatusServerFn({
-            data: {
-              clientUserId,
-              dayKey,
-              overrideIso2,
-            },
-          })
+          const persistedStatus: GuessStatus = await (persist
+            ? getGuessStatusServerFn({
+                data: {
+                  clientUserId,
+                  dayKey,
+                  overrideIso2,
+                },
+              })
+            : getEphemeralGuessStatusServerFn()) as GuessStatus
 
           if (
             persistedStatus.hasGuessed &&
@@ -238,13 +265,15 @@ export function useGameSession({
                 feedback: persistedStatus.feedback,
               },
             })
-            setStoredDailyGuess({
-              status: 'resolved',
-              clientUserId,
-              dayKey,
-              confirmedPoint: persistedStatus.confirmedPoint,
-              feedback: persistedStatus.feedback,
-            })
+            if (persist) {
+              setStoredDailyGuess({
+                status: 'resolved',
+                clientUserId,
+                dayKey,
+                confirmedPoint: persistedStatus.confirmedPoint,
+                feedback: persistedStatus.feedback,
+              })
+            }
             return
           }
         } catch {
@@ -256,7 +285,9 @@ export function useGameSession({
           point: confirmedSelection,
           message: 'Unable to lock your guess right now.',
         })
-        clearStoredDailyGuess()
+        if (persist) {
+          clearStoredDailyGuess()
+        }
       }
     })()
   }

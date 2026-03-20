@@ -41,6 +41,14 @@ export const getGuessStatusServerFn = createServerFn({
     getGuessStatus(data.clientUserId, data.dayKey, data.overrideIso2),
   )
 
+export const getEphemeralGuessStatusServerFn = createServerFn({
+  method: 'GET',
+}).handler(async () => ({
+  hasGuessed: false,
+  confirmedPoint: null,
+  feedback: null,
+}))
+
 export const submitGuessServerFn = createServerFn({
   method: 'POST',
 })
@@ -48,5 +56,15 @@ export const submitGuessServerFn = createServerFn({
   .handler(async ({ data }) =>
     submitGuess(data, {
       ipCountry: getIpCountryFromHeaders(getStartContext().request.headers),
+    }),
+  )
+
+export const submitEphemeralGuessServerFn = createServerFn({
+  method: 'POST',
+})
+  .inputValidator((input: SubmitGuessInput) => input)
+  .handler(async ({ data }) =>
+    submitGuess(data, {
+      persistGuess: false,
     }),
   )

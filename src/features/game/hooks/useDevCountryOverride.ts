@@ -5,17 +5,23 @@ import type { CountryOption } from '../types'
 
 const DEV_OVERRIDE_STORAGE_KEY = 'atlasguess:devOverrideCountryIso2'
 
-function getStoredDevOverride(): string {
-  if (!import.meta.env.DEV || typeof window === 'undefined') {
+function getStoredDevOverride(persist: boolean): string {
+  if (!persist || !import.meta.env.DEV || typeof window === 'undefined') {
     return ''
   }
 
   return window.localStorage.getItem(DEV_OVERRIDE_STORAGE_KEY) ?? ''
 }
 
-export function useDevCountryOverride() {
+export function useDevCountryOverride({
+  persist = true,
+}: {
+  persist?: boolean
+} = {}) {
   const isDev = import.meta.env.DEV
-  const [overrideIso2, setOverrideIso2] = useState(() => getStoredDevOverride())
+  const [overrideIso2, setOverrideIso2] = useState(() =>
+    getStoredDevOverride(persist),
+  )
   const [countryOptions, setCountryOptions] = useState<CountryOption[]>([])
   const didMountRef = useRef(false)
 
@@ -31,7 +37,7 @@ export function useDevCountryOverride() {
   }, [isDev])
 
   useEffect(() => {
-    if (!isDev || typeof window === 'undefined') {
+    if (!persist || !isDev || typeof window === 'undefined') {
       return
     }
 
@@ -47,7 +53,7 @@ export function useDevCountryOverride() {
     }
 
     window.localStorage.removeItem(DEV_OVERRIDE_STORAGE_KEY)
-  }, [isDev, overrideIso2])
+  }, [isDev, overrideIso2, persist])
 
   function handleResetLocalGuess() {
     if (!isDev) {

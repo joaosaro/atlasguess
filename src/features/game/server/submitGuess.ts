@@ -20,6 +20,7 @@ export async function submitGuess(
   input: SubmitGuessInput,
   options?: {
     ipCountry?: string | null
+    persistGuess?: boolean
   },
 ): Promise<SubmitGuessResult> {
   const feedback = await evaluateGuess({
@@ -29,7 +30,7 @@ export async function submitGuess(
     overrideIso2: input.overrideIso2,
   })
 
-  if (!IS_GUESS_PERSISTENCE_ENABLED) {
+  if (!IS_GUESS_PERSISTENCE_ENABLED || options?.persistGuess === false) {
     return feedback
   }
 
