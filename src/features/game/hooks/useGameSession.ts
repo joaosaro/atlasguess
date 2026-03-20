@@ -72,7 +72,7 @@ export function useGameSession({
     setSelectedPoint(storedGuess.confirmedPoint)
     setConfirmedPoint(storedGuess.confirmedPoint)
     setIsGuessConfirmed(true)
-    hasLocalInteractionRef.current = true
+    hasLocalInteractionRef.current = Boolean(storedGuess.feedback)
   }, [clientUserId, dayKey])
 
   useEffect(() => {
@@ -98,7 +98,7 @@ export function useGameSession({
 
         if (
           isGuessStatusCancelledRef.current ||
-          hasLocalInteractionRef.current ||
+          (hasLocalInteractionRef.current && !storedGuess?.confirmedPoint) ||
           Boolean(storedGuess?.feedback) ||
           isGuessConfirmedRef.current
         ) {
