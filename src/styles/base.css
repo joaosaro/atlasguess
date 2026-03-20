@@ -1,0 +1,43 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: 'Manrope', 'Segoe UI', sans-serif;
+  background:
+    radial-gradient(
+      960px 520px at 8% -20%,
+      rgba(15, 110, 120, 0.14),
+      transparent 60%
+    ),
+    radial-gradient(
+      920px 540px at 112% 2%,
+      rgba(201, 150, 91, 0.14),
+      transparent 58%
+    ),
+    linear-gradient(180deg, #f8f6f1 0%, var(--bg) 55%, var(--bg-2) 100%);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}

@@ -131,12 +131,12 @@ Acceptance criteria:
 
 ### Phase 6: Refactor Server Game Modules
 
-Status: Not started
+Status: Completed
 
-- [ ] Split `submitGuess` orchestration from pure evaluation logic.
-- [ ] Extract geometry/distance/direction helpers into smaller modules.
-- [ ] Keep transport wrappers thin.
-- [ ] Prepare pure functions for direct unit testing.
+- [x] Split `submitGuess` orchestration from pure evaluation logic.
+- [x] Extract geometry/distance/direction helpers into smaller modules.
+- [x] Keep transport wrappers thin.
+- [x] Prepare pure functions for direct unit testing.
 
 Acceptance criteria:
 
@@ -145,11 +145,11 @@ Acceptance criteria:
 
 ### Phase 7: Split CSS by Ownership
 
-Status: Not started
+Status: Completed
 
-- [ ] Split `src/styles.css` into tokens/base/feature files.
-- [ ] Move game-specific styles under the game feature.
-- [ ] Remove obsolete placeholder or duplicate selectors.
+- [x] Split `src/styles.css` into tokens/base/feature files.
+- [x] Move game-specific styles under the game feature.
+- [x] Remove obsolete placeholder or duplicate selectors.
 
 Acceptance criteria:
 
@@ -191,6 +191,8 @@ Completed so far:
 - `GameShell` hook extraction
 - shared viewport extraction
 - imperative renderer hook extraction
+- server game module extraction
+- stylesheet ownership split
 
 Current architecture:
 
@@ -199,19 +201,20 @@ Current architecture:
 - server game modules live under the same feature slice
 - shared interaction chrome lives in `InteractionViewport`
 - renderer lifecycles live in `useLeafletMap` and `useGlobeViewport`
+- geometry store, spatial math, and persistence now live in separate server modules
+- global CSS is now a manifest that imports tokens, base, app shell, and game-owned styles
 
 Current open issues:
 
-- `styles.css` is still monolithic
 - stale Tailwind entries remain in `package-lock.json`
 
 ## Next Recommended Step
 
-Execute Phase 6:
+Execute Phase 8:
 
-1. Split remaining geometry and evaluation responsibilities into smaller server modules.
-2. Keep transport wrappers thin around pure game logic.
-3. Prepare the server helpers for direct unit tests in Phase 9.
+1. Audit names against current responsibility after the refactors.
+2. Consolidate shared view/game state types where they still duplicate intent.
+3. Reduce stringly-typed UI state assembly where structured state reads clearer.
 
 ## Verification Log
 
@@ -219,4 +222,6 @@ Execute Phase 6:
 - `npm run build` passed after Phase 3 hook extraction.
 - `npm run lint`, `npm run typecheck`, and `npm run build` passed after Phase 4 viewport extraction.
 - `npm run lint`, `npm run typecheck`, and `npm run build` passed after Phase 5 imperative hook extraction.
+- `npm run lint`, `npm run typecheck`, and `npm run build` passed after Phase 6 server module extraction.
+- `npm run lint`, `npm run typecheck`, and `npm run build` passed after Phase 7 stylesheet ownership split.
 - Vite warns that Node `20.18.0` is below its recommended minimum, but builds still complete successfully in the current environment.

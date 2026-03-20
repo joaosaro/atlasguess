@@ -1,7 +1,10 @@
 import { getIpCountryFromHeaders } from '../../../server/geo/ipCountry'
-import { supabaseAdminRequest } from '../../../server/supabase/admin'
 import { evaluateGuess } from './guessFeedback'
 import { getGuessStatus } from './getGuessStatus'
+import {
+  IS_GUESS_PERSISTENCE_ENABLED,
+  persistGuess,
+} from './guessPersistence'
 
 export interface SubmitGuessInput {
   dayKey: string
@@ -14,8 +17,6 @@ export interface SubmitGuessInput {
 
 export type SubmitGuessResult = Awaited<ReturnType<typeof evaluateGuess>>
 
-const IS_PRODUCTION = process.env.NODE_ENV === 'production'
-
 export async function submitGuess(
   input: SubmitGuessInput,
   requestHeaders?: Headers,
@@ -27,27 +28,20 @@ export async function submitGuess(
     overrideIso2: input.overrideIso2,
   })
 
-  if (!IS_PRODUCTION) {
+  if (!IS_GUESS_PERSISTENCE_ENABLED) {
     return feedback
   }
 
   try {
-    await supabaseAdminRequest({
-      path: 'guesses',
-      method: 'POST',
-      body: {
-        day_key: input.dayKey,
-        client_user_id: input.clientUserId,
-        guess_lat: input.lat,
-        guess_lng: input.lng,
-        inside: feedback.inside,
-        distance_km: feedback.distanceKm,
-        direction: feedback.direction,
-        ip_country: requestHeaders
-          ? getIpCountryFromHeaders(requestHeaders)
-          : null,
+    await persistGuess({
+      dayKey: input.dayKey,
+      clientUserId: input.clientUserId,
+      confirmedPoint: {
+        lat: input.lat,
+        lng: input.lng,
       },
-      prefer: 'return=minimal',
+      feedback,
+      ipCountry: requestHeaders ? getIpCountryFromHeaders(requestHeaders) : null,
     })
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)

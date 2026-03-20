@@ -1,4 +1,4 @@
-import { getCountryCatalogFromGeometry } from './countryGeometry'
+import { getCountryCatalogFromGeometry } from './countryFeatureStore'
 
 export interface CountryCatalogEntry {
   iso2: string

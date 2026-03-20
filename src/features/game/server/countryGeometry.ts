@@ -1,96 +1,12 @@
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon'
 import { point as turfPoint } from '@turf/helpers'
-import countryGeometryRaw from '../../../../data/ne_110m_admin_0_countries.geojson?raw'
 
-type RingCoordinates = ReadonlyArray<readonly [number, number]>
-type PolygonCoordinates = ReadonlyArray<RingCoordinates>
-type MultiPolygonCoordinates = ReadonlyArray<PolygonCoordinates>
+import type { PolygonCoordinates, RingCoordinates } from '../types'
+import type { CountryFeature } from './countryFeatureStore'
 
-interface CountryFeature {
-  iso2: string
-  name: string
-  geometry:
-    | { type: 'Polygon'; coordinates: PolygonCoordinates }
-    | { type: 'MultiPolygon'; coordinates: MultiPolygonCoordinates }
-}
+import { clamp, getDistanceKm, normalizeLongitude, normalizeLongitudeDelta } from './geoMath'
 
-interface FeatureCollection {
-  features: Array<{
-    properties?: {
-      ISO_A2?: string
-      ADMIN?: string
-      NAME?: string
-    }
-    geometry?: {
-      type?: string
-      coordinates?: unknown
-    }
-  }>
-}
-
-let countryFeatureCachePromise: Promise<Map<string, CountryFeature>> | null =
-  null
 const BORDER_EPSILON = 1e-9
-
-function isIso2(value: string): boolean {
-  return /^[A-Z]{2}$/.test(value)
-}
-
-async function loadCountryFeatures(): Promise<Map<string, CountryFeature>> {
-  const parsed = JSON.parse(countryGeometryRaw) as FeatureCollection
-
-  const features = new Map<string, CountryFeature>()
-
-  for (const feature of parsed.features) {
-    const iso2 = feature.properties?.ISO_A2?.trim().toUpperCase()
-
-    if (!iso2 || !isIso2(iso2) || features.has(iso2)) {
-      continue
-    }
-
-    const geometryType = feature.geometry?.type
-    const coordinates = feature.geometry?.coordinates
-    const countryName =
-      feature.properties?.ADMIN?.trim() || feature.properties?.NAME?.trim()
-
-    if (!countryName) {
-      continue
-    }
-
-    if (geometryType === 'Polygon') {
-      features.set(iso2, {
-        iso2,
-        name: countryName,
-        geometry: {
-          type: 'Polygon',
-          coordinates: coordinates as PolygonCoordinates,
-        },
-      })
-      continue
-    }
-
-    if (geometryType === 'MultiPolygon') {
-      features.set(iso2, {
-        iso2,
-        name: countryName,
-        geometry: {
-          type: 'MultiPolygon',
-          coordinates: coordinates as MultiPolygonCoordinates,
-        },
-      })
-    }
-  }
-
-  return features
-}
-
-async function getCountryFeatureCache() {
-  if (!countryFeatureCachePromise) {
-    countryFeatureCachePromise = loadCountryFeatures()
-  }
-
-  return countryFeatureCachePromise
-}
 
 function isPointInRing(
   lat: number,
@@ -367,22 +283,6 @@ function findInteriorPointInPolygon(polygon: PolygonCoordinates) {
     : { lng: 0, lat: 0 }
 }
 
-export async function getCountryCatalogFromGeometry() {
-  const features = await getCountryFeatureCache()
-
-  return Array.from(features.values())
-    .map((feature) => ({
-      iso2: feature.iso2,
-      name: feature.name,
-    }))
-    .sort((a, b) => a.iso2.localeCompare(b.iso2))
-}
-
-export async function getCountryFeatureByIso2(iso2: string) {
-  const features = await getCountryFeatureCache()
-  return features.get(iso2)
-}
-
 export function isPointInsideCountry(
   lat: number,
   lng: number,
@@ -411,44 +311,6 @@ export function getCountryReferencePoint(countryFeature: CountryFeature) {
   }
 }
 
-function normalizeLongitudeDelta(deltaLng: number): number {
-  if (deltaLng > 180) {
-    return deltaLng - 360
-  }
-
-  if (deltaLng < -180) {
-    return deltaLng + 360
-  }
-
-  return deltaLng
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value))
-}
-
-function toRadians(degrees: number): number {
-  return (degrees * Math.PI) / 180
-}
-
-function getDistanceKm(
-  fromLat: number,
-  fromLng: number,
-  toLat: number,
-  toLng: number,
-) {
-  const earthRadiusKm = 6371
-  const dLat = toRadians(toLat - fromLat)
-  const dLng = toRadians(normalizeLongitudeDelta(toLng - fromLng))
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRadians(fromLat)) *
-      Math.cos(toRadians(toLat)) *
-      Math.sin(dLng / 2) ** 2
-
-  return 2 * earthRadiusKm * Math.asin(Math.sqrt(a))
-}
-
 function getNearestPointOnSegment(
   lat: number,
   lng: number,
@@ -465,14 +327,14 @@ function getNearestPointOnSegment(
   const sampleCount = Math.max(8, Math.min(48, Math.ceil(segmentLength * 2)))
   let bestPoint = {
     lat: start[1],
-    lng: getNormalizedLongitude(startLng),
+    lng: normalizeLongitude(startLng),
     distanceKm: getDistanceKm(lat, lng, start[1], startLng),
   }
 
   for (let sampleIndex = 0; sampleIndex <= sampleCount; sampleIndex++) {
     const t = clamp(sampleIndex / sampleCount, 0, 1)
     const candidateLat = start[1] + deltaLat * t
-    const candidateLng = getNormalizedLongitude(startLng + deltaLng * t)
+    const candidateLng = normalizeLongitude(startLng + deltaLng * t)
     const candidateDistanceKm = getDistanceKm(
       lat,
       lng,
@@ -511,18 +373,6 @@ function getNearestBoundaryPointInRing(
   return bestPoint
 }
 
-function getNormalizedLongitude(lng: number): number {
-  if (lng > 180) {
-    return ((lng + 180) % 360) - 180
-  }
-
-  if (lng < -180) {
-    return ((lng - 180) % 360) + 180
-  }
-
-  return lng
-}
-
 export function getNearestCountryBoundaryPoint(
   lat: number,
   lng: number,
@@ -557,6 +407,6 @@ export function getNearestCountryBoundaryPoint(
 
   return {
     lat: bestPoint.lat,
-    lng: getNormalizedLongitude(bestPoint.lng),
+    lng: normalizeLongitude(bestPoint.lng),
   }
 }
