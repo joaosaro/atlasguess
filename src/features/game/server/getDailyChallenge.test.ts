@@ -38,4 +38,17 @@ describe('getDailyChallenge', () => {
     expect(challenge.targetCountryIso2).toBe('BR')
     expect(challenge.targetCountryName).toBe('Brazil')
   })
+
+  it('supports curated day overrides without changing the global algorithm', async () => {
+    mockGetCountryCatalog.mockResolvedValue([
+      { iso2: 'IR', name: 'Iran' },
+      { iso2: 'ZW', name: 'Zimbabwe' },
+      { iso2: 'PT', name: 'Portugal' },
+    ])
+
+    const challenge = await getDailyChallenge('2026-03-21')
+
+    expect(challenge.targetCountryIso2).toBe('IR')
+    expect(challenge.targetCountryName).toBe('Iran')
+  })
 })

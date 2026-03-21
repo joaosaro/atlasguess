@@ -9,6 +9,9 @@ export interface DailyChallenge {
 
 const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const IS_PRODUCTION = process.env.NODE_ENV === 'production'
+const CURATED_DAY_OVERRIDES: Record<string, string> = {
+  '2026-03-21': 'IR',
+}
 
 async function getDeterministicCountry(dayKey: string) {
   const countryCatalog = await getCountryCatalog()
@@ -29,6 +32,16 @@ async function getOverrideCountry(overrideIso2: string) {
   return countryCatalog.find((country) => country.iso2 === overrideIso2) ?? null
 }
 
+async function getCuratedCountry(dayKey: string) {
+  const iso2 = CURATED_DAY_OVERRIDES[dayKey]
+
+  if (!iso2) {
+    return null
+  }
+
+  return getOverrideCountry(iso2)
+}
+
 export async function getDailyChallenge(
   dayKey: string,
   overrideIso2?: string | null,
@@ -42,9 +55,10 @@ export async function getDailyChallenge(
     !IS_PRODUCTION && normalizedOverride
       ? await getOverrideCountry(normalizedOverride)
       : null
+  const curatedCountry = await getCuratedCountry(dayKey)
 
   const resolvedCountry =
-    pickedCountry ?? (await getDeterministicCountry(dayKey))
+    pickedCountry ?? curatedCountry ?? (await getDeterministicCountry(dayKey))
 
   return {
     dayKey,
