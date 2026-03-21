@@ -1,0 +1,42 @@
+# AtlasGuess Release Readiness
+
+Last updated: 2026-03-21
+
+## Manual Smoke Tests
+
+1. Load the home route with an empty `localStorage`.
+   Expected: the daily question loads, the default view renders, and the confirm action stays disabled until a pin is placed.
+
+2. Place a pin in `Map` mode and verify the action dock enables `Lock my guess`.
+   Expected: the pin appears, the summary panel shows the placed coordinates, and the reset action clears the pin.
+
+3. Switch to `Globe` mode before confirming.
+   Expected: the globe loads, view switching preserves the selected pin state, and the action dock remains enabled.
+
+4. Confirm a guess in either mode.
+   Expected: the round locks, feedback appears in the summary panel, and the viewport no longer accepts input.
+
+5. Reload after the guess is confirmed.
+   Expected: the same day restores as locked with the same feedback and placed pin.
+
+6. Force a temporary failure in daily challenge loading or guess submission.
+   Expected: the UI shows a stable loading or unavailable state rather than blank or broken content.
+
+## Deploy Checklist
+
+- Apply all SQL migrations in `supabase/migrations/`.
+- Confirm the `guesses_one_per_day` unique constraint exists on `public.guesses(day_key, client_user_id)`.
+- Confirm the direction check constraint allows `On target`.
+- Set `SUPABASE_URL`.
+- Set either `SUPABASE_SECRET_KEY` or `SUPABASE_SERVICE_ROLE_KEY`.
+- Keep Supabase service credentials server-only.
+- Verify Vercel deployment exposes geolocation headers so `ip_country` can be derived server-side.
+- Run `npm run lint`.
+- Run `npm run typecheck`.
+- Run `npm run test`.
+
+## Release Notes
+
+- The browser remains client-authoritative for whether it has already guessed today.
+- Supabase persistence is still expected to succeed in production for analytics and recovery.
+- The daily round rolls over at `04:00` in the player’s local time zone.

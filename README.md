@@ -73,3 +73,4 @@ supabase/
 - `docs/current-architecture.md`
 - `docs/architecture-refactor-plan.md`
 - `docs/post-redesign-plan.md`
+- `docs/release-readiness.md`

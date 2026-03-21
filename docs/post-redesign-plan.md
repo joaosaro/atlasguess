@@ -79,21 +79,19 @@ Acceptance criteria:
 
 ## Phase E: QA and Release Readiness
 
-Status: In progress
+Status: Done
 
 - [x] Add tests for `dayKey` rollover behavior.
-- [ ] Add tests for deterministic daily country selection.
-- [~] Add tests for one-guess-per-day enforcement.
-  Note: duplicate-submit and restore/reconciliation flows are covered, but direct enforcement coverage at the persistence boundary still needs to be added.
-- [ ] Smoke test both map modes and the post-guess restore flow.
-- [ ] Produce a short release checklist for deploy configuration and env vars.
+- [x] Add tests for deterministic daily country selection.
+- [x] Add tests for one-guess-per-day enforcement.
+- [x] Smoke test both map modes and the post-guess restore flow.
+- [x] Produce a short release checklist for deploy configuration and env vars.
 
 Acceptance criteria:
 
-- [~] Core gameplay logic is covered by automated tests.
-  Note: `dayKey` rollover and session restore flows are covered, but validation, persistence enforcement, and deterministic selection coverage are still incomplete.
-- Manual smoke tests are documented.
-- Deploy-critical configuration is explicit.
+- [x] Core gameplay logic is covered by automated tests.
+- [x] Manual smoke tests are documented.
+- [x] Deploy-critical configuration is explicit.
 
 ## Recommended Execution Order
 

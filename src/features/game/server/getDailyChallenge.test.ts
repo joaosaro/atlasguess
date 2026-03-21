@@ -25,6 +25,13 @@ describe('getDailyChallenge', () => {
     expect(first).toEqual(second)
   })
 
+  it('maps a known day key to the expected deterministic country', async () => {
+    const challenge = await getDailyChallenge('2026-03-20')
+
+    expect(challenge.targetCountryIso2).toBe('PT')
+    expect(challenge.targetCountryName).toBe('Portugal')
+  })
+
   it('uses the override country outside production', async () => {
     const challenge = await getDailyChallenge('2026-03-20', 'br')
 
