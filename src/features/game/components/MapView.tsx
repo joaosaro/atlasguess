@@ -23,7 +23,7 @@ export function MapView({
   targetCountry,
   onGuess,
 }: MapViewProps) {
-  const { mapElementRef } = useLeafletMap({
+  const { mapElementRef, isMapReady } = useLeafletMap({
     disabled,
     selectedPoint,
     revealPoint,
@@ -36,7 +36,16 @@ export function MapView({
 
   return (
     <div className="map-canvas-shell">
-      <div ref={mapElementRef} className="map-canvas" />
+      <div
+        ref={mapElementRef}
+        className="map-canvas"
+        aria-busy={!isMapReady}
+      />
+      {!isMapReady ? (
+        <div className="renderer-loading" aria-live="polite">
+          Loading map...
+        </div>
+      ) : null}
     </div>
   )
 }

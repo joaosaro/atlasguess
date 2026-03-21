@@ -146,6 +146,16 @@ interface LeafletModule {
   latLngBounds: (latLngs: [[number, number], [number, number]]) => unknown
 }
 
+let leafletModulePromise: Promise<LeafletModule> | null = null
+
+function loadLeafletModule(): Promise<LeafletModule> {
+  if (!leafletModulePromise) {
+    leafletModulePromise = import('leaflet') as Promise<LeafletModule>
+  }
+
+  return leafletModulePromise
+}
+
 function getPolygons(geometry: CountryGeometry): ReadonlyArray<PolygonCoordinates> {
   if (geometry.type === 'Polygon') {
     return [geometry.coordinates as PolygonCoordinates]
@@ -289,7 +299,7 @@ export function useLeafletMap({
         return
       }
 
-      const leaflet = (await import('leaflet')) as unknown as LeafletModule
+      const leaflet = await loadLeafletModule()
 
       if (isDisposed) {
         return
@@ -527,5 +537,6 @@ export function useLeafletMap({
 
   return {
     mapElementRef,
+    isMapReady,
   }
 }

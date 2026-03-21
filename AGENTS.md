@@ -90,3 +90,9 @@ Future-ready note (post-MVP)
 - Store only anonymized geo analytics based on derived ip_country (never raw IP), with aggregation-friendly schema.
 
 Finish by asking me only the most important missing decisions (max 6 questions) that block correct implementation.
+
+Map interaction guardrail
+
+- If you touch `src/features/game/hooks/useLeafletMap.ts`, `src/features/game/components/MapView.tsx`, or the map interaction flow, read `.codex/skills/leaflet-first-click-guard/SKILL.md` first.
+- Preserve the invariant that the map must not appear interactive until Leaflet has attached its click handler.
+- Keep `src/features/game/components/MapView.test.tsx` passing or replace it with equivalent regression coverage before merging map interaction changes.
