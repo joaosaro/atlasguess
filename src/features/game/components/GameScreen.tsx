@@ -143,11 +143,20 @@ export function GameScreen({
             <p className="brand-note">Cartographic daily challenge</p>
           </div>
         </div>
-        <ViewToggle
-          mode={viewMode}
-          onModeChange={setViewMode}
-          onPrepareMode={handlePrepareMode}
-        />
+        <div className="header-actions">
+          {hasGuessedToday ? (
+            <DailyStepNav
+              session={session}
+              activeStep={activeStep}
+              onStepChange={setActiveStep}
+            />
+          ) : null}
+          <ViewToggle
+            mode={viewMode}
+            onModeChange={setViewMode}
+            onPrepareMode={handlePrepareMode}
+          />
+        </div>
       </header>
 
       <GamePrompt
@@ -157,14 +166,6 @@ export function GameScreen({
         targetCountry={targetCountry}
         targetCountryIso2={targetCountryIso2}
       />
-
-      {hasGuessedToday ? (
-        <DailyStepNav
-          session={session}
-          activeStep={activeStep}
-          onStepChange={setActiveStep}
-        />
-      ) : null}
 
       <section className="play-layout">
         <div className="play-stage">

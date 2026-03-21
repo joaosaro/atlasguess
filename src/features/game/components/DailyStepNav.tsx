@@ -48,6 +48,14 @@ export function DailyStepNav({
           const status = getStepStatus(session, step.id)
           const isActive = activeStep === step.id
           const isReachable = isStepReachable(session, step.id)
+          const statusLabel =
+            status === 'done'
+              ? 'Done'
+              : status === 'skipped'
+                ? 'Skipped'
+                : status === 'locked'
+                  ? 'Locked'
+                  : 'Current'
 
           return (
             <button
@@ -56,6 +64,7 @@ export function DailyStepNav({
               role="tab"
               aria-selected={isActive}
               aria-controls={`daily-step-panel-${step.id}`}
+              aria-label={`${index + 1}. ${step.label}. ${statusLabel}`}
               tabIndex={isActive ? 0 : -1}
               disabled={!isReachable}
               className={`step-nav-item step-nav-item-${status} ${
@@ -66,15 +75,6 @@ export function DailyStepNav({
               <span className="step-nav-index">{index + 1}</span>
               <div className="step-nav-copy">
                 <strong>{step.label}</strong>
-                <span>
-                  {status === 'done'
-                    ? 'Done'
-                    : status === 'skipped'
-                      ? 'Skipped'
-                      : status === 'locked'
-                        ? 'Locked'
-                        : 'Current'}
-                </span>
               </div>
             </button>
           )

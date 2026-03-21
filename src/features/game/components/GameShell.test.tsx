@@ -180,10 +180,10 @@ describe('GameShell action states', () => {
     render(<GameShell />)
 
     expect(screen.getByRole('tablist')).not.toBe(null)
-    expect(screen.getByRole('tab', { name: /1\s*country/i }).getAttribute('aria-selected')).toBe(
+    expect(screen.getByRole('tab', { name: /1\.\s*country/i }).getAttribute('aria-selected')).toBe(
       'false',
     )
-    expect(screen.getByRole('tab', { name: /2\s*capital/i }).getAttribute('aria-selected')).toBe(
+    expect(screen.getByRole('tab', { name: /2\.\s*capital/i }).getAttribute('aria-selected')).toBe(
       'true',
     )
     expect(screen.getByRole('button', { name: 'Guess locked' })).toHaveProperty(
