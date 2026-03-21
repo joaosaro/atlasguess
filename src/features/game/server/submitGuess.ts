@@ -55,6 +55,20 @@ export async function submitGuess(
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
 
+    console.error('submitGuess persist failure', {
+      dayKey: validatedInput.dayKey,
+      clientUserId: validatedInput.clientUserId,
+      viewMode: validatedInput.viewMode,
+      overrideIso2: validatedInput.overrideIso2 ?? null,
+      ipCountry: options?.ipCountry ?? null,
+      feedback: {
+        inside: feedback.inside,
+        distanceKm: feedback.distanceKm,
+        direction: feedback.direction,
+      },
+      error: message,
+    })
+
     if (message.includes('23505') || message.includes('guesses_one_per_day')) {
       const existingStatus = await getGuessStatus(
         validatedInput.clientUserId,
