@@ -1,7 +1,16 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { vi } from 'vitest'
 import type { DailySessionState, GuessFeedback, MapPoint, ViewMode } from '../types'
 import { GameShell } from './GameShell'
+
+const mockDevOverride = vi.hoisted(() => ({
+  isDev: false,
+  overrideIso2: '',
+  setOverrideIso2: vi.fn(),
+  countryOptions: [],
+  resetNonce: 0,
+  resetLocalGuess: vi.fn(),
+}))
 
 const mockSession = vi.hoisted(() => ({
   mainSelectedPoint: null as MapPoint | null,
@@ -48,6 +57,8 @@ const mockSession = vi.hoisted(() => ({
   } as DailySessionState,
 }))
 
+const mockUseDailySession = vi.hoisted(() => vi.fn())
+
 vi.mock('../hooks/useClientUserId', () => ({
   useClientUserId: () => 'client-id',
 }))
@@ -60,39 +71,11 @@ vi.mock('../hooks/useViewPreference', () => ({
 }))
 
 vi.mock('../hooks/useDevCountryOverride', () => ({
-  useDevCountryOverride: () => ({
-    isDev: false,
-    overrideIso2: '',
-    setOverrideIso2: vi.fn(),
-    countryOptions: [],
-  }),
+  useDevCountryOverride: () => mockDevOverride,
 }))
 
 vi.mock('../hooks/useDailySession', () => ({
-  useDailySession: () => ({
-    dayKey: '2026-03-20',
-    session: mockSession.session,
-    feedback: mockSession.feedback,
-    mainSelectedPoint: mockSession.mainSelectedPoint,
-    pointForPanel: mockSession.pointForPanel,
-    hasGuessedToday: mockSession.hasGuessedToday,
-    isSubmittingGuess: mockSession.isSubmittingGuess,
-    isSessionLoading: mockSession.isSessionLoading,
-    challengeErrorMessage: mockSession.challengeErrorMessage,
-    targetCountry: 'Portugal',
-    targetCountryIso2: 'PT',
-    errorMessage: null,
-    setMainSelectedPoint: vi.fn(),
-    handleConfirmGuess: vi.fn(),
-    handleResetGuess: vi.fn(),
-    setCapitalGuessDraft: vi.fn(),
-    submitCapitalGuess: vi.fn(),
-    skipCapitalGuess: vi.fn(),
-    setCapitalPlacementDraft: vi.fn(),
-    resetCapitalPlacementDraft: vi.fn(),
-    submitCapitalPlacement: vi.fn(),
-    skipCapitalPlacement: vi.fn(),
-  }),
+  useDailySession: mockUseDailySession,
 }))
 
 vi.mock('./MapView', () => ({
@@ -103,20 +86,42 @@ vi.mock('./GlobeView', () => ({
   GlobeView: () => <div>Globe view</div>,
 }))
 
-vi.mock('./rendererLoaders', () => ({
-  loadGameShell: vi.fn(),
-  loadGlobeView: async () => ({
-    GlobeView: () => <div>Globe view</div>,
-    default: () => <div>Globe view</div>,
-  }),
-  loadMapView: async () => ({
-    MapView: () => <div>Map view</div>,
-    default: () => <div>Map view</div>,
-  }),
-}))
-
 describe('GameShell action states', () => {
+  const scrollIntoView = vi.fn()
+
   beforeEach(() => {
+    scrollIntoView.mockReset()
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+      configurable: true,
+      value: scrollIntoView,
+    })
+    mockUseDailySession.mockImplementation((options: { resetNonce?: number }) => ({
+      dayKey: '2026-03-20',
+      session: mockSession.session,
+      feedback: mockSession.feedback,
+      mainSelectedPoint: mockSession.mainSelectedPoint,
+      pointForPanel: mockSession.pointForPanel,
+      hasGuessedToday: mockSession.hasGuessedToday,
+      isSubmittingGuess: mockSession.isSubmittingGuess,
+      isSessionLoading: mockSession.isSessionLoading,
+      challengeErrorMessage: mockSession.challengeErrorMessage,
+      targetCountry: 'Portugal',
+      targetCountryIso2: 'PT',
+      errorMessage: null,
+      setMainSelectedPoint: vi.fn(),
+      handleConfirmGuess: vi.fn(),
+      handleResetGuess: vi.fn(),
+      setCapitalGuessDraft: vi.fn(),
+      submitCapitalGuess: vi.fn(),
+      skipCapitalGuess: vi.fn(),
+      setCapitalPlacementDraft: vi.fn(),
+      resetCapitalPlacementDraft: vi.fn(),
+      submitCapitalPlacement: vi.fn(),
+      skipCapitalPlacement: vi.fn(),
+      resetNonce: options.resetNonce,
+    }))
+    mockUseDailySession.mockClear()
+    mockDevOverride.resetNonce = 0
     mockSession.mainSelectedPoint = null
     mockSession.pointForPanel = null
     mockSession.feedback = null
@@ -129,6 +134,16 @@ describe('GameShell action states', () => {
     mockSession.session.mainRound.confirmedPoint = null
     mockSession.session.mainRound.feedback = null
     mockSession.session.ui.activeStep = 'daily-round'
+  })
+
+  it('forwards the dev reset nonce into the daily session hook', () => {
+    mockDevOverride.resetNonce = 3
+
+    render(<GameShell />)
+
+    expect(mockUseDailySession).toHaveBeenCalledWith(
+      expect.objectContaining({ resetNonce: 3 }),
+    )
   })
 
   it('keeps the confirm action disabled before a pin is placed', () => {
@@ -151,7 +166,7 @@ describe('GameShell action states', () => {
     ).toHaveProperty('disabled', false)
   })
 
-  it('shows the locked action state after the guess is confirmed', () => {
+  it('shows a CTA to continue after the guess is confirmed', () => {
     mockSession.mainSelectedPoint = { lat: 38.72, lng: -9.13 }
     mockSession.pointForPanel = mockSession.mainSelectedPoint
     mockSession.hasGuessedToday = true
@@ -175,20 +190,105 @@ describe('GameShell action states', () => {
       },
     }
     mockSession.session.mainRound.feedback = mockSession.feedback
+    mockSession.session.bonusRounds.capitalGuess.status = 'available'
+    mockSession.session.bonusRounds.capitalGuess.options = ['Lisbon', 'Porto', 'Madrid']
     mockSession.session.ui.activeStep = 'capital-guess'
 
     render(<GameShell />)
 
     expect(screen.getByRole('tablist')).not.toBe(null)
     expect(screen.getByRole('tab', { name: /1\.\s*country/i }).getAttribute('aria-selected')).toBe(
+      'true',
+    )
+    expect(screen.getByRole('tab', { name: /2\.\s*capital/i }).getAttribute('aria-selected')).toBe(
       'false',
     )
+    expect(
+      screen.getByText((_, element) =>
+        element?.textContent === 'Click Capital in the step bar to continue.',
+      ),
+    ).toBeTruthy()
+    expect(screen.getByRole('button', { name: '↓ Jump to Capital guess ↓' })).toBeTruthy()
+  })
+
+  it('uses the CTA to move to the next unlocked step', () => {
+    mockSession.mainSelectedPoint = { lat: 38.72, lng: -9.13 }
+    mockSession.pointForPanel = mockSession.mainSelectedPoint
+    mockSession.hasGuessedToday = true
+    mockSession.session.mainRound.status = 'revealed'
+    mockSession.feedback = {
+      inside: true,
+      distanceKm: 0,
+      direction: 'On target',
+      targetPoint: { lat: 38.72, lng: -9.13 },
+      targetGeometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [-10, 37],
+            [-8, 37],
+            [-8, 40],
+            [-10, 40],
+            [-10, 37],
+          ],
+        ],
+      },
+    }
+    mockSession.session.mainRound.feedback = mockSession.feedback
+    mockSession.session.bonusRounds.capitalGuess.status = 'available'
+    mockSession.session.bonusRounds.capitalGuess.options = ['Lisbon', 'Porto', 'Madrid']
+
+    render(<GameShell />)
+
+    fireEvent.click(screen.getByRole('button', { name: '↓ Jump to Capital guess ↓' }))
+
     expect(screen.getByRole('tab', { name: /2\.\s*capital/i }).getAttribute('aria-selected')).toBe(
       'true',
     )
-    expect(screen.getByRole('button', { name: 'Guess locked' })).toHaveProperty(
-      'disabled',
-      true,
+    expect(scrollIntoView).toHaveBeenCalled()
+  })
+
+  it('replaces the step 2 submit action with a jump to step 3 CTA', () => {
+    mockSession.hasGuessedToday = true
+    mockSession.session.mainRound.status = 'revealed'
+    mockSession.feedback = {
+      inside: true,
+      distanceKm: 0,
+      direction: 'On target',
+      targetPoint: { lat: 38.72, lng: -9.13 },
+      targetGeometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [-10, 37],
+            [-8, 37],
+            [-8, 40],
+            [-10, 40],
+            [-10, 37],
+          ],
+        ],
+      },
+    }
+    mockSession.session.mainRound.feedback = mockSession.feedback
+    mockSession.session.bonusRounds.capitalGuess.status = 'answered'
+    mockSession.session.bonusRounds.capitalGuess.options = ['Lisbon', 'Porto', 'Madrid']
+    mockSession.session.bonusRounds.capitalGuess.answer = 'Lisbon'
+    mockSession.session.bonusRounds.capitalGuess.isCorrect = true
+    mockSession.session.bonusRounds.capitalGuess.correctAnswer = 'Lisbon'
+    mockSession.session.bonusRounds.capitalPlace.status = 'available'
+    mockSession.session.ui.activeStep = 'capital-place'
+
+    render(<GameShell />)
+
+    fireEvent.click(screen.getByRole('tab', { name: /2\.\s*capital/i }))
+
+    expect(screen.queryByRole('button', { name: 'Submit answer' })).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: '↑ Jump to step 3 ↑' }))
+
+    expect(screen.getByRole('tab', { name: /3\.\s*place it/i }).getAttribute('aria-selected')).toBe(
+      'true',
     )
+    expect(scrollIntoView).toHaveBeenCalled()
   })
 })

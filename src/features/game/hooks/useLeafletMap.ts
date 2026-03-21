@@ -121,6 +121,7 @@ interface LeafletModule {
       geometry: CountryGeometry
     },
     options: {
+      interactive?: boolean
       style: {
         color: string
         weight: number
@@ -404,6 +405,7 @@ export function useLeafletMap({
       if (!revealGeometryRef.current) {
         revealGeometryRef.current = leaflet
           .geoJSON(feature, {
+            interactive: false,
             style: {
               color: '#c6955e',
               weight: 1.5,

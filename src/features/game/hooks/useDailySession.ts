@@ -34,6 +34,7 @@ interface UseDailySessionOptions {
   viewMode: ViewMode
   persist?: boolean
   overrideIso2?: string | null
+  resetNonce?: number
 }
 
 export function useDailySession({
@@ -41,6 +42,7 @@ export function useDailySession({
   viewMode,
   persist = true,
   overrideIso2,
+  resetNonce = 0,
 }: UseDailySessionOptions) {
   const dayKey = useCurrentDayKey()
   const [sessionState, dispatch] = useReducer(
@@ -56,7 +58,7 @@ export function useDailySession({
 
   useEffect(() => {
     dispatch({ type: 'DAYKEY_CHANGED', dayKey })
-  }, [dayKey, overrideIso2])
+  }, [dayKey, overrideIso2, resetNonce])
 
   useEffect(() => {
     if (!clientUserId) {
@@ -190,7 +192,7 @@ export function useDailySession({
     return () => {
       isCancelledRef.current = true
     }
-  }, [clientUserId, dayKey, overrideIso2, persist, viewMode])
+  }, [clientUserId, dayKey, overrideIso2, persist, resetNonce, viewMode])
 
   useEffect(() => {
     if (!persist || !clientUserId) {

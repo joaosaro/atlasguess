@@ -6,6 +6,8 @@ interface CapitalGuessCardProps {
   onDraftChange: (answer: string) => void
   onSubmit: () => void
   onSkip: () => void
+  resolvedActionLabel?: string
+  onResolvedAction?: (() => void) | null
 }
 
 export function CapitalGuessCard({
@@ -14,8 +16,27 @@ export function CapitalGuessCard({
   onDraftChange,
   onSubmit,
   onSkip,
+  resolvedActionLabel,
+  onResolvedAction,
 }: CapitalGuessCardProps) {
   const isInteractive = round.status === 'available' || round.status === 'draft'
+  const isResolved = round.status === 'answered' || round.status === 'skipped'
+  const hasAnswered = round.status === 'answered'
+  const selectedAnswer = round.answer ?? round.draftAnswer
+  const feedbackTone =
+    hasAnswered && round.isCorrect === true
+      ? 'success'
+      : hasAnswered && round.isCorrect === false
+        ? 'danger'
+        : 'neutral'
+  const feedbackMessage =
+    hasAnswered && round.isCorrect === true
+      ? 'Correct. You picked the right capital.'
+      : hasAnswered && round.isCorrect === false
+        ? `Incorrect. You selected ${round.answer ?? 'an answer'}.`
+        : round.status === 'skipped'
+          ? 'Bonus skipped.'
+          : 'Choose one capital, then submit.'
 
   return (
     <section className="bonus-card info-card">
@@ -28,7 +49,7 @@ export function CapitalGuessCard({
           {round.status === 'answered'
             ? round.isCorrect
               ? 'Correct'
-              : 'Answered'
+              : 'Incorrect'
             : round.status === 'skipped'
               ? 'Skipped'
               : round.status === 'locked'
@@ -39,21 +60,26 @@ export function CapitalGuessCard({
 
       <div className="bonus-options" role="list" aria-label="Capital options">
         {round.options.map((option) => {
-          const isSelected =
-            round.draftAnswer === option || (!isInteractive && round.answer === option)
-          const isResolvedCorrect =
-            (round.status === 'answered' || round.status === 'skipped') &&
-            round.correctAnswer === option
+          const isSelected = selectedAnswer === option
+          const isResolvedCorrect = isResolved && round.correctAnswer === option
+          const isResolvedWrongSelected =
+            hasAnswered && round.isCorrect === false && round.answer === option
+          const optionStateClass = isResolvedCorrect
+            ? 'is-correct'
+            : isResolvedWrongSelected
+              ? 'is-wrong'
+              : isSelected
+                ? 'is-selected'
+                : ''
 
           return (
             <button
               key={option}
               type="button"
-              className={`bonus-option ${isSelected ? 'is-selected' : ''} ${
-                isResolvedCorrect ? 'is-correct' : ''
-              }`}
+              className={`bonus-option ${optionStateClass}`.trim()}
               disabled={!isInteractive}
               onClick={() => onDraftChange(option)}
+              aria-pressed={isSelected}
             >
               {option}
             </button>
@@ -61,7 +87,14 @@ export function CapitalGuessCard({
         })}
       </div>
 
-      {round.correctAnswer ? (
+      <p
+        className={`bonus-card-note bonus-card-note-${feedbackTone}`}
+        aria-live="polite"
+      >
+        {feedbackMessage}
+      </p>
+
+      {isResolved && round.correctAnswer ? (
         <p className="bonus-card-note">
           Correct capital: <strong>{round.correctAnswer}</strong>
         </p>
@@ -76,14 +109,24 @@ export function CapitalGuessCard({
         >
           Skip bonus
         </button>
-        <button
-          type="button"
-          className="cta-button"
-          onClick={onSubmit}
-          disabled={!isInteractive || !round.draftAnswer}
-        >
-          {round.status === 'submitting' ? 'Submitting...' : 'Submit answer'}
-        </button>
+        {isResolved && resolvedActionLabel && onResolvedAction ? (
+          <button
+            type="button"
+            className="cta-button"
+            onClick={onResolvedAction}
+          >
+            {resolvedActionLabel}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="cta-button"
+            onClick={onSubmit}
+            disabled={!isInteractive || !round.draftAnswer}
+          >
+            {round.status === 'submitting' ? 'Submitting...' : 'Submit answer'}
+          </button>
+        )}
       </div>
     </section>
   )

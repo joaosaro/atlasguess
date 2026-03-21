@@ -3,12 +3,12 @@ import type { ReactNode } from 'react'
 interface InteractionViewportProps {
   mode: 'map' | 'globe'
   disabled?: boolean
+  hideActions?: boolean
   hasSelection: boolean
-  actionTitle: string
-  actionBody: string
   isSubmittingGuess: boolean
   ariaLabel?: string
   lockedLabel?: string
+  lockedActionLabel?: string
   submitLabel?: string
   submittingLabel?: string
   resetLabel?: string
@@ -16,18 +16,19 @@ interface InteractionViewportProps {
   surfaceLabelOverride?: string
   onConfirmGuess: () => void
   onResetGuess: () => void
+  onLockedAction?: (() => void) | null
   children: ReactNode
 }
 
 export function InteractionViewport({
   mode,
   disabled,
+  hideActions = false,
   hasSelection,
-  actionTitle,
-  actionBody,
   isSubmittingGuess,
   ariaLabel,
   lockedLabel = 'Guess locked',
+  lockedActionLabel,
   submitLabel = 'Lock my guess',
   submittingLabel = 'Locking...',
   resetLabel = 'Clear pin',
@@ -35,6 +36,7 @@ export function InteractionViewport({
   surfaceLabelOverride,
   onConfirmGuess,
   onResetGuess,
+  onLockedAction,
   children,
 }: InteractionViewportProps) {
   const surfaceLabel = surfaceLabelOverride ?? (mode === 'globe' ? 'Orbital globe' : 'Planisphere')
@@ -58,36 +60,40 @@ export function InteractionViewport({
       </div>
       <p className="interaction-overlay-right">{statusLabel}</p>
       {children}
-      <section className="viewport-action-shell" aria-label="Guess actions">
-        <div className="viewport-action-copy" aria-live="polite">
-          <p className="viewport-action-kicker">{actionTitle}</p>
-          <p className="viewport-action-text">{actionBody}</p>
-        </div>
-        {disabled ? (
-          <button type="button" className="cta-button" disabled>
-            {lockedLabel}
-          </button>
-        ) : (
-          <div className="viewport-action-buttons">
-            <button
-              type="button"
-              className="cta-button cta-button-secondary"
-              onClick={onResetGuess}
-              disabled={!hasSelection || isSubmittingGuess}
-            >
-              {resetLabel}
-            </button>
-            <button
-              type="button"
-              className="cta-button"
-              onClick={onConfirmGuess}
-              disabled={!hasSelection || isSubmittingGuess}
-            >
-              {isSubmittingGuess ? submittingLabel : submitLabel}
-            </button>
-          </div>
-        )}
-      </section>
+      {hideActions ? null : (
+        <section className="viewport-action-shell" aria-label="Guess actions">
+          {disabled ? (
+            lockedActionLabel && onLockedAction ? (
+              <button type="button" className="cta-button" onClick={onLockedAction}>
+                {lockedActionLabel}
+              </button>
+            ) : (
+              <button type="button" className="cta-button" disabled>
+                {lockedLabel}
+              </button>
+            )
+          ) : (
+            <div className="viewport-action-buttons">
+              <button
+                type="button"
+                className="cta-button cta-button-secondary"
+                onClick={onResetGuess}
+                disabled={!hasSelection || isSubmittingGuess}
+              >
+                {resetLabel}
+              </button>
+              <button
+                type="button"
+                className="cta-button"
+                onClick={onConfirmGuess}
+                disabled={!hasSelection || isSubmittingGuess}
+              >
+                {isSubmittingGuess ? submittingLabel : submitLabel}
+              </button>
+            </div>
+          )}
+        </section>
+      )}
     </section>
   )
 }

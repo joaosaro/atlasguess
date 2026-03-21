@@ -459,8 +459,11 @@
   border: 1px solid rgba(198, 149, 94, 0.38);
   border-radius: 999px;
   padding: 0.38rem 0.72rem;
-  background:
-    linear-gradient(180deg, rgba(255, 252, 247, 0.98), rgba(246, 237, 221, 0.92));
+  background: linear-gradient(
+    180deg,
+    rgba(255, 252, 247, 0.98),
+    rgba(246, 237, 221, 0.92)
+  );
   color: #4f3821;
   box-shadow:
     0 12px 26px rgba(36, 28, 17, 0.16),
@@ -503,8 +506,11 @@
 .map-success-tooltip > div {
   border: 1px solid rgba(198, 149, 94, 0.34);
   border-radius: 999px;
-  background:
-    linear-gradient(180deg, rgba(255, 252, 247, 0.98), rgba(246, 237, 221, 0.94));
+  background: linear-gradient(
+    180deg,
+    rgba(255, 252, 247, 0.98),
+    rgba(246, 237, 221, 0.94)
+  );
   color: #4f3821;
   padding: 0.42rem 0.74rem;
   font-size: 0.74rem;
@@ -868,14 +874,16 @@
 }
 
 .viewport-action-shell {
-  position: absolute;
-  right: 0;
-  bottom: 1rem;
-  left: 0;
-  z-index: 4;
-  justify-content: center;
+  position: fixed;
+  left: 50%;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 20;
+  width: min(calc(100% - 1.5rem), 34rem);
+  display: grid;
+  gap: 0.8rem;
   pointer-events: none;
-  padding: 0 0.9rem;
+  padding: 0;
 }
 
 .viewport-action-shell > * {
@@ -883,17 +891,28 @@
 }
 
 .viewport-action-copy {
-  display: none;
+  width: 100%;
+  border: 1px solid rgba(20, 28, 41, 0.12);
+  border-radius: 20px 20px 0 0;
+  border-bottom: 0;
+  background: rgba(255, 251, 246, 0.96);
+  box-shadow: 0 -8px 30px rgba(43, 39, 31, 0.14);
+  backdrop-filter: blur(14px);
+  padding: 0.85rem 0.85rem 0.35rem;
+  display: grid;
+  gap: 0.18rem;
 }
 
 .viewport-action-buttons {
   display: grid;
   grid-template-columns: minmax(180px, 0.92fr) minmax(220px, 1.08fr);
   gap: 0.75rem;
+  width: 100%;
+  padding: 0 0.85rem 0.85rem;
 }
 
 .viewport-action-shell .cta-button {
-  min-width: 220px;
+  min-width: 0;
   box-shadow: 0 18px 40px rgba(22, 24, 19, 0.18);
 }
 
@@ -914,9 +933,91 @@
   gap: 0.9rem;
 }
 
+.bonus-card {
+  padding-bottom: 6.6rem;
+}
+
 .bonus-summary-list {
   display: grid;
   gap: 0.7rem;
+}
+
+.bonus-summary-head {
+  display: grid;
+  gap: 0.22rem;
+}
+
+.bonus-summary-title,
+.bonus-recap-title,
+.bonus-recap-answer {
+  margin: 0;
+}
+
+.bonus-summary-title {
+  font-size: 1.2rem;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.bonus-summary-grid {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.bonus-recap-card {
+  gap: 0.8rem;
+}
+
+.bonus-recap-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.bonus-recap-badge {
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.15rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.bonus-recap-badge-success {
+  background: rgba(232, 245, 237, 0.96);
+  color: #165132;
+}
+
+.bonus-recap-badge-danger {
+  background: rgba(253, 239, 239, 0.96);
+  color: #7d2020;
+}
+
+.bonus-recap-badge-neutral {
+  background: rgba(240, 242, 246, 0.96);
+  color: #465164;
+}
+
+.bonus-recap-answer {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.bonus-recap-answer-user {
+  color: #7d2020;
+}
+
+.bonus-recap-rows {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.bonus-recap-row {
+  display: grid;
+  gap: 0.18rem;
 }
 
 .bonus-card-head {
@@ -979,12 +1080,39 @@
 .bonus-option.is-correct {
   border-color: rgba(21, 115, 71, 0.28);
   background: rgba(238, 248, 242, 0.94);
+  color: #165132;
+}
+
+.bonus-option.is-wrong {
+  border-color: rgba(176, 49, 49, 0.3);
+  background: rgba(253, 239, 239, 0.96);
+  color: #7d2020;
+}
+
+.bonus-card-note-success {
+  color: #165132;
+}
+
+.bonus-card-note-danger {
+  color: #7d2020;
 }
 
 .bonus-card-actions {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 21;
+  width: min(calc(100% - 1.5rem), 34rem);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.7rem;
+  padding: 0.85rem;
+  border: 1px solid rgba(20, 28, 41, 0.12);
+  border-radius: 20px;
+  background: rgba(255, 251, 246, 0.96);
+  box-shadow: 0 -8px 30px rgba(43, 39, 31, 0.14);
+  backdrop-filter: blur(14px);
 }
 
 @media (min-width: 980px) {
@@ -1033,6 +1161,10 @@
     flex-direction: column;
   }
 
+  .bonus-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
   .bonus-card-actions {
     grid-template-columns: 1fr;
   }
@@ -1051,15 +1183,13 @@
     height: 2.35rem;
   }
 
+  .bonus-recap-badge {
+    justify-self: start;
+  }
+
   .viewport-action-shell {
-    position: fixed;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 20;
-    padding: 0 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
-    display: grid;
-    gap: 0.8rem;
+    width: min(calc(100% - 1rem), 34rem);
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
   }
 
   .viewport-action-shell,
@@ -1074,17 +1204,7 @@
   }
 
   .viewport-action-copy {
-    width: min(100%, 32rem);
-    margin: 0 auto;
-    border: 1px solid rgba(20, 28, 41, 0.12);
-    border-radius: 20px 20px 0 0;
-    border-bottom: 0;
-    background: rgba(255, 251, 246, 0.96);
-    box-shadow: 0 -8px 30px rgba(43, 39, 31, 0.14);
-    backdrop-filter: blur(14px);
-    padding: 0.85rem 0.85rem 0.35rem;
-    display: grid;
-    gap: 0.18rem;
+    width: 100%;
   }
 
   .viewport-action-kicker {
@@ -1101,23 +1221,25 @@
   }
 
   .viewport-action-buttons {
-    width: min(100%, 32rem);
-    margin: 0 auto;
-    border: 1px solid rgba(20, 28, 41, 0.12);
-    border-top: 0;
-    border-radius: 0 0 20px 20px;
-    background: rgba(255, 251, 246, 0.96);
-    box-shadow: 0 -8px 30px rgba(43, 39, 31, 0.14);
-    backdrop-filter: blur(14px);
-    padding: 0 0.85rem 0.85rem;
+    width: 100%;
     grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
     gap: 0.6rem;
   }
 
   .viewport-action-shell > .cta-button {
-    width: min(100%, 32rem);
-    margin: 0 auto;
+    width: 100%;
     min-width: 0;
     border-radius: 20px;
+  }
+
+  .bonus-card {
+    padding-bottom: 7rem;
+  }
+
+  .bonus-card-actions {
+    width: min(calc(100% - 1rem), 34rem);
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
   }
 }

@@ -3,8 +3,10 @@ import { getOrCreateClientUserId } from '../lib/localStorage'
 
 export function useClientUserId({
   persist = true,
+  resetNonce = 0,
 }: {
   persist?: boolean
+  resetNonce?: number
 } = {}) {
   const [clientUserId, setClientUserId] = useState('')
 
@@ -15,7 +17,7 @@ export function useClientUserId({
     }
 
     setClientUserId(window.crypto.randomUUID())
-  }, [persist])
+  }, [persist, resetNonce])
 
   return clientUserId
 }

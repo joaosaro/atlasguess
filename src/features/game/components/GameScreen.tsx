@@ -12,19 +12,30 @@ import { InteractionViewport } from './InteractionViewport'
 import { MainRoundSummary } from './MainRoundSummary'
 import { RendererSwitcher } from './RendererSwitcher'
 import { ViewToggle } from './ViewToggle'
-import { loadGlobeView, loadMapView } from './rendererLoaders'
 
 interface GameScreenProps {
   persist?: boolean
   overrideIso2?: string | null
+  resetNonce?: number
+}
+
+function getStepPanelId(step: DailyStep): string {
+  return `daily-step-panel-${step}`
 }
 
 export function GameScreen({
   persist = true,
   overrideIso2,
+  resetNonce = 0,
 }: GameScreenProps) {
   const [activeStep, setActiveStep] = useState<DailyStep>('daily-round')
-  const clientUserId = useClientUserId({ persist })
+  const [pendingScrollStep, setPendingScrollStep] = useState<DailyStep | null>(
+    null,
+  )
+  const [pendingScrollTarget, setPendingScrollTarget] = useState<
+    'panel' | 'map' | null
+  >(null)
+  const clientUserId = useClientUserId({ persist, resetNonce })
   const { viewMode, setViewMode } = useViewPreference({ persist })
   const {
     dayKey,
@@ -54,33 +65,8 @@ export function GameScreen({
     viewMode,
     persist,
     overrideIso2,
+    resetNonce,
   })
-
-  useEffect(() => {
-    if (typeof window === 'undefined') {
-      return
-    }
-
-    const preloadCurrentMode = () => {
-      if (viewMode === 'globe') {
-        void loadGlobeView()
-        return
-      }
-
-      void loadMapView()
-    }
-
-    if (typeof window.requestIdleCallback === 'function') {
-      const idleId = window.requestIdleCallback(preloadCurrentMode, {
-        timeout: 800,
-      })
-
-      return () => window.cancelIdleCallback(idleId)
-    }
-
-    const timeoutId = globalThis.setTimeout(preloadCurrentMode, 250)
-    return () => globalThis.clearTimeout(timeoutId)
-  }, [viewMode])
 
   useEffect(() => {
     if (!hasGuessedToday) {
@@ -88,42 +74,75 @@ export function GameScreen({
       return
     }
 
-    const preferredStep = session.ui.activeStep
-
     setActiveStep((current) => {
       if (getStepStatus(session, current) === 'locked') {
-        return preferredStep
-      }
+        if (getStepStatus(session, 'daily-round') !== 'locked') {
+          return 'daily-round'
+        }
 
-      const stepOrder: Record<DailyStep, number> = {
-        'daily-round': 0,
-        'capital-guess': 1,
-        'capital-place': 2,
-      }
+        if (getStepStatus(session, 'capital-guess') !== 'locked') {
+          return 'capital-guess'
+        }
 
-      const currentStatus = getStepStatus(session, current)
-      if (
-        stepOrder[preferredStep] > stepOrder[current] &&
-        currentStatus !== 'current'
-      ) {
-        return preferredStep
+        if (getStepStatus(session, 'capital-place') !== 'locked') {
+          return 'capital-place'
+        }
       }
 
       return current
     })
   }, [hasGuessedToday, session])
 
-  const isMainViewportLocked =
-    hasGuessedToday || Boolean(challengeErrorMessage) || isSessionLoading
-  const showCapitalPlacementViewport = activeStep === 'capital-place'
-
-  function handlePrepareMode(mode: 'globe' | 'map') {
-    if (mode === 'globe') {
-      void loadGlobeView()
+  useEffect(() => {
+    if (!pendingScrollStep || activeStep !== pendingScrollStep) {
       return
     }
 
-    void loadMapView()
+    const target =
+      pendingScrollTarget === 'map'
+        ? document.getElementById('play-stage')
+        : document.getElementById(getStepPanelId(pendingScrollStep))
+
+    target?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    })
+
+    setPendingScrollStep(null)
+    setPendingScrollTarget(null)
+  }, [activeStep, pendingScrollStep, pendingScrollTarget])
+
+  const isMainViewportLocked =
+    hasGuessedToday || Boolean(challengeErrorMessage) || isSessionLoading
+  const showCapitalPlacementViewport = activeStep === 'capital-place'
+  const suggestedStep =
+    activeStep !== 'capital-guess' &&
+    getStepStatus(session, 'capital-guess') === 'current'
+      ? 'capital-guess'
+      : activeStep !== 'capital-place' &&
+          getStepStatus(session, 'capital-place') === 'current'
+        ? 'capital-place'
+        : null
+  const suggestedStepLabel =
+    suggestedStep === 'capital-guess'
+      ? 'Capital'
+      : suggestedStep === 'capital-place'
+        ? 'Place It'
+        : null
+  const lockedActionLabel =
+    suggestedStep === 'capital-guess'
+      ? '↓ Jump to Capital guess ↓'
+      : suggestedStep === 'capital-place'
+        ? 'Place It step'
+        : undefined
+  const canJumpToCapitalPlacement =
+    activeStep === 'capital-guess' &&
+    getStepStatus(session, 'capital-place') === 'current'
+
+  function focusStep(step: DailyStep, scrollTarget: 'panel' | 'map' = 'panel') {
+    setActiveStep(step)
+    setPendingScrollStep(step)
+    setPendingScrollTarget(scrollTarget)
   }
 
   return (
@@ -151,11 +170,7 @@ export function GameScreen({
               onStepChange={setActiveStep}
             />
           ) : null}
-          <ViewToggle
-            mode={viewMode}
-            onModeChange={setViewMode}
-            onPrepareMode={handlePrepareMode}
-          />
+          <ViewToggle mode={viewMode} onModeChange={setViewMode} />
         </div>
       </header>
 
@@ -168,7 +183,7 @@ export function GameScreen({
       />
 
       <section className="play-layout">
-        <div className="play-stage">
+        <div className="play-stage" id="play-stage">
           {showCapitalPlacementViewport ? (
             <InteractionViewport
               mode="map"
@@ -177,12 +192,8 @@ export function GameScreen({
                 session.bonusRounds.capitalPlace.status === 'skipped' ||
                 session.bonusRounds.capitalPlace.status === 'locked'
               }
-              hasSelection={session.bonusRounds.capitalPlace.draftPoint !== null}
-              actionTitle="Capital placement"
-              actionBody={
-                session.bonusRounds.capitalPlace.distanceKm !== null
-                  ? `Resolved at ${session.bonusRounds.capitalPlace.distanceKm.toFixed(1)} km from the capital.`
-                  : 'Place one point on the 2D map, then submit or skip.'
+              hasSelection={
+                session.bonusRounds.capitalPlace.draftPoint !== null
               }
               isSubmittingGuess={
                 session.bonusRounds.capitalPlace.status === 'submitting'
@@ -195,11 +206,13 @@ export function GameScreen({
                   : undefined
               }
               lockedLabel="Placement locked"
+              lockedActionLabel="Back to Country"
               submitLabel="Submit placement"
               submittingLabel="Submitting..."
               resetLabel="Clear point"
               onConfirmGuess={submitCapitalPlacement}
               onResetGuess={resetCapitalPlacementDraft}
+              onLockedAction={() => focusStep('daily-round', 'map')}
             >
               <RendererSwitcher
                 viewMode="map"
@@ -224,22 +237,21 @@ export function GameScreen({
             <InteractionViewport
               mode={viewMode}
               disabled={isMainViewportLocked}
+              hideActions={activeStep !== 'daily-round' && hasGuessedToday}
               hasSelection={mainSelectedPoint !== null}
-              actionTitle={
-                feedback
-                  ? feedback.inside
-                    ? 'Correct country found'
-                    : 'Daily result locked'
-                  : 'Place your only daily pin'
-              }
-              actionBody={
-                feedback
-                  ? `${feedback.distanceKm.toFixed(1)} km · ${feedback.direction} · bonus rounds below`
-                  : 'Tap the globe or map, then lock your one daily guess.'
-              }
               isSubmittingGuess={isSubmittingGuess}
+              lockedActionLabel={lockedActionLabel}
               onConfirmGuess={handleConfirmGuess}
               onResetGuess={handleResetGuess}
+              onLockedAction={
+                suggestedStep
+                  ? () =>
+                      focusStep(
+                        suggestedStep,
+                        suggestedStep === 'capital-guess' ? 'panel' : 'map',
+                      )
+                  : null
+              }
             >
               <RendererSwitcher
                 viewMode={viewMode}
@@ -258,12 +270,21 @@ export function GameScreen({
 
         <div className="info-stack">
           {activeStep === 'daily-round' ? (
-            <div id="daily-step-panel-daily-round">
+            <div id={getStepPanelId('daily-round')}>
               <MainRoundSummary
                 dayKey={dayKey}
                 session={session}
                 errorMessage={errorMessage}
               />
+              {suggestedStepLabel ? (
+                <section className="info-card detail-card">
+                  <p className="detail-label">Next step ready</p>
+                  <p className="detail-value detail-value-soft">
+                    Click <strong>{suggestedStepLabel}</strong> in the step bar
+                    to continue.
+                  </p>
+                </section>
+              ) : null}
             </div>
           ) : null}
 
@@ -272,20 +293,30 @@ export function GameScreen({
               {activeStep === 'capital-guess' &&
               (session.bonusRounds.capitalGuess.status !== 'locked' ||
                 session.bonusRounds.capitalGuess.correctAnswer) ? (
-                <div id="daily-step-panel-capital-guess">
+                <div id={getStepPanelId('capital-guess')}>
                   <CapitalGuessCard
                     countryName={targetCountry}
                     round={session.bonusRounds.capitalGuess}
                     onDraftChange={setCapitalGuessDraft}
                     onSubmit={submitCapitalGuess}
                     onSkip={skipCapitalGuess}
+                    resolvedActionLabel={
+                      canJumpToCapitalPlacement
+                        ? '↑ Jump to step 3 ↑'
+                        : undefined
+                    }
+                    onResolvedAction={
+                      canJumpToCapitalPlacement
+                        ? () => focusStep('capital-place', 'map')
+                        : null
+                    }
                   />
                 </div>
               ) : null}
               {activeStep === 'capital-place' &&
               (session.bonusRounds.capitalPlace.status !== 'locked' ||
                 session.bonusRounds.capitalPlace.actualPoint) ? (
-                <div id="daily-step-panel-capital-place">
+                <div id={getStepPanelId('capital-place')}>
                   <CapitalPlacementCard
                     countryName={targetCountry}
                     round={session.bonusRounds.capitalPlace}
@@ -304,7 +335,8 @@ export function GameScreen({
             <section className="info-card detail-card">
               <p className="detail-label">Bonus rounds</p>
               <p className="detail-value detail-value-soft">
-                Bonus data is not available for this country yet. The daily result still remains final.
+                Bonus data is not available for this country yet. The daily
+                result still remains final.
               </p>
             </section>
           ) : null}

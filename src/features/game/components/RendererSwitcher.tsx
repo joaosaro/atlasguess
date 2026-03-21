@@ -1,9 +1,6 @@
-import { lazy, Suspense } from 'react'
 import type { CountryGeometry, MapPoint, ViewMode } from '../types'
-import { loadGlobeView, loadMapView } from './rendererLoaders'
-
-const GlobeView = lazy(loadGlobeView)
-const MapView = lazy(loadMapView)
+import { GlobeView } from './GlobeView'
+import { MapView } from './MapView'
 
 interface RendererSwitcherProps {
   viewMode: ViewMode
@@ -30,24 +27,7 @@ export function RendererSwitcher({
 }: RendererSwitcherProps) {
   if (viewMode === 'globe') {
     return (
-      <Suspense fallback={<div className="renderer-loading">Loading globe...</div>}>
-        <GlobeView
-          disabled={disabled}
-          selectedPoint={selectedPoint}
-          revealPoint={revealPoint}
-          distanceKm={distanceKm}
-          revealGeometry={revealGeometry}
-          isCorrectGuess={isCorrectGuess}
-          targetCountry={targetCountry}
-          onGuess={onGuess}
-        />
-      </Suspense>
-    )
-  }
-
-  return (
-    <Suspense fallback={<div className="renderer-loading">Loading map...</div>}>
-      <MapView
+      <GlobeView
         disabled={disabled}
         selectedPoint={selectedPoint}
         revealPoint={revealPoint}
@@ -57,6 +37,19 @@ export function RendererSwitcher({
         targetCountry={targetCountry}
         onGuess={onGuess}
       />
-    </Suspense>
+    )
+  }
+
+  return (
+    <MapView
+      disabled={disabled}
+      selectedPoint={selectedPoint}
+      revealPoint={revealPoint}
+      distanceKm={distanceKm}
+      revealGeometry={revealGeometry}
+      isCorrectGuess={isCorrectGuess}
+      targetCountry={targetCountry}
+      onGuess={onGuess}
+    />
   )
 }

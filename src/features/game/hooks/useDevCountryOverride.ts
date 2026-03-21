@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { clearStoredDailyGuess } from '../lib/localStorage'
+import { clearStoredGameState } from '../lib/localStorage'
 import { getDevCountryCatalogServerFn } from '../server/functions'
 import type { CountryOption } from '../types'
 
@@ -22,6 +22,7 @@ export function useDevCountryOverride({
   const [overrideIso2, setOverrideIso2] = useState(() =>
     getStoredDevOverride(persist),
   )
+  const [resetNonce, setResetNonce] = useState(0)
   const [countryOptions, setCountryOptions] = useState<CountryOption[]>([])
   const didMountRef = useRef(false)
 
@@ -42,7 +43,7 @@ export function useDevCountryOverride({
     }
 
     if (didMountRef.current) {
-      clearStoredDailyGuess()
+      clearStoredGameState()
     } else {
       didMountRef.current = true
     }
@@ -60,7 +61,9 @@ export function useDevCountryOverride({
       return
     }
 
-    clearStoredDailyGuess()
+    clearStoredGameState()
+    setOverrideIso2('')
+    setResetNonce((current) => current + 1)
   }
 
   return {
@@ -68,6 +71,7 @@ export function useDevCountryOverride({
     overrideIso2,
     setOverrideIso2,
     countryOptions,
+    resetNonce,
     resetLocalGuess: handleResetLocalGuess,
   }
 }

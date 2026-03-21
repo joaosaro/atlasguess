@@ -9,8 +9,14 @@ interface GameShellProps {
 }
 
 export function GameShell({ persist = true }: GameShellProps) {
-  const { isDev, overrideIso2, setOverrideIso2, countryOptions, resetLocalGuess } =
-    useDevCountryOverride({ persist })
+  const {
+    isDev,
+    overrideIso2,
+    setOverrideIso2,
+    countryOptions,
+    resetNonce,
+    resetLocalGuess,
+  } = useDevCountryOverride({ persist })
 
   useEffect(() => {
     if (persist) {
@@ -23,7 +29,11 @@ export function GameShell({ persist = true }: GameShellProps) {
   return (
     <main className="app-page">
       <div className="app-frame">
-        <GameScreen persist={persist} overrideIso2={overrideIso2} />
+        <GameScreen
+          persist={persist}
+          overrideIso2={overrideIso2}
+          resetNonce={resetNonce}
+        />
         <DevGameControls
           isVisible={isDev}
           overrideIso2={overrideIso2}
