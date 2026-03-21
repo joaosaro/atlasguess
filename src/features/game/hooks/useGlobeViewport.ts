@@ -1,6 +1,10 @@
 import type { ComponentType } from 'react'
 import { useEffect, useRef, useState } from 'react'
-import type { MapPoint } from '../types'
+import type {
+  CountryGeometry,
+  MapPoint,
+  PolygonCoordinates,
+} from '../types'
 
 interface GlobeSize {
   width: number
@@ -22,9 +26,18 @@ function getAdaptiveAltitude(width: number, height: number): number {
   return 1.08
 }
 
+function getPolygons(geometry: CountryGeometry): ReadonlyArray<PolygonCoordinates> {
+  if (geometry.type === 'Polygon') {
+    return [geometry.coordinates as PolygonCoordinates]
+  }
+
+  return geometry.coordinates as ReadonlyArray<PolygonCoordinates>
+}
+
 export function useGlobeViewport(
   selectedPoint: MapPoint | null,
   revealPoint: MapPoint | null,
+  revealGeometry: CountryGeometry | null,
   distanceKm: number | null,
 ) {
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -107,6 +120,54 @@ export function useGlobeViewport(
 
     globeRef.current.pointOfView({ lat: midLat, lng: midLng, altitude }, 1100)
   }, [distanceKm, revealPoint, selectedPoint])
+
+  useEffect(() => {
+    if (!globeRef.current || !revealGeometry || revealPoint) {
+      return
+    }
+
+    let minLat = Number.POSITIVE_INFINITY
+    let maxLat = Number.NEGATIVE_INFINITY
+    let minLng = Number.POSITIVE_INFINITY
+    let maxLng = Number.NEGATIVE_INFINITY
+
+    const polygons = getPolygons(revealGeometry)
+
+    for (const polygon of polygons) {
+      for (const ring of polygon) {
+        for (const [lng, lat] of ring) {
+          minLat = Math.min(minLat, lat)
+          maxLat = Math.max(maxLat, lat)
+          minLng = Math.min(minLng, lng)
+          maxLng = Math.max(maxLng, lng)
+        }
+      }
+    }
+
+    if (
+      !Number.isFinite(minLat) ||
+      !Number.isFinite(maxLat) ||
+      !Number.isFinite(minLng) ||
+      !Number.isFinite(maxLng)
+    ) {
+      return
+    }
+
+    const latSpan = maxLat - minLat
+    const lngSpan = maxLng - minLng
+    const maxSpan = Math.max(latSpan, lngSpan)
+    const altitude =
+      maxSpan < 8 ? 0.48 : maxSpan < 18 ? 0.68 : maxSpan < 34 ? 0.86 : 1.02
+
+    globeRef.current.pointOfView(
+      {
+        lat: (minLat + maxLat) / 2,
+        lng: (minLng + maxLng) / 2,
+        altitude,
+      },
+      1000,
+    )
+  }, [revealGeometry, revealPoint])
 
   return {
     containerRef,

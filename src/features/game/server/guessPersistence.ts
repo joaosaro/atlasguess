@@ -17,12 +17,18 @@ interface PersistGuessInput {
 export const IS_GUESS_PERSISTENCE_ENABLED =
   process.env.NODE_ENV === 'production'
 
+const ephemeralGuessStore = new Map<string, MapPoint>()
+
+function getEphemeralGuessKey(clientUserId: string, dayKey: string): string {
+  return `${dayKey}:${clientUserId}`
+}
+
 export async function getPersistedGuess(
   clientUserId: string,
   dayKey: string,
 ): Promise<MapPoint | null> {
   if (!IS_GUESS_PERSISTENCE_ENABLED) {
-    return null
+    return ephemeralGuessStore.get(getEphemeralGuessKey(clientUserId, dayKey)) ?? null
   }
 
   const rows = await supabaseAdminRequest<GuessRow[]>({
@@ -47,6 +53,14 @@ export async function getPersistedGuess(
 }
 
 export async function persistGuess(input: PersistGuessInput): Promise<void> {
+  if (!IS_GUESS_PERSISTENCE_ENABLED) {
+    ephemeralGuessStore.set(
+      getEphemeralGuessKey(input.clientUserId, input.dayKey),
+      input.confirmedPoint,
+    )
+    return
+  }
+
   await supabaseAdminRequest({
     path: 'guesses',
     method: 'POST',

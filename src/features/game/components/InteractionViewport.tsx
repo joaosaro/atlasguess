@@ -7,6 +7,13 @@ interface InteractionViewportProps {
   actionTitle: string
   actionBody: string
   isSubmittingGuess: boolean
+  ariaLabel?: string
+  lockedLabel?: string
+  submitLabel?: string
+  submittingLabel?: string
+  resetLabel?: string
+  statusLabelOverride?: string
+  surfaceLabelOverride?: string
   onConfirmGuess: () => void
   onResetGuess: () => void
   children: ReactNode
@@ -19,12 +26,19 @@ export function InteractionViewport({
   actionTitle,
   actionBody,
   isSubmittingGuess,
+  ariaLabel,
+  lockedLabel = 'Guess locked',
+  submitLabel = 'Lock my guess',
+  submittingLabel = 'Locking...',
+  resetLabel = 'Clear pin',
+  statusLabelOverride,
+  surfaceLabelOverride,
   onConfirmGuess,
   onResetGuess,
   children,
 }: InteractionViewportProps) {
-  const surfaceLabel = mode === 'globe' ? 'Orbital globe' : 'Planisphere'
-  const statusLabel = disabled
+  const surfaceLabel = surfaceLabelOverride ?? (mode === 'globe' ? 'Orbital globe' : 'Planisphere')
+  const statusLabel = statusLabelOverride ?? (disabled
     ? 'Round sealed'
     : hasSelection
       ? mode === 'globe'
@@ -32,12 +46,12 @@ export function InteractionViewport({
         : 'Pin on chart'
       : mode === 'globe'
         ? 'Place pin on globe'
-        : 'Place pin on chart'
+        : 'Place pin on chart')
 
   return (
     <section
       className={`interaction-area ${mode}-live ${disabled ? '' : 'is-aiming'}`}
-      aria-label={mode === 'globe' ? '3D globe area' : '2D map area'}
+      aria-label={ariaLabel ?? (mode === 'globe' ? '3D globe area' : '2D map area')}
     >
       <div className="interaction-overlay-left">
         <span className="placeholder-chip">{surfaceLabel}</span>
@@ -51,7 +65,7 @@ export function InteractionViewport({
         </div>
         {disabled ? (
           <button type="button" className="cta-button" disabled>
-            Guess locked
+            {lockedLabel}
           </button>
         ) : (
           <div className="viewport-action-buttons">
@@ -61,7 +75,7 @@ export function InteractionViewport({
               onClick={onResetGuess}
               disabled={!hasSelection || isSubmittingGuess}
             >
-              Clear pin
+              {resetLabel}
             </button>
             <button
               type="button"
@@ -69,7 +83,7 @@ export function InteractionViewport({
               onClick={onConfirmGuess}
               disabled={!hasSelection || isSubmittingGuess}
             >
-              {isSubmittingGuess ? 'Locking...' : 'Lock my guess'}
+              {isSubmittingGuess ? submittingLabel : submitLabel}
             </button>
           </div>
         )}

@@ -1,7 +1,7 @@
 import { SUBMIT_ERROR_MESSAGES } from '../lib/submitErrors'
 import { getGuessStatus } from './getGuessStatus'
 import { evaluateGuess } from './guessFeedback'
-import { IS_GUESS_PERSISTENCE_ENABLED, persistGuess } from './guessPersistence'
+import { persistGuess } from './guessPersistence'
 import { parseSubmitGuessInput } from './inputValidation'
 import { assertGuessSubmissionAllowed } from './submitRateLimit'
 
@@ -37,7 +37,7 @@ export async function submitGuess(
     overrideIso2: validatedInput.overrideIso2,
   })
 
-  if (!IS_GUESS_PERSISTENCE_ENABLED || options?.persistGuess === false) {
+  if (options?.persistGuess === false) {
     return feedback
   }
 

@@ -13,6 +13,8 @@ interface FeatureCollection {
   features: Array<{
     properties?: {
       ISO_A2?: string
+      WB_A2?: string
+      ADM0_A3?: string
       ADMIN?: string
       NAME?: string
     }
@@ -30,14 +32,36 @@ function isIso2(value: string): boolean {
   return /^[A-Z]{2}$/.test(value)
 }
 
+function resolveCountryIso2(properties?: FeatureCollection['features'][number]['properties']) {
+  const isoA2 = properties?.ISO_A2?.trim().toUpperCase()
+
+  if (isoA2 && isIso2(isoA2)) {
+    return isoA2
+  }
+
+  const wbA2 = properties?.WB_A2?.trim().toUpperCase()
+
+  if (wbA2 && isIso2(wbA2)) {
+    return wbA2
+  }
+
+  const adm0A3 = properties?.ADM0_A3?.trim().toUpperCase()
+
+  if (adm0A3 === 'NOR') {
+    return 'NO'
+  }
+
+  return null
+}
+
 async function loadCountryFeatures(): Promise<Map<string, CountryFeature>> {
   const parsed = JSON.parse(countryGeometryRaw) as FeatureCollection
   const features = new Map<string, CountryFeature>()
 
   for (const feature of parsed.features) {
-    const iso2 = feature.properties?.ISO_A2?.trim().toUpperCase()
+    const iso2 = resolveCountryIso2(feature.properties)
 
-    if (!iso2 || !isIso2(iso2) || features.has(iso2)) {
+    if (!iso2 || features.has(iso2)) {
       continue
     }
 

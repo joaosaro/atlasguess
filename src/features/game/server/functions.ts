@@ -4,8 +4,13 @@ import { getIpCountryFromHeaders } from '../../../server/geo/ipCountry'
 import { SUBMIT_ERROR_MESSAGES } from '../lib/submitErrors'
 import { getCountryCatalog } from './countryCatalog'
 import { getDailyChallenge } from './getDailyChallenge'
+import { getDailySession } from './getDailySession'
 import { getGuessStatus } from './getGuessStatus'
 import { parseGuessStatusInput, parseSubmitGuessInput } from './inputValidation'
+import { skipCapitalGuess } from './skipCapitalGuess'
+import { skipCapitalPlacement } from './skipCapitalPlacement'
+import { submitCapitalGuess } from './submitCapitalGuess'
+import { submitCapitalPlacement } from './submitCapitalPlacement'
 import { submitGuess } from './submitGuess'
 
 const INVALID_SUBMIT_INPUT_MESSAGES = new Set([
@@ -15,6 +20,7 @@ const INVALID_SUBMIT_INPUT_MESSAGES = new Set([
   'Invalid lng coordinate.',
   'Invalid view mode.',
   'Invalid country override.',
+  'Invalid answer text.',
 ])
 
 export const getDailyChallengeServerFn = createServerFn({
@@ -53,6 +59,14 @@ export const getEphemeralGuessStatusServerFn = createServerFn({
   feedback: null,
 }))
 
+export const getDailySessionServerFn = createServerFn({
+  method: 'GET',
+})
+  .inputValidator(parseGuessStatusInput)
+  .handler(async ({ data }) =>
+    getDailySession(data.clientUserId, data.dayKey, data.overrideIso2),
+  )
+
 export const submitGuessServerFn = createServerFn({
   method: 'POST',
 })
@@ -81,6 +95,89 @@ export const submitEphemeralGuessServerFn = createServerFn({
       return await submitGuess(data, {
         persistGuess: false,
       })
+    } catch (error) {
+      throw new Error(
+        error instanceof Error &&
+          !INVALID_SUBMIT_INPUT_MESSAGES.has(error.message)
+          ? error.message
+          : SUBMIT_ERROR_MESSAGES.invalidPayload,
+      )
+    }
+  })
+
+export const submitCapitalGuessServerFn = createServerFn({
+  method: 'POST',
+})
+  .inputValidator(
+    (input: {
+      dayKey: string
+      clientUserId: string
+      answerText: string
+      overrideIso2?: string | null
+    }) => input,
+  )
+  .handler(async ({ data }) => {
+    try {
+      return await submitCapitalGuess(data)
+    } catch (error) {
+      throw new Error(
+        error instanceof Error &&
+          !INVALID_SUBMIT_INPUT_MESSAGES.has(error.message)
+          ? error.message
+          : SUBMIT_ERROR_MESSAGES.invalidPayload,
+      )
+    }
+  })
+
+export const skipCapitalGuessServerFn = createServerFn({
+  method: 'POST',
+})
+  .inputValidator(parseGuessStatusInput)
+  .handler(async ({ data }) => {
+    try {
+      return await skipCapitalGuess(data)
+    } catch (error) {
+      throw new Error(
+        error instanceof Error &&
+          !INVALID_SUBMIT_INPUT_MESSAGES.has(error.message)
+          ? error.message
+          : SUBMIT_ERROR_MESSAGES.invalidPayload,
+      )
+    }
+  })
+
+export const submitCapitalPlacementServerFn = createServerFn({
+  method: 'POST',
+})
+  .inputValidator(
+    (input: {
+      dayKey: string
+      clientUserId: string
+      lat: number
+      lng: number
+      overrideIso2?: string | null
+    }) => input,
+  )
+  .handler(async ({ data }) => {
+    try {
+      return await submitCapitalPlacement(data)
+    } catch (error) {
+      throw new Error(
+        error instanceof Error &&
+          !INVALID_SUBMIT_INPUT_MESSAGES.has(error.message)
+          ? error.message
+          : SUBMIT_ERROR_MESSAGES.invalidPayload,
+      )
+    }
+  })
+
+export const skipCapitalPlacementServerFn = createServerFn({
+  method: 'POST',
+})
+  .inputValidator(parseGuessStatusInput)
+  .handler(async ({ data }) => {
+    try {
+      return await skipCapitalPlacement(data)
     } catch (error) {
       throw new Error(
         error instanceof Error &&

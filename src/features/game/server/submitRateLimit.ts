@@ -5,16 +5,21 @@ const WINDOW_MS = 30_000
 
 const submissionWindowByKey = new Map<string, number[]>()
 
-function getWindowKey(clientUserId: string, dayKey: string): string {
-  return `${dayKey}:${clientUserId}`
-}
-
-export function assertGuessSubmissionAllowed(
+function getWindowKey(
   clientUserId: string,
   dayKey: string,
+  scope: string,
+): string {
+  return `${scope}:${dayKey}:${clientUserId}`
+}
+
+export function assertSubmissionAllowed(
+  clientUserId: string,
+  dayKey: string,
+  scope = 'main',
   now = Date.now(),
 ): void {
-  const windowKey = getWindowKey(clientUserId, dayKey)
+  const windowKey = getWindowKey(clientUserId, dayKey, scope)
   const threshold = now - WINDOW_MS
   const attempts =
     submissionWindowByKey
@@ -28,6 +33,14 @@ export function assertGuessSubmissionAllowed(
 
   attempts.push(now)
   submissionWindowByKey.set(windowKey, attempts)
+}
+
+export function assertGuessSubmissionAllowed(
+  clientUserId: string,
+  dayKey: string,
+  now = Date.now(),
+): void {
+  assertSubmissionAllowed(clientUserId, dayKey, 'main', now)
 }
 
 export function resetGuessSubmissionRateLimit(): void {

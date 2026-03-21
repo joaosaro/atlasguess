@@ -1,0 +1,84 @@
+import type { DailySessionPayload } from '../types'
+import { getCapitalGuessOptions } from './capitalOptionsCatalog'
+import { getCapitalRecordByCountryIso2 } from './capitalCatalog'
+import { getDailyChallenge } from './getDailyChallenge'
+import { getGuessStatus } from './getGuessStatus'
+import { getPersistedBonusRoundResults } from './bonusRoundPersistence'
+
+export async function getDailySession(
+  clientUserId: string,
+  dayKey: string,
+  overrideIso2?: string | null,
+): Promise<DailySessionPayload> {
+  const challenge = await getDailyChallenge(dayKey, overrideIso2)
+  const mainRound = await getGuessStatus(clientUserId, dayKey, overrideIso2)
+  const capitalRecord = getCapitalRecordByCountryIso2(challenge.targetCountryIso2)
+  const bonusResults = await getPersistedBonusRoundResults(clientUserId, dayKey)
+  const capitalGuessResult = bonusResults.capital_guess ?? null
+  const capitalPlaceResult = bonusResults.capital_place ?? null
+  const canOfferCapitalBonus = capitalRecord !== null
+  const capitalGuessOptions =
+    canOfferCapitalBonus
+      ? getCapitalGuessOptions(challenge.targetCountryIso2, dayKey)
+      : null
+  const capitalGuessStatus =
+    !mainRound.hasGuessed || !canOfferCapitalBonus || !capitalGuessOptions
+      ? 'locked'
+      : capitalGuessResult
+        ? capitalGuessResult.status
+        : 'available'
+  const capitalPlaceStatus =
+    !mainRound.hasGuessed || !canOfferCapitalBonus
+      ? 'locked'
+      : capitalPlaceResult
+        ? capitalPlaceResult.status
+        : capitalGuessResult
+          ? 'available'
+          : 'locked'
+
+  return {
+    dayKey,
+    challenge: {
+      targetCountryIso2: challenge.targetCountryIso2,
+      targetCountryName: challenge.targetCountryName,
+    },
+    mainRound: {
+      hasGuessed: mainRound.hasGuessed,
+      confirmedPoint: mainRound.confirmedPoint,
+      feedback: mainRound.feedback,
+    },
+    bonusRounds: {
+      capitalGuess: {
+        status: capitalGuessStatus,
+        options:
+          mainRound.hasGuessed && capitalGuessStatus === 'available'
+            ? capitalGuessOptions
+            : null,
+        result: capitalGuessResult
+          ? {
+              answer: capitalGuessResult.answerText,
+              isCorrect: capitalGuessResult.isCorrect,
+              correctAnswer: capitalRecord?.capitalName ?? null,
+            }
+          : null,
+      },
+      capitalPlace: {
+        status: capitalPlaceStatus,
+        result: capitalPlaceResult
+          ? {
+              guessPoint: capitalPlaceResult.guessPoint,
+              actualPoint:
+                capitalPlaceResult.actualPoint ??
+                (capitalRecord
+                  ? {
+                      lat: capitalRecord.capitalLat,
+                      lng: capitalRecord.capitalLng,
+                    }
+                  : null),
+              distanceKm: capitalPlaceResult.distanceKm,
+            }
+          : null,
+      },
+    },
+  }
+}

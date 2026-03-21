@@ -1,9 +1,6 @@
 import type { GuessFeedback, MapPoint } from '../types'
 import { evaluateGuess } from './guessFeedback'
-import {
-  getPersistedGuess,
-  IS_GUESS_PERSISTENCE_ENABLED,
-} from './guessPersistence'
+import { getPersistedGuess } from './guessPersistence'
 
 export interface GuessStatus {
   hasGuessed: boolean
@@ -16,14 +13,6 @@ export async function getGuessStatus(
   dayKey: string,
   overrideIso2?: string | null,
 ): Promise<GuessStatus> {
-  if (!IS_GUESS_PERSISTENCE_ENABLED) {
-    return {
-      hasGuessed: false,
-      confirmedPoint: null,
-      feedback: null,
-    }
-  }
-
   const confirmedPoint = await getPersistedGuess(clientUserId, dayKey)
 
   if (!confirmedPoint) {

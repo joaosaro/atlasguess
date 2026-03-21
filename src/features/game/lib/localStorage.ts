@@ -3,6 +3,7 @@ import type { GuessFeedback, MapPoint, ViewMode } from '../types'
 export const STORAGE_KEYS = {
   clientUserId: 'atlasguess:clientUserId',
   dailyGuess: 'atlasguess:dailyGuess',
+  bonusDrafts: 'atlasguess:bonusDrafts',
   viewMode: 'atlasguess:viewMode',
 } as const
 
@@ -28,9 +29,31 @@ interface LegacyStoredDailyGuess {
   feedback: GuessFeedback | null
 }
 
+export interface StoredBonusDrafts {
+  clientUserId: string
+  dayKey: string
+  capitalGuessDraft: string | null
+  capitalPlacementDraft: MapPoint | null
+}
+
 type ParsedStoredDailyGuess =
   | Partial<StoredDailyGuess>
   | Partial<LegacyStoredDailyGuess>
+
+function isStoredBonusDrafts(value: unknown): value is StoredBonusDrafts {
+  const drafts = value as Partial<StoredBonusDrafts>
+
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof drafts.clientUserId === 'string' &&
+    typeof drafts.dayKey === 'string' &&
+    (drafts.capitalGuessDraft === null ||
+      typeof drafts.capitalGuessDraft === 'string') &&
+    (drafts.capitalPlacementDraft === null ||
+      isStoredPoint(drafts.capitalPlacementDraft))
+  )
+}
 
 function isStoredPoint(value: unknown): value is MapPoint {
   return (
@@ -184,6 +207,53 @@ export function clearStoredDailyGuess(): void {
   window.localStorage.removeItem(STORAGE_KEYS.dailyGuess)
 }
 
+export function getStoredBonusDrafts(
+  dayKey: string,
+  clientUserId: string,
+): StoredBonusDrafts | null {
+  if (typeof window === 'undefined' || !clientUserId) {
+    return null
+  }
+
+  const rawValue = window.localStorage.getItem(STORAGE_KEYS.bonusDrafts)
+
+  if (!rawValue) {
+    return null
+  }
+
+  try {
+    const parsed = JSON.parse(rawValue) as unknown
+
+    if (!isStoredBonusDrafts(parsed)) {
+      return null
+    }
+
+    if (parsed.dayKey !== dayKey || parsed.clientUserId !== clientUserId) {
+      return null
+    }
+
+    return parsed
+  } catch {
+    return null
+  }
+}
+
+export function setStoredBonusDrafts(drafts: StoredBonusDrafts): void {
+  if (typeof window === 'undefined') {
+    return
+  }
+
+  window.localStorage.setItem(STORAGE_KEYS.bonusDrafts, JSON.stringify(drafts))
+}
+
+export function clearStoredBonusDrafts(): void {
+  if (typeof window === 'undefined') {
+    return
+  }
+
+  window.localStorage.removeItem(STORAGE_KEYS.bonusDrafts)
+}
+
 export function clearStoredGameState(): void {
   if (typeof window === 'undefined') {
     return
@@ -191,6 +261,7 @@ export function clearStoredGameState(): void {
 
   window.localStorage.removeItem(STORAGE_KEYS.clientUserId)
   window.localStorage.removeItem(STORAGE_KEYS.dailyGuess)
+  window.localStorage.removeItem(STORAGE_KEYS.bonusDrafts)
   window.localStorage.removeItem(STORAGE_KEYS.viewMode)
   window.localStorage.removeItem('atlasguess:devOverrideCountryIso2')
 }

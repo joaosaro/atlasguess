@@ -1,4 +1,8 @@
 import type { SubmitGuessInput } from './submitGuess'
+import type {
+  SubmitCapitalGuessInput,
+  SubmitCapitalPlacementInput,
+} from './submitCapitalGuess'
 
 const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const UUID_PATTERN =
@@ -10,6 +14,8 @@ export interface GuessStatusInput {
   dayKey: string
   overrideIso2?: string | null
 }
+
+export interface SkipBonusRoundInput extends GuessStatusInput {}
 
 function parseDayKey(dayKey: unknown): string {
   if (typeof dayKey !== 'string' || !DAY_KEY_PATTERN.test(dayKey)) {
@@ -53,6 +59,20 @@ function parseViewMode(value: unknown): 'globe' | 'map' {
   }
 
   return value
+}
+
+function parseAnswerText(value: unknown): string {
+  if (typeof value !== 'string') {
+    throw new Error('Invalid answer text.')
+  }
+
+  const normalized = value.trim()
+
+  if (normalized.length === 0 || normalized.length > 120) {
+    throw new Error('Invalid answer text.')
+  }
+
+  return normalized
 }
 
 function parseOverrideIso2(value: unknown): string | null | undefined {
@@ -100,3 +120,25 @@ export function parseSubmitGuessInput(input: SubmitGuessInput): SubmitGuessInput
   }
 }
 
+export function parseSubmitCapitalGuessInput(
+  input: SubmitCapitalGuessInput,
+): SubmitCapitalGuessInput {
+  const base = parseGuessStatusInput(input)
+
+  return {
+    ...base,
+    answerText: parseAnswerText(input.answerText),
+  }
+}
+
+export function parseSubmitCapitalPlacementInput(
+  input: SubmitCapitalPlacementInput,
+): SubmitCapitalPlacementInput {
+  const base = parseGuessStatusInput(input)
+
+  return {
+    ...base,
+    lat: parseCoordinate(input.lat, 'lat', -90, 90),
+    lng: parseCoordinate(input.lng, 'lng', -180, 180),
+  }
+}

@@ -1,6 +1,10 @@
 import type { RefObject } from 'react'
 import { useEffect, useRef, useState } from 'react'
-import type { CountryGeometry, MapPoint } from '../types'
+import type {
+  CountryGeometry,
+  MapPoint,
+  PolygonCoordinates,
+} from '../types'
 
 interface UseLeafletMapOptions {
   disabled?: boolean
@@ -139,6 +143,48 @@ interface LeafletModule {
     addTo: (map: LeafletMap) => LeafletPolyline
   }
   latLngBounds: (latLngs: [[number, number], [number, number]]) => unknown
+}
+
+function getPolygons(geometry: CountryGeometry): ReadonlyArray<PolygonCoordinates> {
+  if (geometry.type === 'Polygon') {
+    return [geometry.coordinates as PolygonCoordinates]
+  }
+
+  return geometry.coordinates as ReadonlyArray<PolygonCoordinates>
+}
+
+function getGeometryBounds(geometry: CountryGeometry): [[number, number], [number, number]] | null {
+  let minLat = Number.POSITIVE_INFINITY
+  let maxLat = Number.NEGATIVE_INFINITY
+  let minLng = Number.POSITIVE_INFINITY
+  let maxLng = Number.NEGATIVE_INFINITY
+
+  const polygons = getPolygons(geometry)
+
+  for (const polygon of polygons) {
+    for (const ring of polygon) {
+      for (const [lng, lat] of ring) {
+        minLat = Math.min(minLat, lat)
+        maxLat = Math.max(maxLat, lat)
+        minLng = Math.min(minLng, lng)
+        maxLng = Math.max(maxLng, lng)
+      }
+    }
+  }
+
+  if (
+    !Number.isFinite(minLat) ||
+    !Number.isFinite(maxLat) ||
+    !Number.isFinite(minLng) ||
+    !Number.isFinite(maxLng)
+  ) {
+    return null
+  }
+
+  return [
+    [minLat, minLng],
+    [maxLat, maxLng],
+  ]
 }
 
 function ensureMarker(
@@ -391,6 +437,20 @@ export function useLeafletMap({
           animate: true,
           duration: 0.9,
         })
+        return
+      }
+
+      if (revealGeometry) {
+        const geometryBounds = getGeometryBounds(revealGeometry)
+
+        if (geometryBounds) {
+          map.fitBounds(geometryBounds, {
+            animate: true,
+            duration: 0.9,
+            padding: [40, 40],
+            maxZoom: 5,
+          })
+        }
       }
 
       return

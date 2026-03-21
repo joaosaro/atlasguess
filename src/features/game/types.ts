@@ -1,6 +1,20 @@
 export type ViewMode = 'globe' | 'map'
 export type SurfaceMode = ViewMode
 export type Tone = 'neutral' | 'success' | 'danger'
+export type BonusRoundStatus =
+  | 'locked'
+  | 'available'
+  | 'draft'
+  | 'submitting'
+  | 'answered'
+  | 'skipped'
+export type SessionPhase =
+  | 'booting'
+  | 'ready-main'
+  | 'submitting-main'
+  | 'revealed-bonus-available'
+  | 'revealed-bonus-complete'
+export type DailyStep = 'daily-round' | 'capital-guess' | 'capital-place'
 
 export type RingCoordinates = ReadonlyArray<readonly [number, number]>
 export type PolygonCoordinates = ReadonlyArray<RingCoordinates>
@@ -30,6 +44,84 @@ export interface GuessFeedback {
 }
 
 export type MapPoint = GeoPoint
+
+export interface CapitalGuessResult {
+  answer: string | null
+  isCorrect: boolean | null
+  correctAnswer: string | null
+}
+
+export interface CapitalPlacementResult {
+  guessPoint: MapPoint | null
+  actualPoint: MapPoint | null
+  distanceKm: number | null
+}
+
+export interface DailySessionPayload {
+  dayKey: string
+  challenge: {
+    targetCountryIso2: string
+    targetCountryName: string
+  }
+  mainRound: {
+    hasGuessed: boolean
+    confirmedPoint: MapPoint | null
+    feedback: GuessFeedback | null
+  }
+  bonusRounds: {
+    capitalGuess: {
+      status: 'locked' | 'available' | 'answered' | 'skipped'
+      options: string[] | null
+      result: CapitalGuessResult | null
+    }
+    capitalPlace: {
+      status: 'locked' | 'available' | 'answered' | 'skipped'
+      result: CapitalPlacementResult | null
+    }
+  }
+}
+
+export interface MainRoundState {
+  status: 'ready' | 'submitting' | 'revealed'
+  selectedPoint: MapPoint | null
+  confirmedPoint: MapPoint | null
+  feedback: GuessFeedback | null
+}
+
+export interface CapitalGuessRoundState {
+  status: BonusRoundStatus
+  options: string[]
+  draftAnswer: string | null
+  answer: string | null
+  isCorrect: boolean | null
+  correctAnswer: string | null
+}
+
+export interface CapitalPlacementRoundState {
+  status: BonusRoundStatus
+  draftPoint: MapPoint | null
+  guessPoint: MapPoint | null
+  actualPoint: MapPoint | null
+  distanceKm: number | null
+}
+
+export interface DailySessionState {
+  dayKey: string
+  phase: SessionPhase
+  challenge: {
+    targetCountryIso2: string
+    targetCountryName: string
+  }
+  mainRound: MainRoundState
+  bonusRounds: {
+    capitalGuess: CapitalGuessRoundState
+    capitalPlace: CapitalPlacementRoundState
+  }
+  ui: {
+    activeStep: DailyStep
+    errorMessage: string | null
+  }
+}
 
 export interface StatusPillModel {
   label: string

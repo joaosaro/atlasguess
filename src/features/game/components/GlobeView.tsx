@@ -35,6 +35,7 @@ export function GlobeView({
   const { containerRef, globeRef, GlobeComponent, size } = useGlobeViewport(
     selectedPoint,
     revealPoint,
+    revealGeometry,
     distanceKm,
   )
 
