@@ -5,6 +5,7 @@ import type {
   MapPoint,
   PolygonCoordinates,
 } from '../types'
+import { loadLeafletModule } from '../lib/rendererModules'
 
 interface UseLeafletMapOptions {
   disabled?: boolean
@@ -144,16 +145,6 @@ interface LeafletModule {
     addTo: (map: LeafletMap) => LeafletPolyline
   }
   latLngBounds: (latLngs: [[number, number], [number, number]]) => unknown
-}
-
-let leafletModulePromise: Promise<LeafletModule> | null = null
-
-function loadLeafletModule(): Promise<LeafletModule> {
-  if (!leafletModulePromise) {
-    leafletModulePromise = import('leaflet') as Promise<LeafletModule>
-  }
-
-  return leafletModulePromise
 }
 
 function getPolygons(geometry: CountryGeometry): ReadonlyArray<PolygonCoordinates> {

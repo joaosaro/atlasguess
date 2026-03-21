@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import { useEffect, useRef, useState } from 'react'
+import { loadGlobeModule } from '../lib/rendererModules'
 import type {
   CountryGeometry,
   MapPoint,
@@ -54,7 +55,7 @@ export function useGlobeViewport(
   useEffect(() => {
     let isDisposed = false
 
-    void import('react-globe.gl').then((module) => {
+    void loadGlobeModule().then((module) => {
       if (isDisposed) {
         return
       }

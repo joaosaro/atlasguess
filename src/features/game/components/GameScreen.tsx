@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useClientUserId } from '../hooks/useClientUserId'
 import { useDailySession } from '../hooks/useDailySession'
 import { useViewPreference } from '../hooks/useViewPreference'
+import { loadGlobeModule, loadLeafletModule } from '../lib/rendererModules'
 import type { DailyStep } from '../types'
 import { BonusResultsSummary } from './BonusResultsSummary'
 import { CapitalGuessCard } from './CapitalGuessCard'
@@ -67,6 +68,32 @@ export function GameScreen({
     overrideIso2,
     resetNonce,
   })
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return
+    }
+
+    const preloadCurrentMode = () => {
+      if (viewMode === 'globe') {
+        void loadGlobeModule()
+        return
+      }
+
+      void loadLeafletModule()
+    }
+
+    if (typeof window.requestIdleCallback === 'function') {
+      const idleId = window.requestIdleCallback(preloadCurrentMode, {
+        timeout: 800,
+      })
+
+      return () => window.cancelIdleCallback(idleId)
+    }
+
+    const timeoutId = globalThis.setTimeout(preloadCurrentMode, 250)
+    return () => globalThis.clearTimeout(timeoutId)
+  }, [viewMode])
 
   useEffect(() => {
     if (!hasGuessedToday) {
@@ -139,6 +166,15 @@ export function GameScreen({
     activeStep === 'capital-guess' &&
     getStepStatus(session, 'capital-place') === 'current'
 
+  function handlePrepareMode(mode: 'globe' | 'map') {
+    if (mode === 'globe') {
+      void loadGlobeModule()
+      return
+    }
+
+    void loadLeafletModule()
+  }
+
   function focusStep(step: DailyStep, scrollTarget: 'panel' | 'map' = 'panel') {
     setActiveStep(step)
     setPendingScrollStep(step)
@@ -170,7 +206,11 @@ export function GameScreen({
               onStepChange={setActiveStep}
             />
           ) : null}
-          <ViewToggle mode={viewMode} onModeChange={setViewMode} />
+          <ViewToggle
+            mode={viewMode}
+            onModeChange={setViewMode}
+            onPrepareMode={handlePrepareMode}
+          />
         </div>
       </header>
 
