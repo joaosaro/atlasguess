@@ -6,6 +6,7 @@ interface GuessSummaryPanelProps {
   feedback: GuessFeedback | null
   selectedPoint: MapPoint | null
   isGuessConfirmed: boolean
+  errorMessage: string | null
   statusPills: StatusPillModel[]
 }
 
@@ -14,6 +15,7 @@ export function GuessSummaryPanel({
   feedback,
   selectedPoint,
   isGuessConfirmed,
+  errorMessage,
   statusPills,
 }: GuessSummaryPanelProps) {
   const summary = getGuessSummaryModel({
@@ -41,6 +43,7 @@ export function GuessSummaryPanel({
           <p className="panel-kicker">Your Guess</p>
           <h2 className="panel-heading">{summary.title}</h2>
           <p className="panel-copy">{summary.body}</p>
+          {errorMessage ? <p className="panel-error">{errorMessage}</p> : null}
         </div>
       </div>
 

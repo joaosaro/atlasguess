@@ -28,6 +28,7 @@ export function GameScreen({
     isGuessConfirmed,
     isSubmittingGuess,
     isChallengeLoading,
+    errorMessage,
     targetCountry,
     targetCountryIso2,
     setSelectedPoint,
@@ -111,6 +112,7 @@ export function GameScreen({
           feedback={feedback}
           selectedPoint={pointForPanel}
           isGuessConfirmed={isGuessConfirmed}
+          errorMessage={errorMessage}
           statusPills={statusPills}
         />
       </section>

@@ -1,5 +1,4 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
-import { clearStoredDailyGuess, getStoredDailyGuess, setStoredDailyGuess } from '../lib/localStorage'
 import {
   createInitialSessionState,
   gameSessionReducer,
@@ -10,16 +9,22 @@ import {
   getIsSubmittingGuess,
   getPointForPanel,
 } from '../lib/gameSessionSelectors'
-import { useCurrentDayKey } from './useCurrentDayKey'
+import {
+  clearStoredDailyGuess,
+  getStoredDailyGuess,
+  setStoredDailyGuess,
+} from '../lib/localStorage'
+import { getUserSafeSubmitErrorMessage } from '../lib/submitErrors'
 import {
   getDailyChallengeServerFn,
   getEphemeralGuessStatusServerFn,
-  submitEphemeralGuessServerFn,
   getGuessStatusServerFn,
+  submitEphemeralGuessServerFn,
   submitGuessServerFn,
 } from '../server/functions'
-import type { GuessFeedback, MapPoint, ViewMode } from '../types'
 import type { GuessStatus } from '../server/getGuessStatus'
+import type { GuessFeedback, MapPoint, ViewMode } from '../types'
+import { useCurrentDayKey } from './useCurrentDayKey'
 
 interface UseGameSessionOptions {
   clientUserId: string
@@ -90,7 +95,7 @@ export function useGameSession({
                 overrideIso2,
               },
             })
-          : getEphemeralGuessStatusServerFn()) as GuessStatus
+          : getEphemeralGuessStatusServerFn())
 
         if (isCancelled()) {
           return
@@ -240,7 +245,9 @@ export function useGameSession({
             feedback: result,
           })
         }
-      } catch {
+      } catch (error) {
+        const submitErrorMessage = getUserSafeSubmitErrorMessage(error)
+
         try {
           const persistedStatus: GuessStatus = await (persist
             ? getGuessStatusServerFn({
@@ -250,7 +257,7 @@ export function useGameSession({
                   overrideIso2,
                 },
               })
-            : getEphemeralGuessStatusServerFn()) as GuessStatus
+            : getEphemeralGuessStatusServerFn())
 
           if (
             persistedStatus.hasGuessed &&
@@ -283,7 +290,7 @@ export function useGameSession({
         dispatch({
           type: 'SUBMIT_FAILED',
           point: confirmedSelection,
-          message: 'Unable to lock your guess right now.',
+          message: submitErrorMessage,
         })
         if (persist) {
           clearStoredDailyGuess()
@@ -322,6 +329,7 @@ export function useGameSession({
     isSubmittingGuess: getIsSubmittingGuess(sessionState),
     isChallengeLoading,
     isGuessStatusLoading,
+    errorMessage: sessionState.errorMessage,
     targetCountry,
     targetCountryIso2,
     setSelectedPoint: handleSelectPoint,

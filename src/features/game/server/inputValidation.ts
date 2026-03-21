@@ -1,0 +1,102 @@
+import type { SubmitGuessInput } from './submitGuess'
+
+const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+const ISO2_PATTERN = /^[A-Z]{2}$/
+
+export interface GuessStatusInput {
+  clientUserId: string
+  dayKey: string
+  overrideIso2?: string | null
+}
+
+function parseDayKey(dayKey: unknown): string {
+  if (typeof dayKey !== 'string' || !DAY_KEY_PATTERN.test(dayKey)) {
+    throw new Error('Invalid day key.')
+  }
+
+  return dayKey
+}
+
+function parseClientUserId(clientUserId: unknown): string {
+  if (
+    typeof clientUserId !== 'string' ||
+    !UUID_PATTERN.test(clientUserId.trim())
+  ) {
+    throw new Error('Invalid client user id.')
+  }
+
+  return clientUserId.trim()
+}
+
+function parseCoordinate(
+  value: unknown,
+  name: 'lat' | 'lng',
+  min: number,
+  max: number,
+): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new Error(`Invalid ${name} coordinate.`)
+  }
+
+  if (value < min || value > max) {
+    throw new Error(`Invalid ${name} coordinate.`)
+  }
+
+  return value
+}
+
+function parseViewMode(value: unknown): 'globe' | 'map' {
+  if (value !== 'globe' && value !== 'map') {
+    throw new Error('Invalid view mode.')
+  }
+
+  return value
+}
+
+function parseOverrideIso2(value: unknown): string | null | undefined {
+  if (value === undefined) {
+    return undefined
+  }
+
+  if (value === null) {
+    return null
+  }
+
+  if (typeof value !== 'string') {
+    throw new Error('Invalid country override.')
+  }
+
+  const normalized = value.trim().toUpperCase()
+
+  if (normalized.length === 0) {
+    return null
+  }
+
+  if (!ISO2_PATTERN.test(normalized)) {
+    throw new Error('Invalid country override.')
+  }
+
+  return normalized
+}
+
+export function parseGuessStatusInput(input: GuessStatusInput): GuessStatusInput {
+  return {
+    clientUserId: parseClientUserId(input.clientUserId),
+    dayKey: parseDayKey(input.dayKey),
+    overrideIso2: parseOverrideIso2(input.overrideIso2),
+  }
+}
+
+export function parseSubmitGuessInput(input: SubmitGuessInput): SubmitGuessInput {
+  const base = parseGuessStatusInput(input)
+
+  return {
+    ...base,
+    lat: parseCoordinate(input.lat, 'lat', -90, 90),
+    lng: parseCoordinate(input.lng, 'lng', -180, 180),
+    viewMode: parseViewMode(input.viewMode),
+  }
+}
+

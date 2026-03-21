@@ -1,9 +1,9 @@
-import { evaluateGuess } from './guessFeedback'
+import { SUBMIT_ERROR_MESSAGES } from '../lib/submitErrors'
 import { getGuessStatus } from './getGuessStatus'
-import {
-  IS_GUESS_PERSISTENCE_ENABLED,
-  persistGuess,
-} from './guessPersistence'
+import { evaluateGuess } from './guessFeedback'
+import { IS_GUESS_PERSISTENCE_ENABLED, persistGuess } from './guessPersistence'
+import { parseSubmitGuessInput } from './inputValidation'
+import { assertGuessSubmissionAllowed } from './submitRateLimit'
 
 export interface SubmitGuessInput {
   dayKey: string
@@ -23,11 +23,18 @@ export async function submitGuess(
     persistGuess?: boolean
   },
 ): Promise<SubmitGuessResult> {
+  const validatedInput = parseSubmitGuessInput(input)
+
+  assertGuessSubmissionAllowed(
+    validatedInput.clientUserId,
+    validatedInput.dayKey,
+  )
+
   const feedback = await evaluateGuess({
-    dayKey: input.dayKey,
-    lat: input.lat,
-    lng: input.lng,
-    overrideIso2: input.overrideIso2,
+    dayKey: validatedInput.dayKey,
+    lat: validatedInput.lat,
+    lng: validatedInput.lng,
+    overrideIso2: validatedInput.overrideIso2,
   })
 
   if (!IS_GUESS_PERSISTENCE_ENABLED || options?.persistGuess === false) {
@@ -36,12 +43,12 @@ export async function submitGuess(
 
   try {
     await persistGuess({
-      dayKey: input.dayKey,
-      clientUserId: input.clientUserId,
+      dayKey: validatedInput.dayKey,
+      clientUserId: validatedInput.clientUserId,
       ipCountry: options?.ipCountry ?? null,
       confirmedPoint: {
-        lat: input.lat,
-        lng: input.lng,
+        lat: validatedInput.lat,
+        lng: validatedInput.lng,
       },
       feedback,
     })
@@ -50,9 +57,9 @@ export async function submitGuess(
 
     if (message.includes('23505') || message.includes('guesses_one_per_day')) {
       const existingStatus = await getGuessStatus(
-        input.clientUserId,
-        input.dayKey,
-        input.overrideIso2,
+        validatedInput.clientUserId,
+        validatedInput.dayKey,
+        validatedInput.overrideIso2,
       )
 
       if (existingStatus.feedback) {
@@ -60,7 +67,7 @@ export async function submitGuess(
       }
     }
 
-    throw error
+    throw new Error(SUBMIT_ERROR_MESSAGES.unavailable)
   }
 
   return feedback

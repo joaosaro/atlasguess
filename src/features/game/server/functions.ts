@@ -1,11 +1,21 @@
 import { createServerFn } from '@tanstack/react-start'
 import { getStartContext } from '@tanstack/start-storage-context'
 import { getIpCountryFromHeaders } from '../../../server/geo/ipCountry'
+import { SUBMIT_ERROR_MESSAGES } from '../lib/submitErrors'
 import { getCountryCatalog } from './countryCatalog'
 import { getDailyChallenge } from './getDailyChallenge'
 import { getGuessStatus } from './getGuessStatus'
-import type { SubmitGuessInput } from './submitGuess'
+import { parseGuessStatusInput, parseSubmitGuessInput } from './inputValidation'
 import { submitGuess } from './submitGuess'
+
+const INVALID_SUBMIT_INPUT_MESSAGES = new Set([
+  'Invalid day key.',
+  'Invalid client user id.',
+  'Invalid lat coordinate.',
+  'Invalid lng coordinate.',
+  'Invalid view mode.',
+  'Invalid country override.',
+])
 
 export const getDailyChallengeServerFn = createServerFn({
   method: 'GET',
@@ -30,13 +40,7 @@ export const getDevCountryCatalogServerFn = createServerFn({
 export const getGuessStatusServerFn = createServerFn({
   method: 'GET',
 })
-  .inputValidator(
-    (input: {
-      clientUserId: string
-      dayKey: string
-      overrideIso2?: string | null
-    }) => input,
-  )
+  .inputValidator(parseGuessStatusInput)
   .handler(async ({ data }) =>
     getGuessStatus(data.clientUserId, data.dayKey, data.overrideIso2),
   )
@@ -52,19 +56,37 @@ export const getEphemeralGuessStatusServerFn = createServerFn({
 export const submitGuessServerFn = createServerFn({
   method: 'POST',
 })
-  .inputValidator((input: SubmitGuessInput) => input)
-  .handler(async ({ data }) =>
-    submitGuess(data, {
-      ipCountry: getIpCountryFromHeaders(getStartContext().request.headers),
-    }),
-  )
+  .inputValidator(parseSubmitGuessInput)
+  .handler(async ({ data }) => {
+    try {
+      return await submitGuess(data, {
+        ipCountry: getIpCountryFromHeaders(getStartContext().request.headers),
+      })
+    } catch (error) {
+      throw new Error(
+        error instanceof Error &&
+          !INVALID_SUBMIT_INPUT_MESSAGES.has(error.message)
+          ? error.message
+          : SUBMIT_ERROR_MESSAGES.invalidPayload,
+      )
+    }
+  })
 
 export const submitEphemeralGuessServerFn = createServerFn({
   method: 'POST',
 })
-  .inputValidator((input: SubmitGuessInput) => input)
-  .handler(async ({ data }) =>
-    submitGuess(data, {
-      persistGuess: false,
-    }),
-  )
+  .inputValidator(parseSubmitGuessInput)
+  .handler(async ({ data }) => {
+    try {
+      return await submitGuess(data, {
+        persistGuess: false,
+      })
+    } catch (error) {
+      throw new Error(
+        error instanceof Error &&
+          !INVALID_SUBMIT_INPUT_MESSAGES.has(error.message)
+          ? error.message
+          : SUBMIT_ERROR_MESSAGES.invalidPayload,
+      )
+    }
+  })
