@@ -129,4 +129,42 @@ describe('submitGuess', () => {
       SUBMIT_ERROR_MESSAGES.rateLimited,
     )
   })
+
+  it('reports an outdated database schema when the direction constraint rejects On target', async () => {
+    const feedback = {
+      inside: true,
+      distanceKm: 0,
+      direction: 'On target',
+      targetPoint: { lat: 1, lng: 2 },
+      targetGeometry: {
+        type: 'Polygon' as const,
+        coordinates: [
+          [
+            [0, 0],
+            [1, 0],
+            [1, 1],
+            [0, 1],
+            [0, 0],
+          ],
+        ],
+      },
+    }
+
+    mockEvaluateGuess.mockResolvedValue(feedback)
+    mockPersistGuess.mockRejectedValueOnce(
+      new Error(
+        'Supabase request failed (409 Conflict): new row violates check constraint "guesses_direction_check": direction = On target',
+      ),
+    )
+
+    await expect(
+      submitGuess({
+        dayKey: '2026-03-20',
+        clientUserId: '550e8400-e29b-41d4-a716-446655440000',
+        lat: 1,
+        lng: 2,
+        viewMode: 'map',
+      }),
+    ).rejects.toThrow(SUBMIT_ERROR_MESSAGES.schemaOutOfDate)
+  })
 })

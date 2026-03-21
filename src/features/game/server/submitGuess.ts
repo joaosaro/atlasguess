@@ -67,6 +67,13 @@ export async function submitGuess(
       }
     }
 
+    if (
+      message.includes('guesses_direction_check') ||
+      (message.includes('direction') && message.includes('On target'))
+    ) {
+      throw new Error(SUBMIT_ERROR_MESSAGES.schemaOutOfDate)
+    }
+
     throw new Error(SUBMIT_ERROR_MESSAGES.unavailable)
   }
 

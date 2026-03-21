@@ -1,6 +1,8 @@
 export const SUBMIT_ERROR_MESSAGES = {
   invalidPayload: 'That guess request was invalid. Reload and try again.',
   rateLimited: 'Too many guess attempts. Wait a moment and try again.',
+  schemaOutOfDate:
+    'The database schema is out of date. Apply the latest Supabase migrations.',
   unavailable: 'Unable to lock your guess right now.',
 } as const
 
