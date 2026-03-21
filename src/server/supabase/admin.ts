@@ -60,5 +60,11 @@ export async function supabaseAdminRequest<T>({
     return undefined as T
   }
 
-  return (await response.json()) as T
+  const payload = await response.text()
+
+  if (payload.trim().length === 0) {
+    return undefined as T
+  }
+
+  return JSON.parse(payload) as T
 }
