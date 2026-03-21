@@ -31,6 +31,8 @@ export function GameScreen({
     isSubmittingGuess,
     isChallengeLoading,
     errorMessage,
+    isGuessStatusLoading,
+    challengeErrorMessage,
     targetCountry,
     targetCountryIso2,
     setSelectedPoint,
@@ -43,18 +45,26 @@ export function GameScreen({
     overrideIso2,
   })
 
-  const isInteractionLocked = hasGuessedToday
   const viewportAction = getViewportActionModel({
     feedback,
     selectedPoint,
     pointForPanel,
     hasGuessedToday,
+    isChallengeLoading,
+    isGuessStatusLoading,
+    challengeErrorMessage,
   })
   const statusPills = getStatusPillModels({
     feedback,
     selectedPoint,
     hasGuessedToday,
+    isChallengeLoading,
+    isGuessStatusLoading,
+    challengeErrorMessage,
   })
+  const isInteractionUnavailable = Boolean(challengeErrorMessage)
+  const isInteractionBooting = isChallengeLoading || isGuessStatusLoading
+  const isInteractionLocked = hasGuessedToday || isInteractionUnavailable || isInteractionBooting
 
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -118,6 +128,7 @@ export function GameScreen({
       <GamePrompt
         hasGuessedToday={hasGuessedToday}
         isChallengeLoading={isChallengeLoading}
+        challengeErrorMessage={challengeErrorMessage}
         targetCountry={targetCountry}
         targetCountryIso2={targetCountryIso2}
       />
@@ -153,6 +164,9 @@ export function GameScreen({
           feedback={feedback}
           selectedPoint={pointForPanel}
           isGuessConfirmed={isGuessConfirmed}
+          isChallengeLoading={isChallengeLoading}
+          isGuessStatusLoading={isGuessStatusLoading}
+          challengeErrorMessage={challengeErrorMessage}
           errorMessage={errorMessage}
           statusPills={statusPills}
         />

@@ -1,6 +1,7 @@
 interface GamePromptProps {
   hasGuessedToday: boolean
   isChallengeLoading: boolean
+  challengeErrorMessage: string | null
   targetCountry: string
   targetCountryIso2: string
 }
@@ -14,6 +15,7 @@ function iso2ToFlagEmoji(iso2: string): string {
 export function GamePrompt({
   hasGuessedToday,
   isChallengeLoading,
+  challengeErrorMessage,
   targetCountry,
   targetCountryIso2,
 }: GamePromptProps) {
@@ -30,30 +32,38 @@ export function GamePrompt({
       </div>
       <p className="prompt-kicker">Today&apos;s Question</p>
       <p className="prompt-question">
-        Where is{' '}
-        {isChallengeLoading ? (
-          <>
-            <span
-              className="prompt-loading-block prompt-loading-flag"
-              aria-hidden="true"
-            />
-            <span
-              className="prompt-loading-block prompt-loading-country"
-              aria-hidden="true"
-            />
-          </>
+        {challengeErrorMessage ? (
+          <span className="prompt-country">Today&apos;s round is unavailable</span>
         ) : (
           <>
-            {targetCountryIso2 ? (
-              <span className="prompt-flag">{targetCountryFlag}</span>
-            ) : null}{' '}
-            <span className="prompt-country">{targetCountry}</span>
+            Where is{' '}
+            {isChallengeLoading ? (
+              <>
+                <span
+                  className="prompt-loading-block prompt-loading-flag"
+                  aria-hidden="true"
+                />
+                <span
+                  className="prompt-loading-block prompt-loading-country"
+                  aria-hidden="true"
+                />
+              </>
+            ) : (
+              <>
+                {targetCountryIso2 ? (
+                  <span className="prompt-flag">{targetCountryFlag}</span>
+                ) : null}{' '}
+                <span className="prompt-country">{targetCountry}</span>
+              </>
+            )}
+            ?
           </>
         )}
-        ?
       </p>
       <p className="prompt-help">
-        {hasGuessedToday
+        {challengeErrorMessage
+          ? challengeErrorMessage
+          : hasGuessedToday
           ? 'Your guess is locked. Come back after your next 04:00 local reset.'
           : 'Place one pin on the globe or map, then lock in your only guess for today.'}
       </p>

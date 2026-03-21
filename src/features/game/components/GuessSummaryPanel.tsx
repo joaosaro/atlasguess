@@ -6,6 +6,9 @@ interface GuessSummaryPanelProps {
   feedback: GuessFeedback | null
   selectedPoint: MapPoint | null
   isGuessConfirmed: boolean
+  isChallengeLoading: boolean
+  isGuessStatusLoading: boolean
+  challengeErrorMessage: string | null
   errorMessage: string | null
   statusPills: StatusPillModel[]
 }
@@ -15,6 +18,9 @@ export function GuessSummaryPanel({
   feedback,
   selectedPoint,
   isGuessConfirmed,
+  isChallengeLoading,
+  isGuessStatusLoading,
+  challengeErrorMessage,
   errorMessage,
   statusPills,
 }: GuessSummaryPanelProps) {
@@ -22,6 +28,9 @@ export function GuessSummaryPanel({
     feedback,
     selectedPoint,
     isGuessConfirmed,
+    isChallengeLoading,
+    isGuessStatusLoading,
+    challengeErrorMessage,
   })
   const resultAccent =
     summary.tone === 'success'

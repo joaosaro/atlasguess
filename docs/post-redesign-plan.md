@@ -64,20 +64,18 @@ Acceptance criteria:
 
 ## Phase D: MVP Completion Surfaces
 
-Status: In progress
+Status: Done
 
-- [~] Add stable empty/error/loading states where server data can fail.
-  Note: some fallback behavior exists today for challenge loading and failed submit reconciliation, but this has not been rounded out into a complete MVP error-state pass.
-- [ ] Review privacy/cookie/legal requirements for launch readiness.
-- [ ] Replace remaining placeholder or internal-facing copy if found.
-- [~] Update README or docs to reflect the actual product architecture and runbook.
-  Note: internal architecture docs exist, but release-facing runbook and MVP docs are still incomplete.
+- [x] Add stable empty/error/loading states where server data can fail.
+- [x] Review privacy/cookie/legal requirements for launch readiness.
+- [x] Replace remaining placeholder or internal-facing copy if found.
+- [x] Update README or docs to reflect the actual product architecture and runbook.
 
 Acceptance criteria:
 
-- [~] The app has coherent fallback states for expected operational failures.
-- [~] MVP documentation matches current implementation.
-- Launch-critical legal/product surfaces are accounted for.
+- [x] The app has coherent fallback states for expected operational failures.
+- [x] MVP documentation matches current implementation.
+- [x] Launch-critical legal/product surfaces are accounted for.
 
 ## Phase E: QA and Release Readiness
 

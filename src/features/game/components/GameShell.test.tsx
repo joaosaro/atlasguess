@@ -11,6 +11,8 @@ const mockSession = vi.hoisted(() => ({
   isGuessConfirmed: false,
   isSubmittingGuess: false,
   isChallengeLoading: false,
+  isGuessStatusLoading: false,
+  challengeErrorMessage: null as string | null,
 }))
 
 vi.mock('../hooks/useClientUserId', () => ({
@@ -44,7 +46,8 @@ vi.mock('../hooks/useGameSession', () => ({
     isGuessConfirmed: mockSession.isGuessConfirmed,
     isSubmittingGuess: mockSession.isSubmittingGuess,
     isChallengeLoading: mockSession.isChallengeLoading,
-    isGuessStatusLoading: false,
+    isGuessStatusLoading: mockSession.isGuessStatusLoading,
+    challengeErrorMessage: mockSession.challengeErrorMessage,
     targetCountry: 'Portugal',
     targetCountryIso2: 'PT',
     setSelectedPoint: vi.fn(),
@@ -70,6 +73,8 @@ describe('GameShell action states', () => {
     mockSession.isGuessConfirmed = false
     mockSession.isSubmittingGuess = false
     mockSession.isChallengeLoading = false
+    mockSession.isGuessStatusLoading = false
+    mockSession.challengeErrorMessage = null
   })
 
   it('keeps the confirm action disabled before a pin is placed', () => {

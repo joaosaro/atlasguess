@@ -43,6 +43,7 @@ export function useGameSession({
   const [isGuessStatusLoading, setIsGuessStatusLoading] = useState(true)
   const [targetCountry, setTargetCountry] = useState('')
   const [targetCountryIso2, setTargetCountryIso2] = useState('')
+  const [challengeErrorMessage, setChallengeErrorMessage] = useState<string | null>(null)
   const dayKey = useCurrentDayKey()
   const [sessionState, dispatch] = useReducer(
     gameSessionReducer,
@@ -303,6 +304,7 @@ export function useGameSession({
     void (async () => {
       try {
         setIsChallengeLoading(true)
+        setChallengeErrorMessage(null)
         const challenge = await getDailyChallengeServerFn({
           data: { dayKey, overrideIso2 },
         })
@@ -312,6 +314,9 @@ export function useGameSession({
       } catch {
         setTargetCountry('Unavailable')
         setTargetCountryIso2('')
+        setChallengeErrorMessage(
+          'The daily country could not be loaded. Reload and try again in a moment.',
+        )
       } finally {
         setIsChallengeLoading(false)
       }
@@ -329,6 +334,7 @@ export function useGameSession({
     isSubmittingGuess: getIsSubmittingGuess(sessionState),
     isChallengeLoading,
     isGuessStatusLoading,
+    challengeErrorMessage,
     errorMessage: sessionState.errorMessage,
     targetCountry,
     targetCountryIso2,
