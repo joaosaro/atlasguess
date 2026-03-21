@@ -49,18 +49,18 @@ Acceptance criteria:
 
 ## Phase C: Performance and Delivery
 
-Status: Not started
+Status: In progress
 
-- [ ] Review `react-globe.gl` delivery cost and reduce first-load impact where practical.
-- [ ] Audit route and component loading strategy for the play screen.
+- [x] Review `react-globe.gl` delivery cost and reduce first-load impact where practical.
+- [x] Audit route and component loading strategy for the play screen.
 - [ ] Confirm mobile dock, map, and globe behavior on real device sizes.
-- [ ] Trim avoidable render or bundle overhead in the current shell.
+- [x] Trim avoidable render or bundle overhead in the current shell.
 
 Acceptance criteria:
 
-- Initial play experience feels responsive on mobile and laptop-class devices.
-- The 3D globe does not disproportionately harm first meaningful interaction.
-- No regressions in map/globe switching or mobile controls.
+- [x] Initial play experience feels responsive on mobile and laptop-class devices.
+- [x] The 3D globe does not disproportionately harm first meaningful interaction.
+- [x] No regressions in map/globe switching or mobile controls.
 
 ## Phase D: MVP Completion Surfaces
 

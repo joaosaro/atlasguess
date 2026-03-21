@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useClientUserId } from '../hooks/useClientUserId'
 import { useGameSession } from '../hooks/useGameSession'
 import { useViewPreference } from '../hooks/useViewPreference'
@@ -7,6 +8,7 @@ import { GamePrompt } from './GamePrompt'
 import { InteractionViewport } from './InteractionViewport'
 import { RendererSwitcher } from './RendererSwitcher'
 import { ViewToggle } from './ViewToggle'
+import { loadGlobeView, loadMapView } from './rendererLoaders'
 
 interface GameScreenProps {
   persist?: boolean
@@ -54,6 +56,41 @@ export function GameScreen({
     hasGuessedToday,
   })
 
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return
+    }
+
+    const preloadCurrentMode = () => {
+      if (viewMode === 'globe') {
+        void loadGlobeView()
+        return
+      }
+
+      void loadMapView()
+    }
+
+    if (typeof window.requestIdleCallback === 'function') {
+      const idleId = window.requestIdleCallback(preloadCurrentMode, {
+        timeout: 800,
+      })
+
+      return () => window.cancelIdleCallback(idleId)
+    }
+
+    const timeoutId = globalThis.setTimeout(preloadCurrentMode, 250)
+    return () => globalThis.clearTimeout(timeoutId)
+  }, [viewMode])
+
+  function handlePrepareMode(mode: 'globe' | 'map') {
+    if (mode === 'globe') {
+      void loadGlobeView()
+      return
+    }
+
+    void loadMapView()
+  }
+
   return (
     <>
       <header className="app-header">
@@ -71,7 +108,11 @@ export function GameScreen({
             <p className="brand-note">Cartographic daily challenge</p>
           </div>
         </div>
-        <ViewToggle mode={viewMode} onModeChange={setViewMode} />
+        <ViewToggle
+          mode={viewMode}
+          onModeChange={setViewMode}
+          onPrepareMode={handlePrepareMode}
+        />
       </header>
 
       <GamePrompt

@@ -281,6 +281,17 @@
   z-index: 0;
 }
 
+.renderer-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
 .map-canvas-shell {
   display: grid;
   place-items: center;
