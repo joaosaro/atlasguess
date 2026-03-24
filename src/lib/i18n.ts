@@ -1,11 +1,14 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
+import cs from '../locales/cs'
+import da from '../locales/da'
 import en from '../locales/en'
 import es from '../locales/es'
 import fr from '../locales/fr'
+import pl from '../locales/pl'
 import pt from '../locales/pt'
 
-export const SUPPORTED_LOCALES = ['en', 'pt', 'fr', 'es'] as const
+export const SUPPORTED_LOCALES = ['en', 'pt', 'fr', 'es', 'cs', 'pl', 'da'] as const
 
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number]
 
@@ -14,6 +17,9 @@ export const LOCALE_LABELS: Record<SupportedLocale, string> = {
   pt: 'Português',
   fr: 'Français',
   es: 'Español',
+  cs: 'Čeština',
+  pl: 'Polski',
+  da: 'Dansk',
 }
 
 const resources = {
@@ -21,6 +27,9 @@ const resources = {
   pt: { translation: pt },
   fr: { translation: fr },
   es: { translation: es },
+  cs: { translation: cs },
+  pl: { translation: pl },
+  da: { translation: da },
 } as const
 
 let initializationPromise: Promise<typeof i18n> | null = null
