@@ -9,13 +9,7 @@ import {
   normalizeLocale,
   translator,
 } from '../../../lib/i18n'
-import {
-  clearStoredLocale,
-  getStoredConsentPreferences,
-  getStoredLocale,
-  setStoredLocale,
-} from '../lib/localStorage'
-import { useConsentPreferences } from './useConsentPreferences'
+import { getStoredLocale, setStoredLocale } from '../lib/localStorage'
 
 interface LocalePreferenceController {
   locale: SupportedLocale
@@ -38,12 +32,10 @@ function getInitialLocale(persist: boolean): SupportedLocale {
     return 'en'
   }
 
-  const canUseStoredLocale =
-    getStoredConsentPreferences().preferences === true &&
-    Boolean(getStoredLocale())
+  const storedLocale = getStoredLocale()
 
-  if (canUseStoredLocale) {
-    return normalizeLocale(getStoredLocale()) ?? 'en'
+  if (storedLocale) {
+    return normalizeLocale(storedLocale) ?? 'en'
   }
 
   return detectBrowserLocale()
@@ -54,7 +46,6 @@ export function useLocalePreference({
 }: {
   persist?: boolean
 } = {}) {
-  const { canStorePreferences } = useConsentPreferences({ persist })
   const [locale, setLocaleState] = useState<SupportedLocale>(() =>
     getInitialLocale(persist),
   )
@@ -64,13 +55,8 @@ export function useLocalePreference({
       return
     }
 
-    if (canStorePreferences) {
-      setStoredLocale(locale)
-      return
-    }
-
-    clearStoredLocale()
-  }, [canStorePreferences, locale, persist])
+    setStoredLocale(locale)
+  }, [locale, persist])
 
   useEffect(() => {
     void translator.setLocale(locale)
@@ -85,7 +71,7 @@ export function useLocalePreference({
       locale,
       supportedLocales: SUPPORTED_LOCALES,
       localeLabels: LOCALE_LABELS,
-      canPersistLocale: canStorePreferences,
+      canPersistLocale: persist,
       setLocale: (nextLocale: SupportedLocale) => {
         const normalized = normalizeLocale(nextLocale)
 
@@ -96,7 +82,7 @@ export function useLocalePreference({
         setLocaleState(normalized)
       },
     }),
-    [canStorePreferences, locale],
+    [locale, persist],
   )
 }
 

@@ -3,7 +3,7 @@ import { useLocalePreferenceController } from '../features/game/hooks/useLocaleP
 
 export function LanguageSwitcher() {
   const { t } = useTranslation()
-  const { locale, supportedLocales, localeLabels, canPersistLocale, setLocale } =
+  const { locale, supportedLocales, localeLabels, setLocale } =
     useLocalePreferenceController()
 
   return (
@@ -25,9 +25,7 @@ export function LanguageSwitcher() {
           ))}
         </select>
         <span className="language-switcher-note">
-          {canPersistLocale
-            ? t('Remembered on this device')
-            : t('Session only')}
+          {t('Remembered on this device')}
         </span>
       </div>
     </div>

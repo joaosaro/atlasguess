@@ -6,7 +6,8 @@ import {
 } from './useLocalePreference'
 
 function LocaleHarness() {
-  const { locale, setLocale, canPersistLocale } = useLocalePreferenceController()
+  const { locale, setLocale, canPersistLocale } =
+    useLocalePreferenceController()
 
   return (
     <div>
@@ -30,6 +31,15 @@ function renderLocaleHarness() {
 describe('useLocalePreference', () => {
   beforeEach(() => {
     window.localStorage.clear()
+    window.localStorage.setItem(
+      STORAGE_KEYS.consentPreferences,
+      JSON.stringify({
+        preferences: null,
+        analytics: null,
+        marketing: null,
+        updatedAt: new Date(0).toISOString(),
+      }),
+    )
     Object.defineProperty(window.navigator, 'language', {
       configurable: true,
       value: 'en-US',
@@ -41,16 +51,7 @@ describe('useLocalePreference', () => {
     document.documentElement.lang = 'en'
   })
 
-  it('prefers the stored locale when preference consent is granted', async () => {
-    window.localStorage.setItem(
-      STORAGE_KEYS.consentPreferences,
-      JSON.stringify({
-        preferences: true,
-        analytics: null,
-        marketing: null,
-        updatedAt: new Date().toISOString(),
-      }),
-    )
+  it('prefers the stored locale when one exists', async () => {
     window.localStorage.setItem(STORAGE_KEYS.locale, 'pt')
     Object.defineProperty(window.navigator, 'languages', {
       configurable: true,
@@ -87,14 +88,14 @@ describe('useLocalePreference', () => {
     expect(screen.getByTestId('locale').textContent).toBe('en')
   })
 
-  it('keeps locale changes session-only until preference consent is granted', async () => {
+  it('persists locale changes for future visits', async () => {
     renderLocaleHarness()
 
     fireEvent.click(screen.getByRole('button', { name: 'Set Portuguese' }))
 
     expect(screen.getByTestId('locale').textContent).toBe('pt')
-    expect(screen.getByTestId('persist').textContent).toBe('no')
-    expect(window.localStorage.getItem(STORAGE_KEYS.locale)).toBe(null)
+    expect(screen.getByTestId('persist').textContent).toBe('yes')
+    expect(window.localStorage.getItem(STORAGE_KEYS.locale)).toBe('pt')
     await waitFor(() => {
       expect(document.documentElement.lang).toBe('pt')
     })
