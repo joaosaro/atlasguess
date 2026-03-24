@@ -1,8 +1,11 @@
 import { createHash } from 'node:crypto'
 import { getCapitalCatalog, getCapitalRecordByCountryIso2 } from './capitalCatalog'
+import { getGlobalMajorCityPool, getMajorCitiesByCountryIso2 } from './majorCityCatalog'
 
 const OPTION_COUNT = 5
-const DISTRACTOR_COUNT = OPTION_COUNT - 1
+const SAME_COUNTRY_CITY_COUNT = 2
+const EXTERNAL_DISTRACTOR_COUNT =
+  OPTION_COUNT - 1 - SAME_COUNTRY_CITY_COUNT
 
 function getDeterministicHash(seed: string): string {
   return createHash('sha256').update(seed).digest('hex')
@@ -21,24 +24,34 @@ export function getCapitalGuessOptions(
   dayKey: string,
 ): string[] | null {
   const capitalRecord = getCapitalRecordByCountryIso2(countryIso2)
+  const sameCountryCities = getMajorCitiesByCountryIso2(countryIso2)
 
-  if (!capitalRecord) {
+  if (!capitalRecord || !sameCountryCities) {
     return null
   }
 
+  const excludedOptions = new Set([
+    capitalRecord.capitalName,
+    ...sameCountryCities,
+  ])
+  const globalCityPool = [
+    ...getCapitalCatalog().map((record) => record.capitalName),
+    ...getGlobalMajorCityPool(),
+  ].filter((cityName, index, values) => values.indexOf(cityName) === index)
   const distractors = deterministicOrder(
-    getCapitalCatalog()
-      .map((record) => record.capitalName)
-      .filter((capitalName) => capitalName !== capitalRecord.capitalName),
-    `${dayKey}:${countryIso2}:distractors`,
-  ).slice(0, DISTRACTOR_COUNT)
+    globalCityPool.filter((cityName) => !excludedOptions.has(cityName)),
+    `${dayKey}:${countryIso2}:external-distractors`,
+  ).slice(0, EXTERNAL_DISTRACTOR_COUNT)
 
-  if (distractors.length !== DISTRACTOR_COUNT) {
+  if (
+    sameCountryCities.length !== SAME_COUNTRY_CITY_COUNT ||
+    distractors.length !== EXTERNAL_DISTRACTOR_COUNT
+  ) {
     return null
   }
 
   return deterministicOrder(
-    [capitalRecord.capitalName, ...distractors],
+    [capitalRecord.capitalName, ...sameCountryCities, ...distractors],
     `${dayKey}:${countryIso2}:display-order`,
   )
 }
