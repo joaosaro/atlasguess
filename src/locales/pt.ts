@@ -1,6 +1,14 @@
 const pt = {
   About: 'Sobre',
   'About AtlasGuess': 'Sobre o AtlasGuess',
+  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, two map views, and lightweight data handling.':
+    'O AtlasGuess é um jogo diário de geografia construído em torno de um único palpite de país por dia, com peso real. O produto é intencionalmente pequeno: um desafio diário, duas vistas de mapa e tratamento de dados leve.',
+  'How the game works': 'Como o jogo funciona',
+  'Each local day, AtlasGuess selects one country target for players who share the same day key. Players get one main country guess. After the result is locked, the game can reveal follow-up capital challenges without changing the main outcome.':
+    'Em cada dia local, o AtlasGuess seleciona um país-alvo para os jogadores que partilham a mesma chave de dia. Os jogadores recebem um palpite principal de país. Depois de o resultado ficar bloqueado, o jogo pode revelar desafios extra sobre capitais sem alterar o resultado principal.',
+  'Maps and data': 'Mapas e dados',
+  'AtlasGuess uses open map and geography sources. The 2D planisphere uses Leaflet with OpenStreetMap-based tiles, and country boundary geometry is derived from Natural Earth data prepared for game use.':
+    'O AtlasGuess usa fontes abertas de mapas e geografia. O planisfério 2D usa Leaflet com mosaicos baseados no OpenStreetMap, e a geometria das fronteiras dos países deriva de dados do Natural Earth preparados para uso no jogo.',
   'Privacy Policy': 'Política de Privacidade',
   'Terms of Use': 'Termos de Utilização',
   'Legal and Contact': 'Legal e Contacto',

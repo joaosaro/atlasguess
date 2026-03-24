@@ -1,6 +1,14 @@
 const da = {
   About: 'Om',
   'About AtlasGuess': 'Om AtlasGuess',
+  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, two map views, and lightweight data handling.':
+    'AtlasGuess er et dagligt geografispil bygget op omkring ét vigtigt landegæt hver dag. Produktet er bevidst lille: én daglig udfordring, to kortvisninger og let datahåndtering.',
+  'How the game works': 'Sådan fungerer spillet',
+  'Each local day, AtlasGuess selects one country target for players who share the same day key. Players get one main country guess. After the result is locked, the game can reveal follow-up capital challenges without changing the main outcome.':
+    'Hver lokal dag vælger AtlasGuess ét målland til spillere, der deler samme dagsnøgle. Spillere får ét hovedgæt på landet. Når resultatet er låst, kan spillet afsløre opfølgende hovedstadsudfordringer uden at ændre hovedresultatet.',
+  'Maps and data': 'Kort og data',
+  'AtlasGuess uses open map and geography sources. The 2D planisphere uses Leaflet with OpenStreetMap-based tiles, and country boundary geometry is derived from Natural Earth data prepared for game use.':
+    'AtlasGuess bruger åbne kort- og geografikilder. Det todimensionelle verdenskort bruger Leaflet med OpenStreetMap-baserede fliser, og landenes grænsegeometri stammer fra Natural Earth-data, der er klargjort til spillet.',
   'Privacy Policy': 'Privatlivspolitik',
   'Terms of Use': 'Brugsvilkår',
   'Legal and Contact': 'Juridisk og kontakt',
