@@ -195,25 +195,3 @@ export function getMajorCitiesByCountryIso2(
 
   return null
 }
-
-export function getGlobalMajorCityPool(): string[] {
-  const pool = new Set<string>()
-
-  for (const cityNames of Object.values(DEFAULT_MAJOR_CITY_BY_COUNTRY)) {
-    for (const cityName of cityNames) {
-      pool.add(cityName)
-    }
-  }
-
-  for (const cityNames of Object.values(MAJOR_CITY_OVERRIDES)) {
-    if (!cityNames) {
-      continue
-    }
-
-    for (const cityName of cityNames) {
-      pool.add(cityName)
-    }
-  }
-
-  return Array.from(pool)
-}

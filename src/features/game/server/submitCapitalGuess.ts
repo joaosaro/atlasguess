@@ -4,8 +4,8 @@ import {
   getPersistedBonusRoundResult,
   persistBonusRoundResult,
 } from './bonusRoundPersistence'
-import { getCapitalGuessOptions } from './capitalOptionsCatalog'
 import { getCapitalRecordByCountryIso2 } from './capitalCatalog'
+import { getCapitalGuessOptions } from './capitalOptionsCatalog'
 import { getDailyChallenge } from './getDailyChallenge'
 import { getGuessStatus } from './getGuessStatus'
 import { parseSubmitCapitalGuessInput } from './inputValidation'
@@ -68,7 +68,9 @@ export async function submitCapitalGuess(
     throw new Error('Capital challenge unlocks after the daily round reveals.')
   }
 
-  const capitalRecord = getCapitalRecordByCountryIso2(challenge.targetCountryIso2)
+  const capitalRecord = getCapitalRecordByCountryIso2(
+    challenge.targetCountryIso2,
+  )
 
   if (!capitalRecord) {
     throw new Error('Capital bonus is unavailable for this country.')
@@ -78,7 +80,10 @@ export async function submitCapitalGuess(
     return mapCapitalGuessRecordToResult(existing, capitalRecord.capitalName)
   }
 
-  const options = getCapitalGuessOptions(challenge.targetCountryIso2, validatedInput.dayKey)
+  const options = await getCapitalGuessOptions(
+    challenge.targetCountryIso2,
+    validatedInput.dayKey,
+  )
 
   if (!options || !options.includes(validatedInput.answerText)) {
     throw new Error('Invalid capital option.')
@@ -98,11 +103,17 @@ export async function submitCapitalGuess(
 
   try {
     await persistBonusRoundResult(persistedRecord)
-    return mapCapitalGuessRecordToResult(persistedRecord, capitalRecord.capitalName)
+    return mapCapitalGuessRecordToResult(
+      persistedRecord,
+      capitalRecord.capitalName,
+    )
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
 
-    if (message.includes('23505') || message.includes('bonus_round_results_unique')) {
+    if (
+      message.includes('23505') ||
+      message.includes('bonus_round_results_unique')
+    ) {
       const resolvedRecord = await getPersistedBonusRoundResult(
         validatedInput.clientUserId,
         validatedInput.dayKey,

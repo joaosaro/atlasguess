@@ -45,7 +45,11 @@ describe('submitCapitalGuess behavior', () => {
     mocks.getGuessStatus.mockReset()
 
     mocks.getPersistedBonusRoundResult.mockResolvedValue(null)
-    mocks.getCapitalGuessOptions.mockReturnValue(['Lisbon', 'Porto', 'Braga'])
+    mocks.getCapitalGuessOptions.mockResolvedValue([
+      'Lisbon',
+      'Porto',
+      'Braga',
+    ])
     mocks.getCapitalRecordByCountryIso2.mockReturnValue({
       capitalName: 'Lisbon',
       capitalLat: 38.7223,

@@ -45,7 +45,7 @@ describe('submitCapitalGuess', () => {
     mocks.getGuessStatus.mockReset()
 
     mocks.getPersistedBonusRoundResult.mockResolvedValue(null)
-    mocks.getCapitalGuessOptions.mockReturnValue([
+    mocks.getCapitalGuessOptions.mockResolvedValue([
       'Lisbon',
       'Porto',
       'Braga',

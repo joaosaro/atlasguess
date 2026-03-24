@@ -1,28 +1,32 @@
-import { getCountryCatalog } from './countryCatalog'
 import {
   getCapitalCatalog,
   getCapitalRecordByCountryIso2,
 } from './capitalCatalog'
 import { getCapitalGuessOptions } from './capitalOptionsCatalog'
+import { getCountryCatalog } from './countryCatalog'
 import { getMajorCitiesByCountryIso2 } from './majorCityCatalog'
 
 describe('getCapitalGuessOptions', () => {
   const unsupportedCapitalCountries = new Set(['AQ'])
 
-  it('returns the capital, two same-country cities, and two external distractors', () => {
-    const options = getCapitalGuessOptions('PT', '2026-03-21')
+  it('returns the capital, two same-country cities, and two external distractors', async () => {
+    const options = await getCapitalGuessOptions('PT', '2026-03-21')
     const sameCountryCities = getMajorCitiesByCountryIso2('PT')
 
     expect(options).not.toBeNull()
     expect(options).toHaveLength(5)
     expect(new Set(options)).toHaveProperty('size', 5)
     expect(options).toContain('Lisbon')
-    expect(sameCountryCities).toEqual(['Porto', 'Braga'])
-    expect(options).toContain('Porto')
-    expect(options).toContain('Braga')
+    expect(sameCountryCities).not.toBeNull()
+
+    for (const cityName of sameCountryCities ?? []) {
+      expect(options).toContain(cityName)
+    }
+
     expect(
       options?.filter(
-        (option) => !['Lisbon', 'Porto', 'Braga'].includes(option),
+        (option) =>
+          option !== 'Lisbon' && !(sameCountryCities ?? []).includes(option),
       ),
     ).toHaveLength(2)
   })
@@ -51,7 +55,7 @@ describe('getCapitalGuessOptions', () => {
       const capitalRecord = getCapitalRecordByCountryIso2(country.iso2)
       expect(capitalRecord).not.toBeNull()
 
-      const options = getCapitalGuessOptions(country.iso2, '2026-03-21')
+      const options = await getCapitalGuessOptions(country.iso2, '2026-03-21')
       const sameCountryCities = getMajorCitiesByCountryIso2(country.iso2)
 
       expect(options).not.toBeNull()
@@ -66,14 +70,25 @@ describe('getCapitalGuessOptions', () => {
     }
   })
 
-  it('provides a complete option set for every supported capital record', () => {
+  it('provides a complete option set for every supported capital record', async () => {
     for (const record of getCapitalCatalog()) {
-      const options = getCapitalGuessOptions(record.countryIso2, '2026-03-21')
+      const options = await getCapitalGuessOptions(
+        record.countryIso2,
+        '2026-03-21',
+      )
 
       expect(options).not.toBeNull()
       expect(options).toHaveLength(5)
       expect(new Set(options)).toHaveProperty('size', 5)
       expect(options).toContain(record.capitalName)
     }
+  })
+
+  it('uses nearby-country capitals as external distractors for the United States', async () => {
+    const options = await getCapitalGuessOptions('US', '2026-03-21')
+
+    expect(options).not.toBeNull()
+    expect(options).toContain('Ottawa')
+    expect(options).toContain('Mexico City')
   })
 })

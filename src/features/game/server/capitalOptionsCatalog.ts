@@ -1,11 +1,16 @@
 import { createHash } from 'node:crypto'
-import { getCapitalCatalog, getCapitalRecordByCountryIso2 } from './capitalCatalog'
-import { getGlobalMajorCityPool, getMajorCitiesByCountryIso2 } from './majorCityCatalog'
+import {
+  getCapitalCatalog,
+  getCapitalRecordByCountryIso2,
+} from './capitalCatalog'
+import { getCountryReferencePoint } from './countryGeometry'
+import { getCountryFeatureByIso2 } from './countryFeatureStore'
+import { getDistanceKm } from './geoMath'
+import { getMajorCitiesByCountryIso2 } from './majorCityCatalog'
 
 const OPTION_COUNT = 5
 const SAME_COUNTRY_CITY_COUNT = 2
-const EXTERNAL_DISTRACTOR_COUNT =
-  OPTION_COUNT - 1 - SAME_COUNTRY_CITY_COUNT
+const EXTERNAL_DISTRACTOR_COUNT = OPTION_COUNT - 1 - SAME_COUNTRY_CITY_COUNT
 
 function getDeterministicHash(seed: string): string {
   return createHash('sha256').update(seed).digest('hex')
@@ -19,10 +24,64 @@ function deterministicOrder(values: string[], seed: string): string[] {
   )
 }
 
-export function getCapitalGuessOptions(
+async function getNearbyCountryCapitalDistractors(
+  countryIso2: string,
+): Promise<string[] | null> {
+  const targetFeature = await getCountryFeatureByIso2(countryIso2)
+
+  if (!targetFeature) {
+    return null
+  }
+
+  const targetPoint = getCountryReferencePoint(targetFeature)
+  const nearbyCapitals = await Promise.all(
+    getCapitalCatalog()
+      .filter((record) => record.countryIso2 !== countryIso2)
+      .map(async (record) => {
+        const feature = await getCountryFeatureByIso2(record.countryIso2)
+
+        if (!feature) {
+          return null
+        }
+
+        const point = getCountryReferencePoint(feature)
+
+        return {
+          capitalName: record.capitalName,
+          countryIso2: record.countryIso2,
+          distanceKm: getDistanceKm(
+            targetPoint.lat,
+            targetPoint.lng,
+            point.lat,
+            point.lng,
+          ),
+        }
+      }),
+  )
+
+  return nearbyCapitals
+    .filter(
+      (
+        candidate,
+      ): candidate is {
+        capitalName: string
+        countryIso2: string
+        distanceKm: number
+      } => candidate !== null,
+    )
+    .sort(
+      (left, right) =>
+        left.distanceKm - right.distanceKm ||
+        left.countryIso2.localeCompare(right.countryIso2),
+    )
+    .slice(0, EXTERNAL_DISTRACTOR_COUNT)
+    .map((candidate) => candidate.capitalName)
+}
+
+export async function getCapitalGuessOptions(
   countryIso2: string,
   dayKey: string,
-): string[] | null {
+): Promise<string[] | null> {
   const capitalRecord = getCapitalRecordByCountryIso2(countryIso2)
   const sameCountryCities = getMajorCitiesByCountryIso2(countryIso2)
 
@@ -34,17 +93,17 @@ export function getCapitalGuessOptions(
     capitalRecord.capitalName,
     ...sameCountryCities,
   ])
-  const globalCityPool = [
-    ...getCapitalCatalog().map((record) => record.capitalName),
-    ...getGlobalMajorCityPool(),
-  ].filter((cityName, index, values) => values.indexOf(cityName) === index)
-  const distractors = deterministicOrder(
-    globalCityPool.filter((cityName) => !excludedOptions.has(cityName)),
-    `${dayKey}:${countryIso2}:external-distractors`,
-  ).slice(0, EXTERNAL_DISTRACTOR_COUNT)
+  const nearbyCapitalDistractors = await getNearbyCountryCapitalDistractors(
+    countryIso2,
+  )
+
+  const distractors = nearbyCapitalDistractors?.filter(
+    (cityName) => !excludedOptions.has(cityName),
+  )
 
   if (
     sameCountryCities.length !== SAME_COUNTRY_CITY_COUNT ||
+    !distractors ||
     distractors.length !== EXTERNAL_DISTRACTOR_COUNT
   ) {
     return null

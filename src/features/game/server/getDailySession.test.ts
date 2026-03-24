@@ -52,7 +52,7 @@ describe('getDailySession', () => {
       capitalLat: 38.7223,
       capitalLng: -9.1393,
     })
-    mocks.getCapitalGuessOptions.mockReturnValue([
+    mocks.getCapitalGuessOptions.mockResolvedValue([
       'Lisbon',
       'Porto',
       'Braga',

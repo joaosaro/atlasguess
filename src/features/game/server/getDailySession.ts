@@ -19,7 +19,7 @@ export async function getDailySession(
   const canOfferCapitalBonus = capitalRecord !== null
   const capitalGuessOptions =
     canOfferCapitalBonus
-      ? getCapitalGuessOptions(challenge.targetCountryIso2, dayKey)
+      ? await getCapitalGuessOptions(challenge.targetCountryIso2, dayKey)
       : null
   const capitalGuessStatus =
     !mainRound.hasGuessed || !canOfferCapitalBonus || !capitalGuessOptions
