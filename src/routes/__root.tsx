@@ -2,6 +2,7 @@ import { TanStackDevtools } from '@tanstack/react-devtools'
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 
+import { buildCanonicalLink, buildSocialMetadata } from '../lib/metadata'
 import appCss from '../styles.css?url'
 
 export const Route = createRootRoute({
@@ -9,11 +10,11 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'AtlasGuess' },
-      {
-        name: 'description',
-        content: 'AtlasGuess is a daily geography game with one guess per day.',
-      },
+      ...buildSocialMetadata({
+        title: 'AtlasGuess',
+        description:
+          'AtlasGuess is a daily geography game with one guess per day.',
+      }),
     ],
     links: [
       { rel: 'stylesheet', href: appCss },
@@ -21,6 +22,7 @@ export const Route = createRootRoute({
       { rel: 'shortcut icon', href: '/favicon.svg?v=2' },
       { rel: 'apple-touch-icon', href: '/atlasguess-logo.svg?v=1' },
       { rel: 'manifest', href: '/manifest.json?v=2' },
+      buildCanonicalLink('/'),
     ],
   }),
   shellComponent: RootDocument,
