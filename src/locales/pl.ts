@@ -1,6 +1,12 @@
 const pl = {
   About: 'O grze',
   'About AtlasGuess': 'O AtlasGuess',
+  'Privacy Policy': 'Polityka prywatności',
+  'Terms of Use': 'Warunki korzystania',
+  'Legal and Contact': 'Informacje prawne i kontakt',
+  'Privacy | AtlasGuess': 'Prywatność | AtlasGuess',
+  'Terms | AtlasGuess': 'Regulamin | AtlasGuess',
+  'Legal | AtlasGuess': 'Informacje prawne | AtlasGuess',
   'Learn what AtlasGuess is, how the daily geography game works, and which open data sources power the experience.':
     'Dowiedz się, czym jest AtlasGuess, jak działa codzienna gra geograficzna i jakie otwarte źródła danych ją zasilają.',
   Legal: 'Informacje prawne',
@@ -30,6 +36,7 @@ const pl = {
   'Yes, remember preferences': 'Tak, zapamiętaj preferencje',
   'No, session only': 'Nie, tylko w sesji',
   'Current pin': 'Aktualny znacznik',
+  'No pin placed yet': 'Nie umieszczono jeszcze znacznika',
   'Main round': 'Runda główna',
   'Correct country guess': 'Prawidłowy kraj',
   'Daily result locked': 'Dzienny wynik zablokowany',

@@ -1,6 +1,12 @@
 const cs = {
   About: 'O hře',
   'About AtlasGuess': 'O AtlasGuess',
+  'Privacy Policy': 'Zásady ochrany soukromí',
+  'Terms of Use': 'Podmínky použití',
+  'Legal and Contact': 'Právní informace a kontakt',
+  'Privacy | AtlasGuess': 'Soukromí | AtlasGuess',
+  'Terms | AtlasGuess': 'Podmínky | AtlasGuess',
+  'Legal | AtlasGuess': 'Právní informace | AtlasGuess',
   'Learn what AtlasGuess is, how the daily geography game works, and which open data sources power the experience.':
     'Zjistěte, co je AtlasGuess, jak funguje denní zeměpisná hra a které otevřené zdroje dat ji pohánějí.',
   Legal: 'Právní informace',

@@ -1,6 +1,12 @@
 const da = {
   About: 'Om',
   'About AtlasGuess': 'Om AtlasGuess',
+  'Privacy Policy': 'Privatlivspolitik',
+  'Terms of Use': 'Brugsvilkår',
+  'Legal and Contact': 'Juridisk og kontakt',
+  'Privacy | AtlasGuess': 'Privatliv | AtlasGuess',
+  'Terms | AtlasGuess': 'Vilkår | AtlasGuess',
+  'Legal | AtlasGuess': 'Juridisk | AtlasGuess',
   'Learn what AtlasGuess is, how the daily geography game works, and which open data sources power the experience.':
     'Læs om, hvad AtlasGuess er, hvordan det daglige geografispil fungerer, og hvilke åbne datakilder der driver oplevelsen.',
   Legal: 'Juridisk',

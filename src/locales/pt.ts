@@ -1,6 +1,12 @@
 const pt = {
   About: 'Sobre',
   'About AtlasGuess': 'Sobre o AtlasGuess',
+  'Privacy Policy': 'Política de Privacidade',
+  'Terms of Use': 'Termos de Utilização',
+  'Legal and Contact': 'Legal e Contacto',
+  'Privacy | AtlasGuess': 'Privacidade | AtlasGuess',
+  'Terms | AtlasGuess': 'Termos | AtlasGuess',
+  'Legal | AtlasGuess': 'Legal | AtlasGuess',
   'Learn what AtlasGuess is, how the daily geography game works, and which open data sources power the experience.':
     'Descobre o que é o AtlasGuess, como funciona o jogo diário de geografia e quais as fontes de dados abertas que alimentam a experiência.',
   Legal: 'Legal',

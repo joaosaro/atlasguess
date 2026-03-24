@@ -131,6 +131,7 @@ const en = {
   'Preferences': 'Preferences',
   'Practical note': 'Practical note',
   'Privacy': 'Privacy',
+  'Privacy | AtlasGuess': 'Privacy | AtlasGuess',
   'Privacy Policy': 'Privacy Policy',
   'Privacy and support requests': 'Privacy and support requests',
   'Purposes and legal bases': 'Purposes and legal bases',
@@ -151,7 +152,9 @@ const en = {
   'Submit placement': 'Submit placement',
   'Submitting...': 'Submitting...',
   'Terms': 'Terms',
+  'Terms | AtlasGuess': 'Terms | AtlasGuess',
   'Terms of Use': 'Terms of Use',
+  'Legal | AtlasGuess': 'Legal | AtlasGuess',
   'These terms describe the basic rules for using AtlasGuess. They are written for the current MVP: one daily geography game, no account system, and no paid features.':
     'These terms describe the basic rules for using AtlasGuess. They are written for the current MVP: one daily geography game, no account system, and no paid features.',
   'This game needs essential local browser storage to generate a stable player identifier, enforce one guess per day, and restore your current session after a reload.':
