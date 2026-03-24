@@ -11,6 +11,7 @@ import { DailyStepNav, getStepStatus } from './DailyStepNav'
 import { GamePrompt } from './GamePrompt'
 import { InteractionViewport } from './InteractionViewport'
 import { MainRoundSummary } from './MainRoundSummary'
+import { PreferenceConsentPrompt } from './PreferenceConsentPrompt'
 import { RendererSwitcher } from './RendererSwitcher'
 import { ViewToggle } from './ViewToggle'
 
@@ -37,7 +38,13 @@ export function GameScreen({
     'panel' | 'map' | null
   >(null)
   const clientUserId = useClientUserId({ persist, resetNonce })
-  const { viewMode, setViewMode } = useViewPreference({ persist })
+  const {
+    viewMode,
+    setViewMode,
+    needsPreferenceConsent,
+    acceptPreferenceStorage,
+    declinePreferenceStorage,
+  } = useViewPreference({ persist })
   const {
     dayKey,
     session,
@@ -223,6 +230,12 @@ export function GameScreen({
       />
 
       <section className="play-layout">
+        {needsPreferenceConsent ? (
+          <PreferenceConsentPrompt
+            onAccept={acceptPreferenceStorage}
+            onDecline={declinePreferenceStorage}
+          />
+        ) : null}
         <div className="play-stage" id="play-stage">
           {showCapitalPlacementViewport ? (
             <InteractionViewport

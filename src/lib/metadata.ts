@@ -34,7 +34,7 @@ function buildAbsoluteUrl(path: string, baseUrl: string | null): string {
 export function buildSocialMetadata(input: SocialMetadataInput) {
   const baseUrl = normalizeBaseUrl(import.meta.env.VITE_PUBLIC_APP_URL)
   const resolvedPath = input.path ?? '/'
-  const resolvedImagePath = input.imagePath ?? '/logo512.png'
+  const resolvedImagePath = input.imagePath ?? '/atlasguess-social.png'
   const canonicalUrl = buildAbsoluteUrl(resolvedPath, baseUrl)
   const imageUrl = buildAbsoluteUrl(resolvedImagePath, baseUrl)
 

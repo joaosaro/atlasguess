@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { clearStoredGameState } from '../lib/localStorage'
+import {
+  clearStoredGameState,
+  isRequiredStorageAvailable,
+} from '../lib/localStorage'
 import { getDevCountryCatalogServerFn } from '../server/functions'
 import type { CountryOption } from '../types'
 
@@ -10,7 +13,11 @@ function getStoredDevOverride(persist: boolean): string {
     return ''
   }
 
-  return window.localStorage.getItem(DEV_OVERRIDE_STORAGE_KEY) ?? ''
+  try {
+    return window.localStorage.getItem(DEV_OVERRIDE_STORAGE_KEY) ?? ''
+  } catch {
+    return ''
+  }
 }
 
 export function useDevCountryOverride({
@@ -38,7 +45,12 @@ export function useDevCountryOverride({
   }, [isDev])
 
   useEffect(() => {
-    if (!persist || !isDev || typeof window === 'undefined') {
+    if (
+      !persist ||
+      !isDev ||
+      typeof window === 'undefined' ||
+      !isRequiredStorageAvailable()
+    ) {
       return
     }
 
@@ -49,11 +61,19 @@ export function useDevCountryOverride({
     }
 
     if (overrideIso2) {
-      window.localStorage.setItem(DEV_OVERRIDE_STORAGE_KEY, overrideIso2)
+      try {
+        window.localStorage.setItem(DEV_OVERRIDE_STORAGE_KEY, overrideIso2)
+      } catch {
+        return
+      }
       return
     }
 
-    window.localStorage.removeItem(DEV_OVERRIDE_STORAGE_KEY)
+    try {
+      window.localStorage.removeItem(DEV_OVERRIDE_STORAGE_KEY)
+    } catch {
+      return
+    }
   }, [isDev, overrideIso2, persist])
 
   function handleResetLocalGuess() {

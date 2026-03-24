@@ -58,6 +58,7 @@ const mockSession = vi.hoisted(() => ({
 }))
 
 const mockUseDailySession = vi.hoisted(() => vi.fn())
+const mockUseRequiredStorage = vi.hoisted(() => vi.fn())
 
 vi.mock('../hooks/useClientUserId', () => ({
   useClientUserId: () => 'client-id',
@@ -72,6 +73,10 @@ vi.mock('../hooks/useViewPreference', () => ({
 
 vi.mock('../hooks/useDevCountryOverride', () => ({
   useDevCountryOverride: () => mockDevOverride,
+}))
+
+vi.mock('../hooks/useRequiredStorage', () => ({
+  useRequiredStorage: () => mockUseRequiredStorage(),
 }))
 
 vi.mock('../hooks/useDailySession', () => ({
@@ -121,6 +126,11 @@ describe('GameShell action states', () => {
       resetNonce: options.resetNonce,
     }))
     mockUseDailySession.mockClear()
+    mockUseRequiredStorage.mockReset()
+    mockUseRequiredStorage.mockReturnValue({
+      isStorageAvailable: true,
+      requiresStorage: true,
+    })
     mockDevOverride.resetNonce = 0
     mockSession.mainSelectedPoint = null
     mockSession.pointForPanel = null
@@ -144,6 +154,22 @@ describe('GameShell action states', () => {
     expect(mockUseDailySession).toHaveBeenCalledWith(
       expect.objectContaining({ resetNonce: 3 }),
     )
+  })
+
+  it('blocks gameplay when required browser storage is unavailable', () => {
+    mockUseRequiredStorage.mockReturnValue({
+      isStorageAvailable: false,
+      requiresStorage: true,
+    })
+
+    render(<GameShell />)
+
+    expect(
+      screen.getByRole('heading', {
+        name: 'AtlasGuess requires browser storage to play',
+      }),
+    ).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Lock my guess' })).toBe(null)
   })
 
   it('keeps the confirm action disabled before a pin is placed', () => {

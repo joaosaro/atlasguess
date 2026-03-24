@@ -31,6 +31,11 @@ Last updated: 2026-03-21
 - Set either `SUPABASE_SECRET_KEY` or `SUPABASE_SERVICE_ROLE_KEY`.
 - Keep Supabase service credentials server-only.
 - Verify Vercel deployment exposes geolocation headers so `ip_country` can be derived server-side.
+- Verify `/privacy`, `/terms`, and `/legal` render in production.
+- Verify the footer exposes links to the legal routes from the main game shell.
+- Verify the published legal pages match the current localStorage keys and server-side data flow.
+- Verify public operator contact details are correct before launch.
+- Verify map and data attribution text remains visible and accurate.
 - Run `npm run lint`.
 - Run `npm run typecheck`.
 - Run `npm run test`.

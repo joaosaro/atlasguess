@@ -5,7 +5,17 @@ export const STORAGE_KEYS = {
   dailyGuess: 'atlasguess:dailyGuess',
   bonusDrafts: 'atlasguess:bonusDrafts',
   viewMode: 'atlasguess:viewMode',
+  consentPreferences: 'atlasguess:consentPreferences',
 } as const
+
+export type ConsentCategory = 'preferences' | 'analytics' | 'marketing'
+
+export interface StoredConsentPreferences {
+  preferences: boolean | null
+  analytics: boolean | null
+  marketing: boolean | null
+  updatedAt: string
+}
 
 export type StoredDailyGuess =
   | {
@@ -39,6 +49,30 @@ export interface StoredBonusDrafts {
 type ParsedStoredDailyGuess =
   | Partial<StoredDailyGuess>
   | Partial<LegacyStoredDailyGuess>
+
+function createDefaultConsentPreferences(): StoredConsentPreferences {
+  return {
+    preferences: null,
+    analytics: null,
+    marketing: null,
+    updatedAt: new Date(0).toISOString(),
+  }
+}
+
+function isStoredConsentPreferences(
+  value: unknown,
+): value is StoredConsentPreferences {
+  const consent = value as Partial<StoredConsentPreferences>
+
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    (consent.preferences === null || typeof consent.preferences === 'boolean') &&
+    (consent.analytics === null || typeof consent.analytics === 'boolean') &&
+    (consent.marketing === null || typeof consent.marketing === 'boolean') &&
+    typeof consent.updatedAt === 'string'
+  )
+}
 
 function isStoredBonusDrafts(value: unknown): value is StoredBonusDrafts {
   const drafts = value as Partial<StoredBonusDrafts>
@@ -78,21 +112,73 @@ function isStoredGuessFeedback(value: unknown): value is GuessFeedback {
   )
 }
 
+function readLocalStorage(key: string): string | null {
+  if (typeof window === 'undefined') {
+    return null
+  }
+
+  try {
+    return window.localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function writeLocalStorage(key: string, value: string): boolean {
+  if (typeof window === 'undefined') {
+    return false
+  }
+
+  try {
+    window.localStorage.setItem(key, value)
+    return true
+  } catch {
+    return false
+  }
+}
+
+function removeLocalStorage(key: string): void {
+  if (typeof window === 'undefined') {
+    return
+  }
+
+  try {
+    window.localStorage.removeItem(key)
+  } catch {
+    return
+  }
+}
+
+export function isRequiredStorageAvailable(): boolean {
+  if (typeof window === 'undefined') {
+    return true
+  }
+
+  try {
+    const probeKey = 'atlasguess:storageProbe'
+    window.localStorage.setItem(probeKey, '1')
+    window.localStorage.removeItem(probeKey)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export function getStoredViewMode(): ViewMode {
   if (typeof window === 'undefined') {
     return 'map'
   }
 
-  const value = window.localStorage.getItem(STORAGE_KEYS.viewMode)
+  const value = readLocalStorage(STORAGE_KEYS.viewMode)
   return value === 'globe' || value === 'map' ? value : 'map'
 }
 
 export function setStoredViewMode(viewMode: ViewMode): void {
-  if (typeof window === 'undefined') {
-    return
-  }
+  writeLocalStorage(STORAGE_KEYS.viewMode, viewMode)
+}
 
-  window.localStorage.setItem(STORAGE_KEYS.viewMode, viewMode)
+export function clearStoredViewMode(): void {
+  removeLocalStorage(STORAGE_KEYS.viewMode)
 }
 
 export function getOrCreateClientUserId(): string {
@@ -100,14 +186,14 @@ export function getOrCreateClientUserId(): string {
     return 'server-render'
   }
 
-  const existing = window.localStorage.getItem(STORAGE_KEYS.clientUserId)
+  const existing = readLocalStorage(STORAGE_KEYS.clientUserId)
 
   if (existing) {
     return existing
   }
 
   const generated = window.crypto.randomUUID()
-  window.localStorage.setItem(STORAGE_KEYS.clientUserId, generated)
+  writeLocalStorage(STORAGE_KEYS.clientUserId, generated)
   return generated
 }
 
@@ -119,7 +205,7 @@ export function getStoredDailyGuess(
     return null
   }
 
-  const rawValue = window.localStorage.getItem(STORAGE_KEYS.dailyGuess)
+  const rawValue = readLocalStorage(STORAGE_KEYS.dailyGuess)
 
   if (!rawValue) {
     return null
@@ -193,18 +279,11 @@ export function setStoredDailyGuess(dailyGuess: StoredDailyGuess): void {
     return
   }
 
-  window.localStorage.setItem(
-    STORAGE_KEYS.dailyGuess,
-    JSON.stringify(dailyGuess),
-  )
+  writeLocalStorage(STORAGE_KEYS.dailyGuess, JSON.stringify(dailyGuess))
 }
 
 export function clearStoredDailyGuess(): void {
-  if (typeof window === 'undefined') {
-    return
-  }
-
-  window.localStorage.removeItem(STORAGE_KEYS.dailyGuess)
+  removeLocalStorage(STORAGE_KEYS.dailyGuess)
 }
 
 export function getStoredBonusDrafts(
@@ -215,7 +294,7 @@ export function getStoredBonusDrafts(
     return null
   }
 
-  const rawValue = window.localStorage.getItem(STORAGE_KEYS.bonusDrafts)
+  const rawValue = readLocalStorage(STORAGE_KEYS.bonusDrafts)
 
   if (!rawValue) {
     return null
@@ -243,25 +322,58 @@ export function setStoredBonusDrafts(drafts: StoredBonusDrafts): void {
     return
   }
 
-  window.localStorage.setItem(STORAGE_KEYS.bonusDrafts, JSON.stringify(drafts))
+  writeLocalStorage(STORAGE_KEYS.bonusDrafts, JSON.stringify(drafts))
 }
 
 export function clearStoredBonusDrafts(): void {
+  removeLocalStorage(STORAGE_KEYS.bonusDrafts)
+}
+
+export function getStoredConsentPreferences(): StoredConsentPreferences {
+  if (typeof window === 'undefined') {
+    return createDefaultConsentPreferences()
+  }
+
+  const rawValue = readLocalStorage(STORAGE_KEYS.consentPreferences)
+
+  if (!rawValue) {
+    return createDefaultConsentPreferences()
+  }
+
+  try {
+    const parsed = JSON.parse(rawValue) as unknown
+
+    if (!isStoredConsentPreferences(parsed)) {
+      return createDefaultConsentPreferences()
+    }
+
+    return parsed
+  } catch {
+    return createDefaultConsentPreferences()
+  }
+}
+
+export function setStoredConsentPreferences(
+  consent: Omit<StoredConsentPreferences, 'updatedAt'>,
+): void {
   if (typeof window === 'undefined') {
     return
   }
 
-  window.localStorage.removeItem(STORAGE_KEYS.bonusDrafts)
+  writeLocalStorage(
+    STORAGE_KEYS.consentPreferences,
+    JSON.stringify({
+      ...consent,
+      updatedAt: new Date().toISOString(),
+    } satisfies StoredConsentPreferences),
+  )
 }
 
 export function clearStoredGameState(): void {
-  if (typeof window === 'undefined') {
-    return
-  }
-
-  window.localStorage.removeItem(STORAGE_KEYS.clientUserId)
-  window.localStorage.removeItem(STORAGE_KEYS.dailyGuess)
-  window.localStorage.removeItem(STORAGE_KEYS.bonusDrafts)
-  window.localStorage.removeItem(STORAGE_KEYS.viewMode)
-  window.localStorage.removeItem('atlasguess:devOverrideCountryIso2')
+  removeLocalStorage(STORAGE_KEYS.clientUserId)
+  removeLocalStorage(STORAGE_KEYS.dailyGuess)
+  removeLocalStorage(STORAGE_KEYS.bonusDrafts)
+  removeLocalStorage(STORAGE_KEYS.viewMode)
+  removeLocalStorage(STORAGE_KEYS.consentPreferences)
+  removeLocalStorage('atlasguess:devOverrideCountryIso2')
 }

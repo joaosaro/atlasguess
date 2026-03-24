@@ -1,18 +1,46 @@
 import { createFileRoute } from '@tanstack/react-router'
+import {
+  LegalPageLayout,
+  LegalSection,
+} from '../components/LegalPageLayout'
+import { buildCanonicalLink, buildSocialMetadata } from '../lib/metadata'
 
 export const Route = createFileRoute('/about')({
+  head: () => ({
+    meta: buildSocialMetadata({
+      title: 'About AtlasGuess',
+      description:
+        'Learn what AtlasGuess is, how the daily geography game works, and which open data sources power the experience.',
+      path: '/about',
+    }),
+    links: [buildCanonicalLink('/about')],
+  }),
   component: About,
 })
 
 function About() {
   return (
-    <main className="app-page">
-      <section className="panel">
-        <h1 className="panel-title">About AtlasGuess</h1>
-        <p className="panel-text">
-          AtlasGuess is a daily geography game. One day, one country, one guess.
+    <LegalPageLayout
+      kicker="About"
+      title="About AtlasGuess"
+      intro="AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, two map views, and lightweight data handling."
+    >
+      <LegalSection title="How the game works">
+        <p className="panel-copy">
+          Each local day, AtlasGuess selects one country target for players who
+          share the same day key. Players get one main country guess. After the
+          result is locked, the game can reveal follow-up capital challenges
+          without changing the main outcome.
         </p>
-      </section>
-    </main>
+      </LegalSection>
+
+      <LegalSection title="Maps and data">
+        <p className="panel-copy">
+          AtlasGuess uses open map and geography sources. The 2D planisphere uses
+          Leaflet with OpenStreetMap-based tiles, and country boundary geometry
+          is derived from Natural Earth data prepared for game use.
+        </p>
+      </LegalSection>
+    </LegalPageLayout>
   )
 }

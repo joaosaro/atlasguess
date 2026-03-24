@@ -1,0 +1,5 @@
+export const SITE_NAME = 'AtlasGuess'
+export const SITE_CONTACT_EMAIL = 'saro.commun@gmail.com'
+export const SITE_OPERATOR_NAME = 'Saro Commun'
+export const SITE_OPERATOR_REGION = 'Portugal'
+export const SITE_LEGAL_UPDATED_AT = '2026-03-24'
