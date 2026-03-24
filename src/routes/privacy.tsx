@@ -68,24 +68,28 @@ function Privacy() {
         </p>
         <ul className="legal-list">
           <li>
-            <code>atlasguess:clientUserId</code>: stable browser identifier
-            generated on first visit
+            <code>atlasguess:clientUserId</code>:{' '}
+            {t('stable browser identifier generated on first visit')}
           </li>
           <li>
-            <code>atlasguess:consentPreferences</code>: records whether this
-            device has enabled optional remembered preferences
+            <code>atlasguess:consentPreferences</code>:{' '}
+            {t(
+              'records whether this device has enabled optional remembered preferences',
+            )}
           </li>
           <li>
-            <code>atlasguess:dailyGuess</code>: current-day country guess state
-            and result restore data
+            <code>atlasguess:dailyGuess</code>:{' '}
+            {t('current-day country guess state and result restore data')}
           </li>
           <li>
-            <code>atlasguess:bonusDrafts</code>: current-day draft answers for
-            bonus challenges
+            <code>atlasguess:bonusDrafts</code>:{' '}
+            {t('current-day draft answers for bonus challenges')}
           </li>
           <li>
-            <code>atlasguess:viewMode</code>: saved globe or map preference only
-            after optional preference storage is accepted
+            <code>atlasguess:viewMode</code>:{' '}
+            {t(
+              'saved globe or map preference only after optional preference storage is accepted',
+            )}
           </li>
         </ul>
       </LegalSection>
