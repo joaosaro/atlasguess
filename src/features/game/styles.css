@@ -22,68 +22,32 @@
 .prompt-ornament-line {
   height: 1px;
   flex: 1;
-  background: linear-gradient(90deg, transparent, rgba(15, 110, 120, 0.28));
+  background: linear-gradient(90deg, transparent, rgba(var(--color-accent-soft-rgb), 0.28));
 }
 
 .prompt-ornament-dot {
   width: 0.38rem;
   height: 0.38rem;
   border-radius: 999px;
-  background: #c6955e;
-  box-shadow: 0 0 0 5px rgba(198, 149, 94, 0.12);
+  background: var(--color-gold-500);
+  box-shadow: 0 0 0 5px rgba(var(--color-gold-soft-rgb), 0.12);
 }
 
 .dev-country-override {
   width: min(100%, 28rem);
   margin: 0 auto 0.9rem;
-  display: grid;
-  gap: 0.35rem;
   text-align: left;
 }
 
-.dev-country-label {
-  color: #756f61;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.dev-country-select {
-  min-height: 44px;
-  width: 100%;
-  border: 1px solid rgba(48, 62, 59, 0.16);
-  border-radius: 14px;
-  background: rgba(255, 252, 247, 0.94);
-  color: #171812;
-  padding: 0.7rem 0.9rem;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+.dev-country-field {
+  gap: var(--space-1);
 }
 
 .dev-country-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.55rem;
-  align-items: stretch;
-}
-
-.dev-country-reset {
-  min-height: 44px;
-  border: 1px solid rgba(48, 62, 59, 0.16);
-  border-radius: 14px;
-  background: rgba(255, 247, 240, 0.92);
-  color: #7d3f23;
-  padding: 0.7rem 0.9rem;
-  font-size: 0.82rem;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.84),
-    0 10px 24px rgba(43, 39, 31, 0.06);
-}
-
-.dev-country-reset:hover {
-  background: rgba(255, 239, 227, 0.98);
+  align-items: end;
 }
 
 .prompt-kicker {
@@ -92,7 +56,7 @@
   letter-spacing: 0.13em;
   text-transform: uppercase;
   font-weight: 800;
-  color: #0f6e78;
+  color: var(--color-accent);
 }
 
 .prompt-question {
@@ -100,7 +64,7 @@
   font-size: clamp(1.7rem, 5.5vw, 3rem);
   font-weight: 800;
   letter-spacing: -0.03em;
-  color: #171812;
+  color: var(--color-text);
   line-height: 1.05;
 }
 
@@ -153,70 +117,6 @@
   color: var(--text-soft);
   font-size: 0.96rem;
   font-weight: 600;
-}
-
-.status-pill {
-  min-height: 34px;
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 0.25rem 0.7rem;
-  background: rgba(255, 255, 255, 0.58);
-  color: var(--text-soft);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-}
-
-.status-pill-accent {
-  background: var(--accent-soft);
-  border-color: rgba(15, 110, 120, 0.24);
-  color: #0f6e78;
-}
-
-.toggle {
-  display: inline-flex;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 4px;
-  background: rgba(255, 251, 246, 0.82);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.88),
-    0 10px 24px rgba(43, 39, 31, 0.06);
-}
-
-.toggle-btn {
-  border: 0;
-  background: transparent;
-  color: var(--text-soft);
-  border-radius: 999px;
-  min-height: 42px;
-  min-width: 78px;
-  padding: 0.38rem 0.8rem;
-  cursor: pointer;
-  font-weight: 700;
-  font-size: 0.88rem;
-  transition:
-    background-color 160ms ease,
-    color 160ms ease,
-    transform 160ms ease,
-    box-shadow 160ms ease;
-}
-
-.toggle-btn:hover {
-  color: var(--text);
-}
-
-.toggle-btn.is-active {
-  background: linear-gradient(180deg, #fffdf9, #f2ede3);
-  color: #1e221e;
-  box-shadow: 0 6px 14px rgba(43, 39, 31, 0.1);
-}
-
-.play-layout {
-  display: grid;
-  gap: var(--space-4);
 }
 
 .preference-consent-card,
@@ -568,10 +468,10 @@
   right: 12px;
   margin: 0;
   min-height: 28px;
-  border-radius: 999px;
-  border: 1px solid rgba(23, 31, 44, 0.16);
-  background: rgba(255, 251, 246, 0.88);
-  color: #4a4b40;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-raised);
+  color: var(--color-stone-800);
   padding: 0.15rem 0.55rem;
   font-size: 0.76rem;
   font-weight: 700;
@@ -596,16 +496,7 @@
 }
 
 .placeholder-chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-  border-radius: 999px;
-  border: 1px solid rgba(55, 49, 38, 0.14);
-  background: rgba(255, 251, 246, 0.8);
-  color: #4a4b40;
   padding: 0.1rem 0.6rem;
-  font-size: 0.76rem;
-  font-weight: 700;
   letter-spacing: 0.02em;
 }
 
@@ -654,32 +545,8 @@
   margin-bottom: 0;
 }
 
-.panel-kicker {
-  margin: 0;
-  color: #0f6e78;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-}
-
-.panel-heading {
-  margin: 0;
-  font-size: clamp(1.35rem, 2.2vw, 1.65rem);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-}
-
-.panel-copy {
-  margin: 0;
-  color: var(--text-soft);
-  font-size: 0.95rem;
-  line-height: 1.45;
-}
-
 .panel-error {
   margin: 0;
-  color: #9f2f22;
   font-size: 0.92rem;
   line-height: 1.4;
 }
@@ -687,55 +554,6 @@
 .cta-actions {
   grid-template-columns: 1fr;
   gap: 0.55rem;
-}
-
-.cta-button {
-  min-height: 46px;
-  border: 0;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #1b7d86, #0f6e78);
-  color: #ffffff;
-  font-size: 0.95rem;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  padding: 0.6rem 0.8rem;
-  cursor: pointer;
-  transition:
-    filter 140ms ease,
-    transform 140ms ease,
-    opacity 140ms ease;
-}
-
-.cta-button:hover:not(:disabled) {
-  filter: brightness(1.04);
-  transform: translateY(-1px);
-}
-
-.cta-button:disabled {
-  background: linear-gradient(180deg, #c3d4ea, #b4c8df);
-  color: rgba(17, 20, 26, 0.6);
-  cursor: not-allowed;
-}
-
-.cta-button-secondary {
-  background: linear-gradient(180deg, #fffdf9, #f1ece2);
-  border: 1px solid rgba(62, 56, 43, 0.16);
-  color: #35392f;
-}
-
-.cta-button-secondary:disabled {
-  background: linear-gradient(180deg, #f3f6fa, #ecf1f7);
-  color: rgba(24, 34, 49, 0.45);
-}
-
-.detail-card,
-.result-card {
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.76);
-  padding: 0.95rem 1rem;
-  display: grid;
-  gap: 0.4rem;
 }
 
 .result-hero {
@@ -821,10 +639,6 @@
   font-size: 0.94rem;
   font-weight: 600;
   line-height: 1.4;
-}
-
-.detail-card-soft {
-  background: rgba(245, 248, 252, 0.86);
 }
 
 .detail-value {

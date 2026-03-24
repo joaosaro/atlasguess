@@ -6,6 +6,7 @@ import {
   SITE_NAME,
   SITE_OPERATOR_NAME,
 } from '../lib/siteConfig'
+import { Card } from './ui/Card'
 import { SiteFooter } from './SiteFooter'
 
 interface LegalPageLayoutProps {
@@ -26,10 +27,10 @@ export function LegalPageLayout({
   return (
     <main className="app-page">
       <div className="app-frame">
-        <header className="legal-hero detail-card">
+        <Card as="header" className="legal-hero">
           <div className="legal-hero-top">
             <p className="panel-kicker">{t(kicker)}</p>
-            <a href="/" className="legal-back-link">
+            <a href="/" className="legal-back-link text-link">
               {t('Back to play')}
             </a>
           </div>
@@ -40,11 +41,11 @@ export function LegalPageLayout({
             <span>{SITE_OPERATOR_NAME}</span>
             <a href={`mailto:${SITE_CONTACT_EMAIL}`}>{SITE_CONTACT_EMAIL}</a>
           </div>
-        </header>
+        </Card>
 
         <div className="legal-content">{children}</div>
 
-        <section className="detail-card legal-note-card" aria-labelledby="legal-note">
+        <Card className="legal-note-card" aria-labelledby="legal-note">
           <h2 id="legal-note" className="legal-section-title">
             {t('Practical note')}
           </h2>
@@ -54,7 +55,7 @@ export function LegalPageLayout({
               { siteName: SITE_NAME },
             )}
           </p>
-        </section>
+        </Card>
 
         <SiteFooter />
       </div>
@@ -71,9 +72,9 @@ export function LegalSection({ title, children }: LegalSectionProps) {
   const { t } = useTranslation()
 
   return (
-    <section className="detail-card legal-section">
+    <Card className="legal-section">
       <h2 className="legal-section-title">{t(title)}</h2>
       <div className="legal-section-body">{children}</div>
-    </section>
+    </Card>
   )
 }

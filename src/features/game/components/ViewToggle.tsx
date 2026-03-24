@@ -1,5 +1,6 @@
 import type { ViewMode } from '../types'
 import { useTranslation } from 'react-i18next'
+import { ToggleGroup } from '../../../components/ui/ToggleGroup'
 
 interface ViewToggleProps {
   mode: ViewMode
@@ -15,27 +16,26 @@ export function ViewToggle({
   const { t } = useTranslation()
 
   return (
-    <div className="toggle" role="group" aria-label={t('Map view selection')}>
-      <button
-        type="button"
-        className={mode === 'globe' ? 'toggle-btn is-active' : 'toggle-btn'}
-        onClick={() => onModeChange('globe')}
-        onPointerEnter={() => onPrepareMode?.('globe')}
-        onFocus={() => onPrepareMode?.('globe')}
-        aria-pressed={mode === 'globe'}
-      >
-        {t('Globe')}
-      </button>
-      <button
-        type="button"
-        className={mode === 'map' ? 'toggle-btn is-active' : 'toggle-btn'}
-        onClick={() => onModeChange('map')}
-        onPointerEnter={() => onPrepareMode?.('map')}
-        onFocus={() => onPrepareMode?.('map')}
-        aria-pressed={mode === 'map'}
-      >
-        {t('Map')}
-      </button>
-    </div>
+    <ToggleGroup
+      className="toggle"
+      size="sm"
+      label={t('Map view selection')}
+      value={mode}
+      onChange={onModeChange}
+      options={[
+        {
+          value: 'globe',
+          label: t('Globe'),
+          onPointerEnter: () => onPrepareMode?.('globe'),
+          onFocus: () => onPrepareMode?.('globe'),
+        },
+        {
+          value: 'map',
+          label: t('Map'),
+          onPointerEnter: () => onPrepareMode?.('map'),
+          onFocus: () => onPrepareMode?.('map'),
+        },
+      ]}
+    />
   )
 }

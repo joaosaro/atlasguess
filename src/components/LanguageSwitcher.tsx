@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { SelectField } from './ui/SelectField'
 import { useLocalePreferenceController } from '../features/game/hooks/useLocalePreference'
 
 export function LanguageSwitcher() {
@@ -7,27 +8,22 @@ export function LanguageSwitcher() {
     useLocalePreferenceController()
 
   return (
-    <div className="language-switcher" aria-label={t('Language preference')}>
-      <label className="language-switcher-label" htmlFor="language-switcher">
-        {t('Language')}
-      </label>
-      <div className="language-switcher-controls">
-        <select
-          id="language-switcher"
-          className="language-switcher-select"
-          value={locale}
-          onChange={(event) => setLocale(event.target.value as typeof locale)}
-        >
-          {supportedLocales.map((supportedLocale) => (
-            <option key={supportedLocale} value={supportedLocale}>
-              {localeLabels[supportedLocale]}
-            </option>
-          ))}
-        </select>
-        <span className="language-switcher-note">
-          {t('Remembered on this device')}
-        </span>
-      </div>
+    <div aria-label={t('Language preference')}>
+      <SelectField
+        id="language-switcher"
+        label={t('Language')}
+        hint={t('Remembered on this device')}
+        shellClassName="language-switcher"
+        className="language-switcher-select"
+        value={locale}
+        onChange={(event) => setLocale(event.target.value as typeof locale)}
+      >
+        {supportedLocales.map((supportedLocale) => (
+          <option key={supportedLocale} value={supportedLocale}>
+            {localeLabels[supportedLocale]}
+          </option>
+        ))}
+      </SelectField>
     </div>
   )
 }

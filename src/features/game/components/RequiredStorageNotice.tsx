@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
+import { Card } from '../../../components/ui/Card'
 
 export function RequiredStorageNotice() {
   const { t } = useTranslation()
 
   return (
-    <section className="required-storage-card detail-card" aria-labelledby="required-storage-title">
+    <Card className="required-storage-card" aria-labelledby="required-storage-title">
       <p className="panel-kicker">{t('Storage Required')}</p>
       <h2 id="required-storage-title" className="panel-heading">
         {t('AtlasGuess requires browser storage to play')}
@@ -19,6 +20,6 @@ export function RequiredStorageNotice() {
           'If browser storage is disabled or blocked on this device, AtlasGuess cannot provide the daily game. Enable local storage and reload to continue.',
         )}
       </p>
-    </section>
+    </Card>
   )
 }

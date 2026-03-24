@@ -1,6 +1,7 @@
 import { formatGeoPointLabel } from '../lib/presentation'
 import type { DailySessionState } from '../types'
 import { useTranslation } from 'react-i18next'
+import { Card } from '../../../components/ui/Card'
 
 interface MainRoundSummaryProps {
   dayKey: string
@@ -29,7 +30,7 @@ export function MainRoundSummary({
   return (
     <aside className="info-panel" aria-live="polite">
       <div className="info-panel-grid">
-        <section
+        <Card
           className={`info-card info-card-hero result-hero ${
             feedback
               ? feedback.inside
@@ -60,37 +61,37 @@ export function MainRoundSummary({
             </p>
             {errorMessage ? <p className="panel-error">{errorMessage}</p> : null}
           </div>
-        </section>
+        </Card>
 
-        <section className="detail-card info-card">
+        <Card className="info-card">
           <p className="detail-label">{t('Challenge day')}</p>
           <p className="detail-value">{dayKey}</p>
-        </section>
+        </Card>
 
-        <section className="detail-card info-card">
+        <Card className="info-card">
           <p className="detail-label">{t('Placed pin')}</p>
           <p className="detail-value">{pointLabel}</p>
-        </section>
+        </Card>
 
-        <section className="detail-card info-card">
+        <Card className="info-card">
           <p className="detail-label">{t('Verdict')}</p>
           <p className="detail-value">
             {feedback
               ? feedback.inside
                 ? t('Inside target')
                 : t('Outside target')
-              : t('Pending')}
+                : t('Pending')}
           </p>
-        </section>
+        </Card>
 
-        <section className="detail-card info-card">
+        <Card className="info-card">
           <p className="detail-label">{t('Feedback')}</p>
           <p className="detail-value detail-value-soft">
             {feedback
               ? `${feedback.distanceKm.toFixed(1)} km · ${feedback.direction}`
               : t('Result appears here after you lock your guess.')}
           </p>
-        </section>
+        </Card>
       </div>
     </aside>
   )

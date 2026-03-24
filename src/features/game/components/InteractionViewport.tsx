@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from '../../../components/ui/Button'
 
 interface InteractionViewportProps {
   mode: 'map' | 'globe'
@@ -66,32 +67,31 @@ export function InteractionViewport({
         <section className="viewport-action-shell" aria-label={t('Guess actions')}>
           {disabled ? (
             lockedActionLabel && onLockedAction ? (
-              <button type="button" className="cta-button" onClick={onLockedAction}>
+              <Button className="cta-button" onClick={onLockedAction}>
                 {lockedActionLabel}
-              </button>
+              </Button>
             ) : (
-              <button type="button" className="cta-button" disabled>
+              <Button className="cta-button" disabled>
                 {t(lockedLabel)}
-              </button>
+              </Button>
             )
           ) : (
             <div className="viewport-action-buttons">
-              <button
-                type="button"
+              <Button
+                variant="secondary"
                 className="cta-button cta-button-secondary"
                 onClick={onResetGuess}
                 disabled={!hasSelection || isSubmittingGuess}
               >
                 {t(resetLabel)}
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
                 className="cta-button"
                 onClick={onConfirmGuess}
                 disabled={!hasSelection || isSubmittingGuess}
               >
                 {isSubmittingGuess ? t(submittingLabel) : t(submitLabel)}
-              </button>
+              </Button>
             </div>
           )}
         </section>

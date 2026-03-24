@@ -12,20 +12,20 @@ body,
 
 body {
   margin: 0;
-  color: var(--text);
-  font-family: 'Manrope', 'Segoe UI', sans-serif;
+  color: var(--color-text);
+  font-family: var(--font-family-sans);
   background:
     radial-gradient(
       960px 520px at 8% -20%,
-      rgba(15, 110, 120, 0.14),
+      rgba(var(--color-accent-soft-rgb), 0.14),
       transparent 60%
     ),
     radial-gradient(
       920px 540px at 112% 2%,
-      rgba(201, 150, 91, 0.14),
+      rgba(var(--color-gold-soft-rgb), 0.14),
       transparent 58%
     ),
-    linear-gradient(180deg, #f8f6f1 0%, var(--bg) 55%, var(--bg-2) 100%);
+    linear-gradient(180deg, var(--color-sand-50) 0%, var(--bg) 55%, var(--bg-2) 100%);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -40,4 +40,23 @@ textarea {
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+
+::selection {
+  background: rgba(var(--color-accent-soft-rgb), 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

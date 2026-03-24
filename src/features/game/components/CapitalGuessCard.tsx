@@ -1,5 +1,8 @@
 import type { CapitalGuessRoundState } from '../types'
 import { useTranslation } from 'react-i18next'
+import { Button } from '../../../components/ui/Button'
+import { Card } from '../../../components/ui/Card'
+import { Badge } from '../../../components/ui/Badge'
 
 interface CapitalGuessCardProps {
   countryName: string
@@ -43,7 +46,7 @@ export function CapitalGuessCard({
           : t('Choose one capital, then submit.')
 
   return (
-    <section className="bonus-card info-card">
+    <Card className="bonus-card info-card">
       <div className="bonus-card-head">
         <div>
           <p className="detail-label">{t('Capital Challenge')}</p>
@@ -51,7 +54,20 @@ export function CapitalGuessCard({
             {t('What is the capital of {{country}}?', { country: countryName })}
           </h3>
         </div>
-        <span className="bonus-status">
+        <Badge
+          className="bonus-status"
+          tone={
+            round.status === 'answered'
+              ? round.isCorrect
+                ? 'success'
+                : 'danger'
+              : round.status === 'skipped'
+                ? 'warn'
+                : round.status === 'locked'
+                  ? 'neutral'
+                  : 'accent'
+          }
+        >
           {round.status === 'answered'
             ? round.isCorrect
               ? t('Correct')
@@ -61,7 +77,7 @@ export function CapitalGuessCard({
               : round.status === 'locked'
                 ? t('Locked')
                 : t('Open')}
-        </span>
+        </Badge>
       </div>
 
       <div className="bonus-options" role="list" aria-label={t('Capital')}>
@@ -107,25 +123,20 @@ export function CapitalGuessCard({
       ) : null}
 
       <div className="bonus-card-actions">
-        <button
-          type="button"
+        <Button
+          variant="secondary"
           className="cta-button cta-button-secondary"
           onClick={onSkip}
           disabled={!isInteractive}
         >
           {t('Skip bonus')}
-        </button>
+        </Button>
         {isResolved && resolvedActionLabel && onResolvedAction ? (
-          <button
-            type="button"
-            className="cta-button"
-            onClick={onResolvedAction}
-          >
+          <Button className="cta-button" onClick={onResolvedAction}>
             {resolvedActionLabel}
-          </button>
+          </Button>
         ) : (
-          <button
-            type="button"
+          <Button
             className="cta-button"
             onClick={onSubmit}
             disabled={!isInteractive || !round.draftAnswer}
@@ -133,9 +144,9 @@ export function CapitalGuessCard({
             {round.status === 'submitting'
               ? t('Submitting...')
               : t('Submit answer')}
-          </button>
+          </Button>
         )}
       </div>
-    </section>
+    </Card>
   )
 }

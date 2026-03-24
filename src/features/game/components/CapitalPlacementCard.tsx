@@ -1,6 +1,9 @@
 import { formatGeoPointLabel } from '../lib/presentation'
 import type { CapitalPlacementRoundState } from '../types'
 import { useTranslation } from 'react-i18next'
+import { Button } from '../../../components/ui/Button'
+import { Card } from '../../../components/ui/Card'
+import { Badge } from '../../../components/ui/Badge'
 
 interface CapitalPlacementCardProps {
   countryName: string
@@ -19,7 +22,7 @@ export function CapitalPlacementCard({
   const isInteractive = round.status === 'available' || round.status === 'draft'
 
   return (
-    <section className="bonus-card info-card">
+    <Card className="bonus-card info-card">
       <div className="bonus-card-head">
         <div>
           <p className="detail-label">{t('Capital Placement')}</p>
@@ -27,7 +30,18 @@ export function CapitalPlacementCard({
             {t('Place the capital of {{country}}', { country: countryName })}
           </h3>
         </div>
-        <span className="bonus-status">
+        <Badge
+          className="bonus-status"
+          tone={
+            round.status === 'answered'
+              ? 'success'
+              : round.status === 'skipped'
+                ? 'warn'
+                : round.status === 'locked'
+                  ? 'neutral'
+                  : 'accent'
+          }
+        >
           {round.status === 'answered'
             ? t('Answered')
             : round.status === 'skipped'
@@ -35,7 +49,7 @@ export function CapitalPlacementCard({
               : round.status === 'locked'
                 ? t('Locked')
                 : t('Open')}
-        </span>
+        </Badge>
       </div>
 
       <p className="bonus-card-note">
@@ -59,16 +73,15 @@ export function CapitalPlacementCard({
       ) : null}
 
       <div className="bonus-card-actions">
-        <button
-          type="button"
+        <Button
+          variant="secondary"
           className="cta-button cta-button-secondary"
           onClick={onSkip}
           disabled={!isInteractive}
         >
           {t('Skip bonus')}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
           className="cta-button"
           onClick={onSubmit}
           disabled={!isInteractive || !round.draftPoint}
@@ -76,8 +89,8 @@ export function CapitalPlacementCard({
           {round.status === 'submitting'
             ? t('Submitting...')
             : t('Submit placement')}
-        </button>
+        </Button>
       </div>
-    </section>
+    </Card>
   )
 }

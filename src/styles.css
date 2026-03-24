@@ -1,5 +1,7 @@
 @import './styles/tokens.css';
 @import './styles/base.css';
+@import './styles/primitives.css';
+@import './styles/layouts.css';
 @import './styles/app-shell.css';
 @import './features/game/styles.css';
 
@@ -8,10 +10,14 @@
   display: grid;
   place-items: center;
   padding: 2rem;
-  color: var(--text-soft);
+  color: var(--color-text-soft);
   background:
-    radial-gradient(circle at top, rgba(183, 209, 220, 0.2), transparent 38%),
-    linear-gradient(180deg, #f8f6f1, #edf1f4);
+    radial-gradient(
+      circle at top,
+      rgba(var(--color-accent-soft-rgb), 0.18),
+      transparent 38%
+    ),
+    linear-gradient(180deg, var(--color-sand-50), #edf1f4);
   font-size: 0.98rem;
   font-weight: 700;
 }

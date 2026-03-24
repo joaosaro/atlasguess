@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next'
+import { Card } from '../../../components/ui/Card'
+import { Button } from '../../../components/ui/Button'
 
 interface PreferenceConsentPromptProps {
   onAccept: () => void
@@ -12,8 +14,8 @@ export function PreferenceConsentPrompt({
   const { t } = useTranslation()
 
   return (
-    <section
-      className="preference-consent-card detail-card"
+    <Card
+      className="preference-consent-card"
       aria-label={t('Preference storage choice')}
     >
       <div className="preference-consent-copy">
@@ -28,17 +30,13 @@ export function PreferenceConsentPrompt({
         </p>
       </div>
       <div className="preference-consent-actions">
-        <button type="button" className="cta-button" onClick={onAccept}>
+        <Button onClick={onAccept}>
           {t('Yes, remember preferences')}
-        </button>
-        <button
-          type="button"
-          className="cta-button cta-button-secondary"
-          onClick={onDecline}
-        >
+        </Button>
+        <Button variant="secondary" onClick={onDecline}>
           {t('No, session only')}
-        </button>
+        </Button>
       </div>
-    </section>
+    </Card>
   )
 }

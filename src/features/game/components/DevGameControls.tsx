@@ -1,4 +1,6 @@
 import type { CountryOption } from '../types'
+import { Button } from '../../../components/ui/Button'
+import { SelectField } from '../../../components/ui/SelectField'
 
 interface DevGameControlsProps {
   isVisible: boolean
@@ -21,13 +23,12 @@ export function DevGameControls({
 
   return (
     <section className="dev-country-override">
-      <label className="dev-country-label" htmlFor="dev-country-select">
-        Dev target override
-      </label>
       <div className="dev-country-actions">
-        <select
+        <SelectField
           id="dev-country-select"
+          label="Dev target override"
           className="dev-country-select"
+          shellClassName="dev-country-field"
           value={overrideIso2}
           onChange={(event) => onOverrideChange(event.target.value)}
         >
@@ -37,14 +38,10 @@ export function DevGameControls({
               {country.name}
             </option>
           ))}
-        </select>
-        <button
-          type="button"
-          className="dev-country-reset"
-          onClick={onResetLocalGuess}
-        >
+        </SelectField>
+        <Button variant="danger" className="dev-country-reset" onClick={onResetLocalGuess}>
           Reset
-        </button>
+        </Button>
       </div>
     </section>
   )

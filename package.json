@@ -9,6 +9,8 @@
     "dev": "vite dev --port 3000",
     "build": "vite build",
     "preview": "vite preview",
+    "ladle": "ladle serve --port 61000",
+    "ladle:build": "ladle build",
     "test": "vitest run",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
@@ -32,6 +34,7 @@
     "three": "^0.183.2"
   },
   "devDependencies": {
+    "@ladle/react": "^5.1.1",
     "@tanstack/devtools-vite": "^0.3.11",
     "@tanstack/eslint-config": "^0.3.0",
     "@testing-library/dom": "^10.4.0",
