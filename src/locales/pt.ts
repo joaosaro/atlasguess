@@ -132,6 +132,7 @@ const pt = {
   'Legal and site links': 'Ligações legais e do site',
   'Map mode uses OpenStreetMap contributors and CARTO tiles. Country boundary geometry is derived from Natural Earth.':
     'O modo mapa usa contribuidores do OpenStreetMap e mosaicos CARTO. A geometria das fronteiras dos países deriva do Natural Earth.',
+  'No pin placed yet': 'Ainda não foi colocado nenhum pino',
   'Back to play': 'Voltar ao jogo',
   'Practical note': 'Nota prática',
   'Last updated {{date}}': 'Última atualização {{date}}',
@@ -207,6 +208,8 @@ const pt = {
   'Your rights': 'Os teus direitos',
   'Depending on your location, you may have rights to request access, deletion, objection, or more information about how your data is used. Because AtlasGuess does not use accounts, some requests can only be handled to the extent the service can reliably identify the relevant browser-level record. Requests can be sent to':
     'Dependendo da tua localização, podes ter direitos para pedir acesso, eliminação, oposição ou mais informações sobre a forma como os teus dados são usados. Como o AtlasGuess não usa contas, alguns pedidos só podem ser tratados na medida em que o serviço consiga identificar com fiabilidade o registo relevante ao nível do navegador. Os pedidos podem ser enviados para',
+  'Use the contact address above for privacy requests, accessibility issues, abuse reports, or support questions related to the current MVP. Because AtlasGuess does not use accounts, requests should include as much detail as possible about the browser or day involved.':
+    'Usa o endereço de contacto acima para pedidos de privacidade, questões de acessibilidade, denúncias de abuso ou perguntas de suporte relacionadas com o MVP atual. Como o AtlasGuess não usa contas, os pedidos devem incluir o máximo de detalhe possível sobre o navegador ou o dia em causa.',
   'This page collects the operator contact path and the main source attributions used by the AtlasGuess MVP.':
     'Esta página reúne o contacto do operador e as principais atribuições de fontes usadas pelo MVP do AtlasGuess.',
   Operator: 'Operador',

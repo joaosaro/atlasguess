@@ -81,6 +81,7 @@ const cs = {
     'AtlasGuess si může v tomto zařízení zapamatovat volitelná nastavení, například režim zobrazení. Základní ukládání pro hru zůstává oddělené a funguje tak jako tak.',
   'Yes, remember preferences': 'Ano, zapamatovat předvolby',
   'No, session only': 'Ne, jen pro relaci',
+  'No pin placed yet': 'Zatím nebyl umístěn žádný pin',
   'Current pin': 'Aktuální bod',
   'Main round': 'Hlavní kolo',
   'Correct country guess': 'Země uhodnuta správně',
@@ -213,6 +214,8 @@ const cs = {
   Region: 'Region',
   Contact: 'Kontakt',
   'Privacy and support requests': 'Žádosti o soukromí a podporu',
+  'Use the contact address above for privacy requests, accessibility issues, abuse reports, or support questions related to the current MVP. Because AtlasGuess does not use accounts, requests should include as much detail as possible about the browser or day involved.':
+    'Použijte výše uvedenou kontaktní adresu pro žádosti o soukromí, problémy s přístupností, hlášení zneužití nebo dotazy na podporu související s aktuálním MVP. Protože AtlasGuess nepoužívá účty, měly by žádosti obsahovat co nejvíce podrobností o prohlížeči nebo daném dni.',
   Attribution: 'Atribuce',
   'AtlasGuess uses Leaflet in map mode with tiles attributed to OpenStreetMap contributors and CARTO. Country boundary geometry is derived from Natural Earth Admin 0 data. Additional open-source libraries are credited through the project source and package metadata.':
     'AtlasGuess používá v režimu mapy Leaflet s dlaždicemi připsanými přispěvatelům OpenStreetMap a CARTO. Geometrie hranic států vychází z dat Natural Earth Admin 0. Další open-source knihovny jsou uvedeny ve zdrojovém kódu projektu a v metadatech balíčků.',

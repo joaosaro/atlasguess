@@ -216,6 +216,8 @@ const pl = {
   Region: 'Region',
   Contact: 'Kontakt',
   'Privacy and support requests': 'Wnioski dotyczące prywatności i wsparcia',
+  'Use the contact address above for privacy requests, accessibility issues, abuse reports, or support questions related to the current MVP. Because AtlasGuess does not use accounts, requests should include as much detail as possible about the browser or day involved.':
+    'Użyj powyższego adresu kontaktowego w sprawach dotyczących prywatności, problemów z dostępnością, zgłoszeń nadużyć lub pytań do wsparcia związanych z obecnym MVP. Ponieważ AtlasGuess nie korzysta z kont, zgłoszenia powinny zawierać jak najwięcej szczegółów o przeglądarce lub danym dniu.',
   Attribution: 'Przypisania',
   'AtlasGuess uses Leaflet in map mode with tiles attributed to OpenStreetMap contributors and CARTO. Country boundary geometry is derived from Natural Earth Admin 0 data. Additional open-source libraries are credited through the project source and package metadata.':
     'AtlasGuess używa Leafleta w trybie mapy z kafelkami przypisanymi współtwórcom OpenStreetMap i CARTO. Geometria granic państw pochodzi z danych Natural Earth Admin 0. Dodatkowe biblioteki open source są wymienione w kodzie źródłowym projektu i metadanych pakietów.',

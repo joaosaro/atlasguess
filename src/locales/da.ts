@@ -81,6 +81,7 @@ const da = {
     'AtlasGuess kan huske valgfrie indstillinger som visningstilstand på denne enhed. Den centrale spilopbevaring holdes adskilt og virker uanset hvad.',
   'Yes, remember preferences': 'Ja, husk præferencer',
   'No, session only': 'Nej, kun denne session',
+  'No pin placed yet': 'Ingen markør placeret endnu',
   'Current pin': 'Nuværende markør',
   'Main round': 'Hovedrunde',
   'Correct country guess': 'Korrekt land',
@@ -215,6 +216,8 @@ const da = {
   Region: 'Region',
   Contact: 'Kontakt',
   'Privacy and support requests': 'Anmodninger om privatliv og support',
+  'Use the contact address above for privacy requests, accessibility issues, abuse reports, or support questions related to the current MVP. Because AtlasGuess does not use accounts, requests should include as much detail as possible about the browser or day involved.':
+    'Brug kontaktadressen ovenfor til privatlivsanmodninger, tilgængelighedsproblemer, misbrugsrapporter eller supportspørgsmål relateret til den aktuelle MVP. Fordi AtlasGuess ikke bruger konti, bør henvendelser indeholde så mange detaljer som muligt om browseren eller den pågældende dag.',
   Attribution: 'Kreditering',
   'AtlasGuess uses Leaflet in map mode with tiles attributed to OpenStreetMap contributors and CARTO. Country boundary geometry is derived from Natural Earth Admin 0 data. Additional open-source libraries are credited through the project source and package metadata.':
     'AtlasGuess bruger Leaflet i korttilstand med fliser krediteret til OpenStreetMap-bidragsydere og CARTO. Landenes grænsegeometri stammer fra Natural Earth Admin 0-data. Yderligere open source-biblioteker krediteres gennem projektets kildekode og pakkemetadata.',
