@@ -1,4 +1,5 @@
 import type { DailySessionState, DailyStep } from '../types'
+import { useTranslation } from 'react-i18next'
 
 interface DailyStepNavProps {
   session: DailySessionState
@@ -35,14 +36,15 @@ export function DailyStepNav({
   activeStep,
   onStepChange,
 }: DailyStepNavProps) {
+  const { t } = useTranslation()
   const steps: Array<{ id: DailyStep; label: string }> = [
-    { id: 'daily-round', label: 'Country' },
-    { id: 'capital-guess', label: 'Capital' },
-    { id: 'capital-place', label: 'Place It' },
+    { id: 'daily-round', label: t('Country') },
+    { id: 'capital-guess', label: t('Capital') },
+    { id: 'capital-place', label: t('Place It') },
   ]
 
   return (
-    <nav className="step-nav-card" aria-label="Daily steps">
+    <nav className="step-nav-card" aria-label={t('Daily steps')}>
       <div className="step-nav-list" role="tablist" aria-orientation="horizontal">
         {steps.map((step, index) => {
           const status = getStepStatus(session, step.id)
@@ -50,12 +52,12 @@ export function DailyStepNav({
           const isReachable = isStepReachable(session, step.id)
           const statusLabel =
             status === 'done'
-              ? 'Done'
+              ? t('Done')
               : status === 'skipped'
-                ? 'Skipped'
+                ? t('Skipped')
                 : status === 'locked'
-                  ? 'Locked'
-                  : 'Current'
+                  ? t('Locked')
+                  : t('Current')
 
           return (
             <button

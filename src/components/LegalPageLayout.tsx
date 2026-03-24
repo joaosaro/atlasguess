@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   SITE_CONTACT_EMAIL,
   SITE_LEGAL_UPDATED_AT,
@@ -20,20 +21,22 @@ export function LegalPageLayout({
   kicker,
   children,
 }: LegalPageLayoutProps) {
+  const { t } = useTranslation()
+
   return (
     <main className="app-page">
       <div className="app-frame">
         <header className="legal-hero detail-card">
           <div className="legal-hero-top">
-            <p className="panel-kicker">{kicker}</p>
+            <p className="panel-kicker">{t(kicker)}</p>
             <a href="/" className="legal-back-link">
-              Back to play
+              {t('Back to play')}
             </a>
           </div>
-          <h1 className="legal-title">{title}</h1>
-          <p className="legal-intro">{intro}</p>
+          <h1 className="legal-title">{t(title)}</h1>
+          <p className="legal-intro">{t(intro)}</p>
           <div className="legal-meta">
-            <span>Last updated {SITE_LEGAL_UPDATED_AT}</span>
+            <span>{t('Last updated {{date}}', { date: SITE_LEGAL_UPDATED_AT })}</span>
             <span>{SITE_OPERATOR_NAME}</span>
             <a href={`mailto:${SITE_CONTACT_EMAIL}`}>{SITE_CONTACT_EMAIL}</a>
           </div>
@@ -43,13 +46,13 @@ export function LegalPageLayout({
 
         <section className="detail-card legal-note-card" aria-labelledby="legal-note">
           <h2 id="legal-note" className="legal-section-title">
-            Practical note
+            {t('Practical note')}
           </h2>
           <p className="panel-copy">
-            {SITE_NAME} is designed to run with minimal data. The game uses local
-            browser storage for a stable client identifier and view preferences,
-            and it stores gameplay results server-side so one daily guess can be
-            enforced.
+            {t(
+              'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and view preferences, and it stores gameplay results server-side so one daily guess can be enforced.',
+              { siteName: SITE_NAME },
+            )}
           </p>
         </section>
 
@@ -65,9 +68,11 @@ interface LegalSectionProps {
 }
 
 export function LegalSection({ title, children }: LegalSectionProps) {
+  const { t } = useTranslation()
+
   return (
     <section className="detail-card legal-section">
-      <h2 className="legal-section-title">{title}</h2>
+      <h2 className="legal-section-title">{t(title)}</h2>
       <div className="legal-section-body">{children}</div>
     </section>
   )

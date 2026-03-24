@@ -234,7 +234,7 @@ describe('GameShell action states', () => {
         element?.textContent === 'Click Capital in the step bar to continue.',
       ),
     ).toBeTruthy()
-    expect(screen.getByRole('button', { name: '↓ Jump to Capital guess ↓' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '↓ Capital challenge ↓' })).toBeTruthy()
   })
 
   it('uses the CTA to move to the next unlocked step', () => {
@@ -266,7 +266,7 @@ describe('GameShell action states', () => {
 
     render(<GameShell />)
 
-    fireEvent.click(screen.getByRole('button', { name: '↓ Jump to Capital guess ↓' }))
+    fireEvent.click(screen.getByRole('button', { name: '↓ Capital challenge ↓' }))
 
     expect(screen.getByRole('tab', { name: /2\.\s*capital/i }).getAttribute('aria-selected')).toBe(
       'true',

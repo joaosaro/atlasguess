@@ -1,26 +1,35 @@
+import { useTranslation } from 'react-i18next'
+import { LanguageSwitcher } from './LanguageSwitcher'
+
 export function SiteFooter() {
+  const { t } = useTranslation()
+
   return (
-    <footer className="site-footer" aria-label="Site footer">
-      <nav className="site-footer-nav" aria-label="Legal and site links">
-        <a href="/" className="site-footer-link">
-          Play
-        </a>
-        <a href="/about" className="site-footer-link">
-          About
-        </a>
-        <a href="/privacy" className="site-footer-link">
-          Privacy
-        </a>
-        <a href="/terms" className="site-footer-link">
-          Terms
-        </a>
-        <a href="/legal" className="site-footer-link">
-          Legal
-        </a>
-      </nav>
+    <footer className="site-footer" aria-label={t('Site footer')}>
+      <div className="site-footer-top">
+        <nav className="site-footer-nav" aria-label={t('Legal and site links')}>
+          <a href="/" className="site-footer-link">
+            {t('Play')}
+          </a>
+          <a href="/about" className="site-footer-link">
+            {t('About')}
+          </a>
+          <a href="/privacy" className="site-footer-link">
+            {t('Privacy')}
+          </a>
+          <a href="/terms" className="site-footer-link">
+            {t('Terms')}
+          </a>
+          <a href="/legal" className="site-footer-link">
+            {t('Legal')}
+          </a>
+        </nav>
+        <LanguageSwitcher />
+      </div>
       <p className="site-footer-copy">
-        Map mode uses OpenStreetMap contributors and CARTO tiles. Country
-        boundary geometry is derived from Natural Earth.
+        {t(
+          'Map mode uses OpenStreetMap contributors and CARTO tiles. Country boundary geometry is derived from Natural Earth.',
+        )}
       </p>
     </footer>
   )

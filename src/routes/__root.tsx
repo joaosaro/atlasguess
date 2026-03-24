@@ -2,6 +2,7 @@ import { TanStackDevtools } from '@tanstack/react-devtools'
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 
+import { LocalePreferenceProvider } from '../features/game/hooks/useLocalePreference'
 import { buildCanonicalLink, buildSocialMetadata } from '../lib/metadata'
 import appCss from '../styles.css?url'
 
@@ -35,7 +36,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        {children}
+        <LocalePreferenceProvider>{children}</LocalePreferenceProvider>
         {import.meta.env.DEV ? (
           <TanStackDevtools
             config={{ position: 'bottom-right' }}

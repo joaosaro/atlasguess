@@ -1,4 +1,5 @@
 import type { ViewMode } from '../types'
+import { useTranslation } from 'react-i18next'
 
 interface ViewToggleProps {
   mode: ViewMode
@@ -11,8 +12,10 @@ export function ViewToggle({
   onModeChange,
   onPrepareMode,
 }: ViewToggleProps) {
+  const { t } = useTranslation()
+
   return (
-    <div className="toggle" role="group" aria-label="Map view selection">
+    <div className="toggle" role="group" aria-label={t('Map view selection')}>
       <button
         type="button"
         className={mode === 'globe' ? 'toggle-btn is-active' : 'toggle-btn'}
@@ -21,7 +24,7 @@ export function ViewToggle({
         onFocus={() => onPrepareMode?.('globe')}
         aria-pressed={mode === 'globe'}
       >
-        Globe
+        {t('Globe')}
       </button>
       <button
         type="button"
@@ -31,7 +34,7 @@ export function ViewToggle({
         onFocus={() => onPrepareMode?.('map')}
         aria-pressed={mode === 'map'}
       >
-        Map
+        {t('Map')}
       </button>
     </div>
   )

@@ -1,4 +1,5 @@
 import type { CapitalGuessRoundState } from '../types'
+import { useTranslation } from 'react-i18next'
 
 interface CapitalGuessCardProps {
   countryName: string
@@ -19,6 +20,7 @@ export function CapitalGuessCard({
   resolvedActionLabel,
   onResolvedAction,
 }: CapitalGuessCardProps) {
+  const { t } = useTranslation()
   const isInteractive = round.status === 'available' || round.status === 'draft'
   const isResolved = round.status === 'answered' || round.status === 'skipped'
   const hasAnswered = round.status === 'answered'
@@ -31,34 +33,38 @@ export function CapitalGuessCard({
         : 'neutral'
   const feedbackMessage =
     hasAnswered && round.isCorrect === true
-      ? 'Correct. You picked the right capital.'
-      : hasAnswered && round.isCorrect === false
-        ? `Incorrect. You selected ${round.answer ?? 'an answer'}.`
+      ? t('Correct. You picked the right capital.')
+    : hasAnswered && round.isCorrect === false
+        ? t('Incorrect. You selected {{answer}}.', {
+            answer: round.answer ?? t('Unknown'),
+          })
         : round.status === 'skipped'
-          ? 'Bonus skipped.'
-          : 'Choose one capital, then submit.'
+          ? t('Bonus skipped.')
+          : t('Choose one capital, then submit.')
 
   return (
     <section className="bonus-card info-card">
       <div className="bonus-card-head">
         <div>
-          <p className="detail-label">Capital Challenge</p>
-          <h3 className="bonus-card-title">What is the capital of {countryName}?</h3>
+          <p className="detail-label">{t('Capital Challenge')}</p>
+          <h3 className="bonus-card-title">
+            {t('What is the capital of {{country}}?', { country: countryName })}
+          </h3>
         </div>
         <span className="bonus-status">
           {round.status === 'answered'
             ? round.isCorrect
-              ? 'Correct'
-              : 'Incorrect'
+              ? t('Correct')
+              : t('Incorrect')
             : round.status === 'skipped'
-              ? 'Skipped'
+              ? t('Skipped')
               : round.status === 'locked'
-                ? 'Locked'
-                : 'Open'}
+                ? t('Locked')
+                : t('Open')}
         </span>
       </div>
 
-      <div className="bonus-options" role="list" aria-label="Capital options">
+      <div className="bonus-options" role="list" aria-label={t('Capital')}>
         {round.options.map((option) => {
           const isSelected = selectedAnswer === option
           const isResolvedCorrect = isResolved && round.correctAnswer === option
@@ -96,7 +102,7 @@ export function CapitalGuessCard({
 
       {isResolved && round.correctAnswer ? (
         <p className="bonus-card-note">
-          Correct capital: <strong>{round.correctAnswer}</strong>
+          {t('Correct capital')}: <strong>{round.correctAnswer}</strong>
         </p>
       ) : null}
 
@@ -107,7 +113,7 @@ export function CapitalGuessCard({
           onClick={onSkip}
           disabled={!isInteractive}
         >
-          Skip bonus
+          {t('Skip bonus')}
         </button>
         {isResolved && resolvedActionLabel && onResolvedAction ? (
           <button
@@ -124,7 +130,9 @@ export function CapitalGuessCard({
             onClick={onSubmit}
             disabled={!isInteractive || !round.draftAnswer}
           >
-            {round.status === 'submitting' ? 'Submitting...' : 'Submit answer'}
+            {round.status === 'submitting'
+              ? t('Submitting...')
+              : t('Submit answer')}
           </button>
         )}
       </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useClientUserId } from '../hooks/useClientUserId'
 import { useDailySession } from '../hooks/useDailySession'
 import { useViewPreference } from '../hooks/useViewPreference'
@@ -30,6 +31,7 @@ export function GameScreen({
   overrideIso2,
   resetNonce = 0,
 }: GameScreenProps) {
+  const { t } = useTranslation()
   const [activeStep, setActiveStep] = useState<DailyStep>('daily-round')
   const [pendingScrollStep, setPendingScrollStep] = useState<DailyStep | null>(
     null,
@@ -159,15 +161,15 @@ export function GameScreen({
         : null
   const suggestedStepLabel =
     suggestedStep === 'capital-guess'
-      ? 'Capital'
+      ? t('Capital')
       : suggestedStep === 'capital-place'
-        ? 'Place It'
+        ? t('Place It')
         : null
   const lockedActionLabel =
     suggestedStep === 'capital-guess'
-      ? '↓ Jump to Capital guess ↓'
+      ? `↓ ${t('Capital challenge')} ↓`
       : suggestedStep === 'capital-place'
-        ? 'Place It step'
+        ? t('Place It')
         : undefined
   const canJumpToCapitalPlacement =
     activeStep === 'capital-guess' &&
@@ -200,9 +202,9 @@ export function GameScreen({
             height="72"
           />
           <div className="header-copy">
-            <p className="eyebrow">Daily Geography Game</p>
+            <p className="eyebrow">{t('Daily Geography Game')}</p>
             <h1 className="brand">AtlasGuess</h1>
-            <p className="brand-note">Cartographic daily challenge</p>
+            <p className="brand-note">{t('Cartographic daily challenge')}</p>
           </div>
         </div>
         <div className="header-actions">
@@ -331,10 +333,15 @@ export function GameScreen({
               />
               {suggestedStepLabel ? (
                 <section className="info-card detail-card">
-                  <p className="detail-label">Next step ready</p>
+                  <p className="detail-label">{t('Next step ready')}</p>
                   <p className="detail-value detail-value-soft">
-                    Click <strong>{suggestedStepLabel}</strong> in the step bar
-                    to continue.
+                    {t('Click {{step}} in the step bar to continue.', {
+                      step: suggestedStepLabel,
+                    }).split(suggestedStepLabel)[0]}
+                    <strong>{suggestedStepLabel}</strong>
+                    {t('Click {{step}} in the step bar to continue.', {
+                      step: suggestedStepLabel,
+                    }).split(suggestedStepLabel)[1] ?? ''}
                   </p>
                 </section>
               ) : null}
@@ -386,17 +393,18 @@ export function GameScreen({
           session.bonusRounds.capitalGuess.status === 'locked' &&
           session.bonusRounds.capitalPlace.status === 'locked' ? (
             <section className="info-card detail-card">
-              <p className="detail-label">Bonus rounds</p>
+              <p className="detail-label">{t('Bonus rounds')}</p>
               <p className="detail-value detail-value-soft">
-                Bonus data is not available for this country yet. The daily
-                result still remains final.
+                {t(
+                  'Bonus data is not available for this country yet. The daily result still remains final.',
+                )}
               </p>
             </section>
           ) : null}
 
           {pointForPanel && !hasGuessedToday ? (
             <section className="info-card detail-card">
-              <p className="detail-label">Current pin</p>
+              <p className="detail-label">{t('Current pin')}</p>
               <p className="detail-value">
                 {pointForPanel.lat.toFixed(2)}°, {pointForPanel.lng.toFixed(2)}°
               </p>

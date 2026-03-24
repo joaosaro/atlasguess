@@ -1,0 +1,126 @@
+const pt = {
+  About: 'Sobre',
+  'About AtlasGuess': 'Sobre o AtlasGuess',
+  'Learn what AtlasGuess is, how the daily geography game works, and which open data sources power the experience.':
+    'Descobre o que é o AtlasGuess, como funciona o jogo diário de geografia e quais as fontes de dados abertas que alimentam a experiência.',
+  Legal: 'Legal',
+  Privacy: 'Privacidade',
+  Terms: 'Termos',
+  Play: 'Jogar',
+  Globe: 'Globo',
+  Map: 'Mapa',
+  Language: 'Idioma',
+  'Language preference': 'Preferência de idioma',
+  'Remembered on this device': 'Guardado neste dispositivo',
+  'Session only': 'Só nesta sessão',
+  'Daily Geography Game': 'Jogo diário de geografia',
+  'Cartographic daily challenge': 'Desafio cartográfico diário',
+  "Today's Question": 'Pergunta de hoje',
+  'Where is {{country}}?': 'Onde fica {{country}}?',
+  'Today\'s round is unavailable': 'A ronda de hoje não está disponível',
+  'Your guess is locked. Come back after your next 04:00 local reset.':
+    'A tua resposta está bloqueada. Volta depois da próxima mudança local das 04:00.',
+  'Place one pin on the globe or map, then lock in your only guess for today.':
+    'Coloca um pino no globo ou no mapa e confirma a tua única tentativa de hoje.',
+  Preferences: 'Preferências',
+  'Remember this device\'s preferences?':
+    'Guardar as preferências deste dispositivo?',
+  'AtlasGuess can remember optional settings like view mode on this device. Core gameplay storage stays separate and still works either way.':
+    'O AtlasGuess pode guardar definições opcionais, como o modo de visualização, neste dispositivo. O armazenamento essencial do jogo continua separado e funciona de qualquer forma.',
+  'Yes, remember preferences': 'Sim, guardar preferências',
+  'No, session only': 'Não, só nesta sessão',
+  'Current pin': 'Pino atual',
+  'Main round': 'Ronda principal',
+  'Correct country guess': 'País acertado',
+  'Daily result locked': 'Resultado diário bloqueado',
+  'Locking your guess': 'A bloquear a tua tentativa',
+  'Awaiting your guess': 'À espera da tua tentativa',
+  'Your pin landed inside the country boundary. The daily result is final.':
+    'O teu pino caiu dentro da fronteira do país. O resultado diário é final.',
+  'Outside the target. {{distance}} km {{direction}} of the country.':
+    'Fora do alvo. A {{distance}} km {{direction}} do país.',
+  'One pin. One locked result. Bonus rounds unlock only after the reveal.':
+    'Um pino. Um resultado final. As rondas extra só desbloqueiam depois da revelação.',
+  'Challenge day': 'Dia do desafio',
+  'Placed pin': 'Pino colocado',
+  Verdict: 'Veredito',
+  Feedback: 'Feedback',
+  'Inside target': 'Dentro do alvo',
+  'Outside target': 'Fora do alvo',
+  Pending: 'Pendente',
+  'Result appears here after you lock your guess.':
+    'O resultado aparece aqui depois de confirmares a tua tentativa.',
+  Capital: 'Capital',
+  'Place It': 'Colocar',
+  Current: 'Atual',
+  Done: 'Concluído',
+  Skipped: 'Ignorado',
+  Locked: 'Bloqueado',
+  Country: 'País',
+  'Next step ready': 'Próximo passo pronto',
+  'Click {{step}} in the step bar to continue.':
+    'Clica em {{step}} na barra de passos para continuar.',
+  'Capital Challenge': 'Desafio da capital',
+  'What is the capital of {{country}}?': 'Qual é a capital de {{country}}?',
+  Correct: 'Certo',
+  Incorrect: 'Errado',
+  Open: 'Aberto',
+  'Correct. You picked the right capital.':
+    'Certo. Escolheste a capital correta.',
+  'Incorrect. You selected {{answer}}.':
+    'Errado. Escolheste {{answer}}.',
+  'Bonus skipped.': 'Bónus ignorado.',
+  'Choose one capital, then submit.':
+    'Escolhe uma capital e envia.',
+  'Correct capital': 'Capital correta',
+  'Skip bonus': 'Ignorar bónus',
+  'Submit answer': 'Enviar resposta',
+  'Capital Placement': 'Colocação da capital',
+  'Place the capital of {{country}}': 'Coloca a capital de {{country}}',
+  Answered: 'Respondido',
+  'Distance to capital: {{distance}} km':
+    'Distância até à capital: {{distance}} km',
+  'Selected point: {{point}}': 'Ponto selecionado: {{point}}',
+  'Use the map to place one point for the capital.':
+    'Usa o mapa para colocar um ponto para a capital.',
+  'Actual capital point: {{point}}': 'Ponto real da capital: {{point}}',
+  'Submit placement': 'Enviar colocação',
+  'Round recap': 'Resumo da ronda',
+  'All three results': 'Os três resultados',
+  'Capital challenge': 'Desafio da capital',
+  'Capital placement': 'Colocação da capital',
+  Missed: 'Falhado',
+  Wrong: 'Errado',
+  Measured: 'Medido',
+  'Your answer': 'A tua resposta',
+  'Correct answer': 'Resposta certa',
+  Unknown: 'Desconhecido',
+  'Bonus rounds': 'Rondas extra',
+  'Bonus data is not available for this country yet. The daily result still remains final.':
+    'Os dados de bónus ainda não estão disponíveis para este país. O resultado diário mantém-se final.',
+  'Lock my guess': 'Confirmar tentativa',
+  'Locking...': 'A confirmar...',
+  'Clear pin': 'Limpar pino',
+  'Guess locked': 'Tentativa bloqueada',
+  'Placement locked': 'Colocação bloqueada',
+  'Back to Country': 'Voltar ao país',
+  'Map view selection': 'Seleção de vista do mapa',
+  'Storage Required': 'Armazenamento necessário',
+  'AtlasGuess requires browser storage to play':
+    'O AtlasGuess precisa de armazenamento do navegador para jogar',
+  'This game needs essential local browser storage to generate a stable player identifier, enforce one guess per day, and restore your current session after a reload.':
+    'Este jogo precisa de armazenamento local essencial do navegador para gerar um identificador estável do jogador, impor uma tentativa por dia e restaurar a tua sessão atual após recarregar.',
+  'If browser storage is disabled or blocked on this device, AtlasGuess cannot provide the daily game. Enable local storage and reload to continue.':
+    'Se o armazenamento do navegador estiver desativado ou bloqueado neste dispositivo, o AtlasGuess não pode disponibilizar o jogo diário. Ativa o armazenamento local e recarrega para continuar.',
+  'Loading globe...': 'A carregar globo...',
+  'Loading map...': 'A carregar mapa...',
+  'Site footer': 'Rodapé do site',
+  'Legal and site links': 'Ligações legais e do site',
+  'Map mode uses OpenStreetMap contributors and CARTO tiles. Country boundary geometry is derived from Natural Earth.':
+    'O modo mapa usa contribuidores do OpenStreetMap e mosaicos CARTO. A geometria das fronteiras dos países deriva do Natural Earth.',
+  'Back to play': 'Voltar ao jogo',
+  'Practical note': 'Nota prática',
+  'Last updated {{date}}': 'Última atualização {{date}}',
+} satisfies Record<string, string>
+
+export default pt

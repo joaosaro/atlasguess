@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 interface InteractionViewportProps {
   mode: 'map' | 'globe'
@@ -39,21 +40,22 @@ export function InteractionViewport({
   onLockedAction,
   children,
 }: InteractionViewportProps) {
-  const surfaceLabel = surfaceLabelOverride ?? (mode === 'globe' ? 'Orbital globe' : 'Planisphere')
-  const statusLabel = statusLabelOverride ?? (disabled
-    ? 'Round sealed'
-    : hasSelection
-      ? mode === 'globe'
-        ? 'Pin on globe'
-        : 'Pin on chart'
-      : mode === 'globe'
-        ? 'Place pin on globe'
-        : 'Place pin on chart')
+  const { t } = useTranslation()
+  const surfaceLabel =
+    surfaceLabelOverride ??
+    (mode === 'globe' ? t('Globe') : t('Map'))
+  const statusLabel =
+    statusLabelOverride ??
+    (disabled
+      ? t('Guess locked')
+      : hasSelection
+        ? t('Current pin')
+        : t('Place one pin on the globe or map, then lock in your only guess for today.'))
 
   return (
     <section
       className={`interaction-area ${mode}-live ${disabled ? '' : 'is-aiming'}`}
-      aria-label={ariaLabel ?? (mode === 'globe' ? '3D globe area' : '2D map area')}
+      aria-label={ariaLabel ?? (mode === 'globe' ? t('Globe') : t('Map'))}
     >
       <div className="interaction-overlay-left">
         <span className="placeholder-chip">{surfaceLabel}</span>
@@ -61,7 +63,7 @@ export function InteractionViewport({
       <p className="interaction-overlay-right">{statusLabel}</p>
       {children}
       {hideActions ? null : (
-        <section className="viewport-action-shell" aria-label="Guess actions">
+        <section className="viewport-action-shell" aria-label={t('Guess actions')}>
           {disabled ? (
             lockedActionLabel && onLockedAction ? (
               <button type="button" className="cta-button" onClick={onLockedAction}>
@@ -69,7 +71,7 @@ export function InteractionViewport({
               </button>
             ) : (
               <button type="button" className="cta-button" disabled>
-                {lockedLabel}
+                {t(lockedLabel)}
               </button>
             )
           ) : (
@@ -80,7 +82,7 @@ export function InteractionViewport({
                 onClick={onResetGuess}
                 disabled={!hasSelection || isSubmittingGuess}
               >
-                {resetLabel}
+                {t(resetLabel)}
               </button>
               <button
                 type="button"
@@ -88,7 +90,7 @@ export function InteractionViewport({
                 onClick={onConfirmGuess}
                 disabled={!hasSelection || isSubmittingGuess}
               >
-                {isSubmittingGuess ? submittingLabel : submitLabel}
+                {isSubmittingGuess ? t(submittingLabel) : t(submitLabel)}
               </button>
             </div>
           )}

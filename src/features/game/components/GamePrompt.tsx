@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 interface GamePromptProps {
   hasGuessedToday: boolean
   isChallengeLoading: boolean
@@ -19,24 +21,25 @@ export function GamePrompt({
   targetCountry,
   targetCountryIso2,
 }: GamePromptProps) {
+  const { t } = useTranslation()
   const targetCountryFlag = targetCountryIso2
     ? iso2ToFlagEmoji(targetCountryIso2)
     : ''
 
   return (
-    <section className="guess-prompt" aria-label="Current question">
+    <section className="guess-prompt" aria-label={t('Current question')}>
       <div className="prompt-ornament" aria-hidden="true">
         <span className="prompt-ornament-line" />
         <span className="prompt-ornament-dot" />
         <span className="prompt-ornament-line" />
       </div>
-      <p className="prompt-kicker">Today&apos;s Question</p>
+      <p className="prompt-kicker">{t("Today's Question")}</p>
       <p className="prompt-question">
         {challengeErrorMessage ? (
-          <span className="prompt-country">Today&apos;s round is unavailable</span>
+          <span className="prompt-country">{t("Today's round is unavailable")}</span>
         ) : (
           <>
-            Where is{' '}
+            {t('Where is {{country}}?', { country: '' }).replace(/\?$/, '')}{' '}
             {isChallengeLoading ? (
               <>
                 <span
@@ -64,8 +67,12 @@ export function GamePrompt({
         {challengeErrorMessage
           ? challengeErrorMessage
           : hasGuessedToday
-          ? 'Your guess is locked. Come back after your next 04:00 local reset.'
-          : 'Place one pin on the globe or map, then lock in your only guess for today.'}
+          ? t(
+              'Your guess is locked. Come back after your next 04:00 local reset.',
+            )
+          : t(
+              'Place one pin on the globe or map, then lock in your only guess for today.',
+            )}
       </p>
     </section>
   )

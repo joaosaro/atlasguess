@@ -1,5 +1,6 @@
 import { formatGeoPointLabel } from '../lib/presentation'
 import type { CapitalPlacementRoundState } from '../types'
+import { useTranslation } from 'react-i18next'
 
 interface CapitalPlacementCardProps {
   countryName: string
@@ -14,37 +15,46 @@ export function CapitalPlacementCard({
   onSubmit,
   onSkip,
 }: CapitalPlacementCardProps) {
+  const { t } = useTranslation()
   const isInteractive = round.status === 'available' || round.status === 'draft'
 
   return (
     <section className="bonus-card info-card">
       <div className="bonus-card-head">
         <div>
-          <p className="detail-label">Capital Placement</p>
-          <h3 className="bonus-card-title">Place the capital of {countryName}</h3>
+          <p className="detail-label">{t('Capital Placement')}</p>
+          <h3 className="bonus-card-title">
+            {t('Place the capital of {{country}}', { country: countryName })}
+          </h3>
         </div>
         <span className="bonus-status">
           {round.status === 'answered'
-            ? 'Answered'
+            ? t('Answered')
             : round.status === 'skipped'
-              ? 'Skipped'
+              ? t('Skipped')
               : round.status === 'locked'
-                ? 'Locked'
-                : 'Open'}
+                ? t('Locked')
+                : t('Open')}
         </span>
       </div>
 
       <p className="bonus-card-note">
         {round.distanceKm !== null
-          ? `Distance to capital: ${round.distanceKm.toFixed(1)} km`
+          ? t('Distance to capital: {{distance}} km', {
+              distance: round.distanceKm.toFixed(1),
+            })
           : isInteractive
-            ? `Selected point: ${formatGeoPointLabel(round.draftPoint)}`
-            : 'Use the map to place one point for the capital.'}
+            ? t('Selected point: {{point}}', {
+                point: formatGeoPointLabel(round.draftPoint),
+              })
+            : t('Use the map to place one point for the capital.')}
       </p>
 
       {round.actualPoint ? (
         <p className="bonus-card-note">
-          Actual capital point: {formatGeoPointLabel(round.actualPoint)}
+          {t('Actual capital point: {{point}}', {
+            point: formatGeoPointLabel(round.actualPoint),
+          })}
         </p>
       ) : null}
 
@@ -55,7 +65,7 @@ export function CapitalPlacementCard({
           onClick={onSkip}
           disabled={!isInteractive}
         >
-          Skip bonus
+          {t('Skip bonus')}
         </button>
         <button
           type="button"
@@ -63,7 +73,9 @@ export function CapitalPlacementCard({
           onClick={onSubmit}
           disabled={!isInteractive || !round.draftPoint}
         >
-          {round.status === 'submitting' ? 'Submitting...' : 'Submit placement'}
+          {round.status === 'submitting'
+            ? t('Submitting...')
+            : t('Submit placement')}
         </button>
       </div>
     </section>

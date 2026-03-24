@@ -89,6 +89,14 @@
   padding-top: 1rem;
 }
 
+.site-footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.8rem 1rem;
+}
+
 .site-footer-nav {
   display: flex;
   flex-wrap: wrap;
@@ -113,6 +121,44 @@
   color: var(--text-soft);
   font-size: 0.86rem;
   line-height: 1.5;
+}
+
+.language-switcher {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+}
+
+.language-switcher-label {
+  color: #6d6958;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.language-switcher-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.language-switcher-select {
+  min-height: 2.15rem;
+  min-width: 9.5rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 110, 120, 0.22);
+  background: rgba(255, 255, 255, 0.88);
+  color: #183033;
+  font: inherit;
+}
+
+.language-switcher-note {
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .legal-hero,

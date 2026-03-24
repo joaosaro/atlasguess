@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useGlobeViewport } from '../hooks/useGlobeViewport'
 import type { CountryGeometry, MapPoint } from '../types'
 
@@ -32,6 +33,7 @@ export function GlobeView({
   targetCountry,
   onGuess,
 }: GlobeViewProps) {
+  const { t } = useTranslation()
   const { containerRef, globeRef, GlobeComponent, size } = useGlobeViewport(
     selectedPoint,
     revealPoint,
@@ -81,11 +83,11 @@ export function GlobeView({
         lat: revealPoint.lat,
         lng: revealPoint.lng,
         altitude: 0.03,
-        label: `Correct! ${targetCountry} found`,
+        label: t('Correct! {{country}} found', { country: targetCountry }),
         hemisphere: revealPoint.lat < 0 ? 'south' : 'north',
       },
     ]
-  }, [isCorrectGuess, revealPoint, targetCountry])
+  }, [isCorrectGuess, revealPoint, t, targetCountry])
 
   function buildSuccessElement(point: {
     label: string
@@ -153,7 +155,7 @@ export function GlobeView({
           onGlobeClick={handleGlobeClick}
         />
       ) : (
-        <div className="globe-loading">Loading globe...</div>
+        <div className="globe-loading">{t('Loading globe...')}</div>
       )}
     </div>
   )

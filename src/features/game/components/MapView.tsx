@@ -1,4 +1,5 @@
 import 'leaflet/dist/leaflet.css'
+import { useTranslation } from 'react-i18next'
 import { useLeafletMap } from '../hooks/useLeafletMap'
 import type { CountryGeometry, MapPoint } from '../types'
 
@@ -23,6 +24,7 @@ export function MapView({
   targetCountry,
   onGuess,
 }: MapViewProps) {
+  const { t } = useTranslation()
   const { mapElementRef, isMapReady } = useLeafletMap({
     disabled,
     selectedPoint,
@@ -43,7 +45,7 @@ export function MapView({
       />
       {!isMapReady ? (
         <div className="renderer-loading" aria-live="polite">
-          Loading map...
+          {t('Loading map...')}
         </div>
       ) : null}
     </div>

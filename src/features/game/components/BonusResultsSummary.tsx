@@ -1,4 +1,5 @@
 import type { DailySessionState } from '../types'
+import { useTranslation } from 'react-i18next'
 
 interface BonusResultsSummaryProps {
   session: DailySessionState
@@ -15,6 +16,7 @@ function getCapitalGuessTone(session: DailySessionState): 'success' | 'danger' |
 }
 
 export function BonusResultsSummary({ session }: BonusResultsSummaryProps) {
+  const { t } = useTranslation()
   const feedback = session.mainRound.feedback
   const { capitalGuess, capitalPlace } = session.bonusRounds
 
@@ -28,8 +30,8 @@ export function BonusResultsSummary({ session }: BonusResultsSummaryProps) {
   return (
     <section className="bonus-summary-card info-card">
       <div className="bonus-summary-head">
-        <p className="detail-label">Round recap</p>
-        <h3 className="bonus-summary-title">All three results</h3>
+        <p className="detail-label">{t('Round recap')}</p>
+        <h3 className="bonus-summary-title">{t('All three results')}</h3>
       </div>
 
       <div className="bonus-summary-grid">
@@ -37,16 +39,16 @@ export function BonusResultsSummary({ session }: BonusResultsSummaryProps) {
           <div className="result-card-head">
             <div>
               <p className="detail-label">Step 1</p>
-              <p className="bonus-recap-title">Country</p>
+              <p className="bonus-recap-title">{t('Country')}</p>
             </div>
             <span className={`bonus-recap-badge bonus-recap-badge-${countryTone}`}>
-              {feedback.inside ? 'Correct' : 'Missed'}
+              {feedback.inside ? t('Correct') : t('Missed')}
             </span>
           </div>
           <p className="bonus-recap-answer">{session.challenge.targetCountryName}</p>
           <p className="detail-value-soft">
             {feedback.inside
-              ? 'Inside target'
+              ? t('Inside target')
               : `${feedback.distanceKm.toFixed(1)} km · ${feedback.direction}`}
           </p>
         </article>
@@ -55,29 +57,29 @@ export function BonusResultsSummary({ session }: BonusResultsSummaryProps) {
           <div className="result-card-head">
             <div>
               <p className="detail-label">Step 2</p>
-              <p className="bonus-recap-title">Capital challenge</p>
+              <p className="bonus-recap-title">{t('Capital challenge')}</p>
             </div>
             <span className={`bonus-recap-badge bonus-recap-badge-${capitalGuessTone}`}>
               {capitalGuess.status === 'answered'
                 ? capitalGuess.isCorrect
-                  ? 'Correct'
-                  : 'Wrong'
+                  ? t('Correct')
+                  : t('Wrong')
                 : capitalGuess.status === 'skipped'
-                  ? 'Skipped'
-                  : 'Pending'}
+                  ? t('Skipped')
+                  : t('Pending')}
             </span>
           </div>
           <div className="bonus-recap-rows">
             <div className="bonus-recap-row">
-              <span className="detail-label">Your answer</span>
+              <span className="detail-label">{t('Your answer')}</span>
               <strong className="bonus-recap-answer bonus-recap-answer-user">
-                {capitalGuess.answer ?? 'Skipped'}
+                {capitalGuess.answer ?? t('Skipped')}
               </strong>
             </div>
             <div className="bonus-recap-row">
-              <span className="detail-label">Correct answer</span>
+              <span className="detail-label">{t('Correct answer')}</span>
               <strong className="bonus-recap-answer">
-                {capitalGuess.correctAnswer ?? 'Unknown'}
+                {capitalGuess.correctAnswer ?? t('Unknown')}
               </strong>
             </div>
           </div>
@@ -87,22 +89,22 @@ export function BonusResultsSummary({ session }: BonusResultsSummaryProps) {
           <div className="result-card-head">
             <div>
               <p className="detail-label">Step 3</p>
-              <p className="bonus-recap-title">Capital placement</p>
+              <p className="bonus-recap-title">{t('Capital placement')}</p>
             </div>
             <span className="bonus-recap-badge bonus-recap-badge-neutral">
               {capitalPlace.status === 'answered'
-                ? 'Measured'
+                ? t('Measured')
                 : capitalPlace.status === 'skipped'
-                  ? 'Skipped'
-                  : 'Pending'}
+                  ? t('Skipped')
+                  : t('Pending')}
             </span>
           </div>
           <p className="bonus-recap-answer">
             {capitalPlace.distanceKm !== null
               ? `${capitalPlace.distanceKm.toFixed(1)} km`
               : capitalPlace.status === 'skipped'
-                ? 'Skipped'
-                : 'Pending'}
+                ? t('Skipped')
+                : t('Pending')}
           </p>
         </article>
       </div>

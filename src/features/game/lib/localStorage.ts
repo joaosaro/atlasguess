@@ -6,6 +6,7 @@ export const STORAGE_KEYS = {
   bonusDrafts: 'atlasguess:bonusDrafts',
   viewMode: 'atlasguess:viewMode',
   consentPreferences: 'atlasguess:consentPreferences',
+  locale: 'atlasguess:locale',
 } as const
 
 export type ConsentCategory = 'preferences' | 'analytics' | 'marketing'
@@ -179,6 +180,24 @@ export function setStoredViewMode(viewMode: ViewMode): void {
 
 export function clearStoredViewMode(): void {
   removeLocalStorage(STORAGE_KEYS.viewMode)
+}
+
+export function getStoredLocale() {
+  if (typeof window === 'undefined') {
+    return null
+  }
+
+  const value = readLocalStorage(STORAGE_KEYS.locale)
+
+  return typeof value === 'string' && value.length > 0 ? value : null
+}
+
+export function setStoredLocale(locale: string): void {
+  writeLocalStorage(STORAGE_KEYS.locale, locale)
+}
+
+export function clearStoredLocale(): void {
+  removeLocalStorage(STORAGE_KEYS.locale)
 }
 
 export function getOrCreateClientUserId(): string {
@@ -374,6 +393,7 @@ export function clearStoredGameState(): void {
   removeLocalStorage(STORAGE_KEYS.dailyGuess)
   removeLocalStorage(STORAGE_KEYS.bonusDrafts)
   removeLocalStorage(STORAGE_KEYS.viewMode)
+  removeLocalStorage(STORAGE_KEYS.locale)
   removeLocalStorage(STORAGE_KEYS.consentPreferences)
   removeLocalStorage('atlasguess:devOverrideCountryIso2')
 }
