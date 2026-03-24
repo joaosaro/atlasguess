@@ -10,11 +10,49 @@ const pl = {
   'AtlasGuess uses open map and geography sources. The 2D planisphere uses Leaflet with OpenStreetMap-based tiles, and country boundary geometry is derived from Natural Earth data prepared for game use.':
     'AtlasGuess korzysta z otwartych źródeł map i danych geograficznych. Planisfera 2D używa Leafleta z kafelkami opartymi na OpenStreetMap, a geometria granic państw pochodzi z danych Natural Earth przygotowanych do użycia w grze.',
   'Privacy Policy': 'Polityka prywatności',
+  'Controller and contact': 'Administrator i kontakt',
+  'How AtlasGuess stores browser identifiers, gameplay state, and server-side results for the daily geography game.':
+    'Jak AtlasGuess przechowuje identyfikatory przeglądarki, stan gry i wyniki po stronie serwera dla codziennej gry geograficznej.',
+  '{{operator}} operates {{site}}. For privacy questions or requests, email':
+    '{{operator}} prowadzi {{site}}. W sprawach dotyczących prywatności lub wniosków napisz na',
+  'The operator is currently based in {{region}}.':
+    'Operator ma obecnie siedzibę w {{region}}.',
+  'What AtlasGuess stores in your browser':
+    'Co AtlasGuess przechowuje w Twojej przeglądarce',
+  'AtlasGuess stores a small set of values in localStorage: a stable client identifier, your current-day guess restore state, local bonus-round drafts, and a consent record for optional remembered preferences. These keys are used to keep the daily session stable on reload and to restore the same browser to the correct day state.':
+    'AtlasGuess przechowuje w localStorage niewielki zestaw wartości: stabilny identyfikator klienta, stan przywracania dzisiejszego strzału, lokalne szkice rund bonusowych oraz zapis zgody dotyczący opcjonalnego zapamiętywania preferencji. Te klucze służą do utrzymania stabilności codziennej sesji po odświeżeniu oraz do przywrócenia tej samej przeglądarki do właściwego stanu dnia.',
+  'The gameplay-critical storage used to enforce one guess per day is required for the service to work. If browser storage is disabled, AtlasGuess cannot provide the daily game.':
+    'Pamięć krytyczna dla rozgrywki, używana do egzekwowania jednego strzału dziennie, jest niezbędna do działania usługi. Jeśli pamięć przeglądarki jest wyłączona, AtlasGuess nie może udostępnić codziennej gry.',
+  'What AtlasGuess sends or stores server-side':
+    'Co AtlasGuess wysyła lub przechowuje po stronie serwera',
+  'When you play, AtlasGuess stores the gameplay data needed to validate one guess per day and restore results. This can include your stable client identifier, the day key, submitted coordinates, correctness, distance, direction, bonus-round results, and operational timestamps.':
+    'Gdy grasz, AtlasGuess przechowuje dane rozgrywki potrzebne do zweryfikowania jednego strzału dziennie i przywrócenia wyników. Mogą one obejmować Twój stabilny identyfikator klienta, klucz dnia, przesłane współrzędne, poprawność, odległość, kierunek, wyniki rund bonusowych i znaczniki czasu operacyjnego.',
+  'AtlasGuess also derives an ip_country value from Vercel geolocation headers. This is stored as country-level metadata only for analytics and abuse monitoring. AtlasGuess does not intentionally store raw IP addresses as product analytics data.':
+    'AtlasGuess wyprowadza także wartość `ip_country` z nagłówków geolokalizacji Vercel. Jest ona przechowywana wyłącznie jako metadane na poziomie kraju do analityki i monitorowania nadużyć. AtlasGuess nie przechowuje celowo surowych adresów IP jako danych analityki produktu.',
+  'Purposes and legal bases': 'Cele i podstawy prawne',
+  'AtlasGuess processes this data to run the daily game, enforce the one-guess-per-day rule, restore your result, prevent abuse, and understand country-level usage patterns. For users in the European Union, these activities are generally carried out on the basis of providing the requested service and the operator\'s legitimate interests in operating and defending the game.':
+    'AtlasGuess przetwarza te dane, aby uruchamiać codzienną grę, egzekwować zasadę jednego strzału dziennie, przywracać Twój wynik, zapobiegać nadużyciom i rozumieć wzorce użycia na poziomie krajów. W przypadku użytkowników z Unii Europejskiej działania te są zasadniczo prowadzone na podstawie świadczenia żądanej usługi oraz uzasadnionych interesów operatora związanych z prowadzeniem i ochroną gry.',
+  'Optional remembered preferences, such as saved view mode, are stored only after the device has opted into preference storage.':
+    'Opcjonalnie zapamiętywane preferencje, takie jak zapisany tryb widoku, są przechowywane dopiero po wyrażeniu przez urządzenie zgody na przechowywanie preferencji.',
+  'Processors and transfers': 'Podmioty przetwarzające i transfery',
+  'AtlasGuess uses Vercel for hosting and request handling and Supabase for database infrastructure. Depending on deployment configuration, data may be processed outside your home country. If data is transferred outside the EEA, AtlasGuess expects its providers to rely on their standard transfer mechanisms and contractual commitments.':
+    'AtlasGuess korzysta z Vercel do hostingu i obsługi żądań oraz z Supabase do infrastruktury bazodanowej. W zależności od konfiguracji wdrożenia dane mogą być przetwarzane poza Twoim krajem. Jeśli dane są przekazywane poza EOG, AtlasGuess zakłada, że jego dostawcy opierają się na swoich standardowych mechanizmach transferu i zobowiązaniach umownych.',
+  Retention: 'Okres przechowywania',
+  'Browser storage remains until you clear it or replace it through normal gameplay. Server-side gameplay records and abuse-monitoring data are retained for product operations, debugging, and aggregate analytics, then reviewed as the product matures. Retention windows may change if the infrastructure or compliance posture changes.':
+    'Pamięć przeglądarki pozostaje do czasu jej wyczyszczenia lub zastąpienia w toku normalnej rozgrywki. Zapisy rozgrywki po stronie serwera i dane monitorowania nadużyć są przechowywane na potrzeby działania produktu, debugowania i analityki zbiorczej, a następnie podlegają przeglądowi wraz z dojrzewaniem produktu. Okresy przechowywania mogą się zmienić, jeśli zmieni się infrastruktura lub podejście do zgodności.',
+  'Sales, sharing, and advertising': 'Sprzedaż, udostępnianie i reklama',
+  'AtlasGuess does not sell personal data and does not use targeted advertising in the MVP. If that changes, this page and any required opt-out mechanisms will be updated before launch of those features.':
+    'AtlasGuess nie sprzedaje danych osobowych i nie używa reklam ukierunkowanych w MVP. Jeśli to się zmieni, ta strona i wszelkie wymagane mechanizmy rezygnacji zostaną zaktualizowane przed uruchomieniem tych funkcji.',
+  'Your rights': 'Twoje prawa',
+  'Depending on your location, you may have rights to request access, deletion, objection, or more information about how your data is used. Because AtlasGuess does not use accounts, some requests can only be handled to the extent the service can reliably identify the relevant browser-level record. Requests can be sent to':
+    'W zależności od miejsca zamieszkania możesz mieć prawo żądać dostępu, usunięcia, sprzeciwu lub dodatkowych informacji o tym, jak wykorzystywane są Twoje dane. Ponieważ AtlasGuess nie używa kont, część wniosków może zostać obsłużona tylko w takim zakresie, w jakim usługa jest w stanie wiarygodnie zidentyfikować odpowiedni zapis na poziomie przeglądarki. Wnioski można wysyłać na',
   'Terms of Use': 'Warunki korzystania',
   'Legal and Contact': 'Informacje prawne i kontakt',
   'Privacy | AtlasGuess': 'Prywatność | AtlasGuess',
   'Terms | AtlasGuess': 'Regulamin | AtlasGuess',
   'Legal | AtlasGuess': 'Informacje prawne | AtlasGuess',
+  'This page explains what AtlasGuess stores, what it sends to the server, and how the MVP handles privacy requests. The goal is to keep data collection minimal while still running one daily guess per player.':
+    'Ta strona wyjaśnia, co AtlasGuess przechowuje, co wysyła na serwer i jak MVP obsługuje wnioski dotyczące prywatności. Celem jest ograniczenie zbierania danych do minimum przy jednoczesnym zachowaniu jednego dziennego strzału na gracza.',
   'Learn what AtlasGuess is, how the daily geography game works, and which open data sources power the experience.':
     'Dowiedz się, czym jest AtlasGuess, jak działa codzienna gra geograficzna i jakie otwarte źródła danych ją zasilają.',
   Legal: 'Informacje prawne',
@@ -138,6 +176,28 @@ const pl = {
   'Back to play': 'Powrót do gry',
   'Practical note': 'Uwaga praktyczna',
   'Last updated {{date}}': 'Ostatnia aktualizacja {{date}}',
+  'Terms of use for the AtlasGuess daily geography game.':
+    'Warunki korzystania z codziennej gry geograficznej AtlasGuess.',
+  'These terms describe the basic rules for using AtlasGuess. They are written for the current MVP: one daily geography game, no account system, and no paid features.':
+    'Niniejszy regulamin opisuje podstawowe zasady korzystania z AtlasGuess. Został przygotowany dla obecnego MVP: jednej codziennej gry geograficznej, bez systemu kont i bez płatnych funkcji.',
+  'Using the service': 'Korzystanie z usługi',
+  'AtlasGuess is a daily geography game. You may use the service for personal, non-commercial play, subject to these terms and any reasonable product limits applied to keep the game fair and available.':
+    'AtlasGuess to codzienna gra geograficzna. Możesz korzystać z usługi do osobistej, niekomercyjnej gry, z zastrzeżeniem niniejszego regulaminu i wszelkich rozsądnych ograniczeń produktu stosowanych w celu utrzymania uczciwości i dostępności gry.',
+  'Daily gameplay rules': 'Zasady codziennej rozgrywki',
+  'AtlasGuess is built around one primary country guess per day key and client identifier. Once a daily result is submitted, it is locked for that day. Follow-up bonus rounds, if offered, do not change the main daily result.':
+    'AtlasGuess opiera się na jednym głównym strzale kraju dla każdego klucza dnia i identyfikatora klienta. Po wysłaniu dziennego wyniku zostaje on zablokowany na ten dzień. Dodatkowe rundy bonusowe, jeśli są oferowane, nie zmieniają głównego wyniku dziennego.',
+  'Fair use and abuse restrictions': 'Dozwolone użycie i ograniczenia nadużyć',
+  'You may not use bots, scraping, automation, reverse-engineered request flows, or other abusive methods to interfere with gameplay, bypass one-guess-per-day limits, harm the service, or distort product analytics. AtlasGuess may limit, reject, or block abusive traffic to protect the game and its infrastructure.':
+    'Nie wolno używać botów, scrapingu, automatyzacji, odtwarzanych metodą inżynierii wstecznej przepływów żądań ani innych nadużyć w celu zakłócania rozgrywki, obchodzenia limitu jednego strzału dziennie, szkodzenia usłudze lub zniekształcania analityki produktu. AtlasGuess może ograniczać, odrzucać lub blokować nadużyciowy ruch, aby chronić grę i jej infrastrukturę.',
+  'Intellectual property': 'Własność intelektualna',
+  'The AtlasGuess product, branding, interface, and original game logic are owned by the operator or its licensors. Open-source software, map tiles, and geographic datasets remain subject to their own licenses and attribution requirements.':
+    'Produkt AtlasGuess, marka, interfejs i oryginalna logika gry należą do operatora lub jego licencjodawców. Oprogramowanie open source, kafelki map i zbiory danych geograficznych nadal podlegają własnym licencjom i wymogom dotyczącym atrybucji.',
+  'Availability and disclaimers': 'Dostępność i zastrzeżenia',
+  'AtlasGuess is provided on an as-is and as-available basis. The service may change, be interrupted, or be withdrawn without notice. The operator does not guarantee uninterrupted availability, bug-free operation, or permanent preservation of gameplay history.':
+    'AtlasGuess jest udostępniany w stanie takim, jaki jest, i zależnie od dostępności. Usługa może zostać zmieniona, przerwana lub wycofana bez powiadomienia. Operator nie gwarantuje nieprzerwanej dostępności, działania bez błędów ani trwałego zachowania historii rozgrywki.',
+  'Liability': 'Odpowiedzialność',
+  'To the extent permitted by law, the operator is not liable for indirect or consequential damages arising from use of the service. Nothing in these terms excludes liability that cannot be excluded under applicable law.':
+    'W zakresie dozwolonym przez prawo operator nie ponosi odpowiedzialności za szkody pośrednie lub następcze wynikające z korzystania z usługi. Żaden zapis niniejszego regulaminu nie wyłącza odpowiedzialności, której nie można wyłączyć na mocy obowiązującego prawa.',
 } satisfies Record<string, string>
 
 export default pl

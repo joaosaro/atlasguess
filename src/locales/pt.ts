@@ -135,6 +135,28 @@ const pt = {
   'Back to play': 'Voltar ao jogo',
   'Practical note': 'Nota prática',
   'Last updated {{date}}': 'Última atualização {{date}}',
+  'Terms of use for the AtlasGuess daily geography game.':
+    'Termos de utilização do jogo diário de geografia AtlasGuess.',
+  'These terms describe the basic rules for using AtlasGuess. They are written for the current MVP: one daily geography game, no account system, and no paid features.':
+    'Estes termos descrevem as regras básicas de utilização do AtlasGuess. Foram escritos para o MVP atual: um jogo diário de geografia, sem sistema de contas e sem funcionalidades pagas.',
+  'Using the service': 'Utilização do serviço',
+  'AtlasGuess is a daily geography game. You may use the service for personal, non-commercial play, subject to these terms and any reasonable product limits applied to keep the game fair and available.':
+    'O AtlasGuess é um jogo diário de geografia. Podes usar o serviço para jogo pessoal e não comercial, sujeito a estes termos e a quaisquer limites razoáveis do produto aplicados para manter o jogo justo e disponível.',
+  'Daily gameplay rules': 'Regras diárias de jogo',
+  'AtlasGuess is built around one primary country guess per day key and client identifier. Once a daily result is submitted, it is locked for that day. Follow-up bonus rounds, if offered, do not change the main daily result.':
+    'O AtlasGuess assenta numa única tentativa principal de país por chave de dia e identificador de cliente. Depois de um resultado diário ser submetido, fica bloqueado nesse dia. Rondas extra posteriores, quando existirem, não alteram o resultado diário principal.',
+  'Fair use and abuse restrictions': 'Utilização aceitável e restrições contra abuso',
+  'You may not use bots, scraping, automation, reverse-engineered request flows, or other abusive methods to interfere with gameplay, bypass one-guess-per-day limits, harm the service, or distort product analytics. AtlasGuess may limit, reject, or block abusive traffic to protect the game and its infrastructure.':
+    'Não podes usar bots, scraping, automação, fluxos de pedidos obtidos por engenharia inversa, nem outros métodos abusivos para interferir com o jogo, contornar os limites de uma tentativa por dia, prejudicar o serviço ou distorcer a análise do produto. O AtlasGuess pode limitar, rejeitar ou bloquear tráfego abusivo para proteger o jogo e a sua infraestrutura.',
+  'Intellectual property': 'Propriedade intelectual',
+  'The AtlasGuess product, branding, interface, and original game logic are owned by the operator or its licensors. Open-source software, map tiles, and geographic datasets remain subject to their own licenses and attribution requirements.':
+    'O produto AtlasGuess, a marca, a interface e a lógica original do jogo pertencem ao operador ou aos seus licenciadores. O software de código aberto, os mosaicos de mapa e os conjuntos de dados geográficos continuam sujeitos às respetivas licenças e requisitos de atribuição.',
+  'Availability and disclaimers': 'Disponibilidade e isenções de responsabilidade',
+  'AtlasGuess is provided on an as-is and as-available basis. The service may change, be interrupted, or be withdrawn without notice. The operator does not guarantee uninterrupted availability, bug-free operation, or permanent preservation of gameplay history.':
+    'O AtlasGuess é disponibilizado tal como está e conforme disponível. O serviço pode mudar, ser interrompido ou retirado sem aviso. O operador não garante disponibilidade ininterrupta, funcionamento sem erros ou preservação permanente do histórico de jogo.',
+  'Liability': 'Responsabilidade',
+  'To the extent permitted by law, the operator is not liable for indirect or consequential damages arising from use of the service. Nothing in these terms excludes liability that cannot be excluded under applicable law.':
+    'Na medida permitida por lei, o operador não é responsável por danos indiretos ou consequenciais resultantes da utilização do serviço. Nada nestes termos exclui responsabilidade que não possa ser excluída ao abrigo da lei aplicável.',
 } satisfies Record<string, string>
 
 export default pt

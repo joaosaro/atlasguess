@@ -10,11 +10,49 @@ const cs = {
   'AtlasGuess uses open map and geography sources. The 2D planisphere uses Leaflet with OpenStreetMap-based tiles, and country boundary geometry is derived from Natural Earth data prepared for game use.':
     'AtlasGuess používá otevřené mapové a geografické zdroje. Dvourozměrný planisfér využívá Leaflet s dlaždicemi založenými na OpenStreetMap a geometrie hranic států vychází z dat Natural Earth připravených pro hru.',
   'Privacy Policy': 'Zásady ochrany soukromí',
+  'Controller and contact': 'Správce a kontakt',
+  'How AtlasGuess stores browser identifiers, gameplay state, and server-side results for the daily geography game.':
+    'Jak AtlasGuess ukládá identifikátory prohlížeče, stav hry a výsledky na serveru pro denní zeměpisnou hru.',
+  '{{operator}} operates {{site}}. For privacy questions or requests, email':
+    '{{operator}} provozuje {{site}}. V případě dotazů nebo žádostí týkajících se soukromí napište na',
+  'The operator is currently based in {{region}}.':
+    'Provozovatel v současnosti sídlí v {{region}}.',
+  'What AtlasGuess stores in your browser':
+    'Co AtlasGuess ukládá ve vašem prohlížeči',
+  'AtlasGuess stores a small set of values in localStorage: a stable client identifier, your current-day guess restore state, local bonus-round drafts, and a consent record for optional remembered preferences. These keys are used to keep the daily session stable on reload and to restore the same browser to the correct day state.':
+    'AtlasGuess ukládá do localStorage malou sadu hodnot: stabilní identifikátor klienta, stav pro obnovení dnešního tipu, místní koncepty bonusových kol a záznam souhlasu pro volitelné zapamatování předvoleb. Tyto klíče slouží k tomu, aby denní relace zůstala po obnovení stránky stabilní a aby se stejný prohlížeč vrátil do správného stavu dne.',
+  'The gameplay-critical storage used to enforce one guess per day is required for the service to work. If browser storage is disabled, AtlasGuess cannot provide the daily game.':
+    'Úložiště nezbytné pro hru, které vynucuje jeden tip za den, je nutné pro fungování služby. Pokud je úložiště prohlížeče vypnuté, AtlasGuess nemůže denní hru poskytovat.',
+  'What AtlasGuess sends or stores server-side':
+    'Co AtlasGuess odesílá nebo ukládá na serveru',
+  'When you play, AtlasGuess stores the gameplay data needed to validate one guess per day and restore results. This can include your stable client identifier, the day key, submitted coordinates, correctness, distance, direction, bonus-round results, and operational timestamps.':
+    'Když hrajete, AtlasGuess ukládá herní data potřebná k ověření jednoho tipu za den a k obnovení výsledků. Může jít o váš stabilní identifikátor klienta, denní klíč, odeslané souřadnice, správnost, vzdálenost, směr, výsledky bonusových kol a provozní časová razítka.',
+  'AtlasGuess also derives an ip_country value from Vercel geolocation headers. This is stored as country-level metadata only for analytics and abuse monitoring. AtlasGuess does not intentionally store raw IP addresses as product analytics data.':
+    'AtlasGuess také odvozuje hodnotu ip_country z geolokačních hlaviček Vercelu. Tato hodnota se ukládá pouze jako metadata na úrovni země pro analytiku a sledování zneužití. AtlasGuess záměrně neukládá surové IP adresy jako data produktové analytiky.',
+  'Purposes and legal bases': 'Účely a právní základy',
+  'AtlasGuess processes this data to run the daily game, enforce the one-guess-per-day rule, restore your result, prevent abuse, and understand country-level usage patterns. For users in the European Union, these activities are generally carried out on the basis of providing the requested service and the operator\'s legitimate interests in operating and defending the game.':
+    'AtlasGuess zpracovává tato data za účelem provozu denní hry, vynucení pravidla jednoho tipu za den, obnovení vašeho výsledku, předcházení zneužití a porozumění vzorcům používání na úrovni zemí. U uživatelů v Evropské unii jsou tyto činnosti obvykle prováděny na základě poskytování požadované služby a oprávněných zájmů provozovatele na provozu a ochraně hry.',
+  'Optional remembered preferences, such as saved view mode, are stored only after the device has opted into preference storage.':
+    'Volitelně zapamatované předvolby, například uložený režim zobrazení, se ukládají až poté, co zařízení udělí souhlas s ukládáním předvoleb.',
+  'Processors and transfers': 'Zpracovatelé a předávání',
+  'AtlasGuess uses Vercel for hosting and request handling and Supabase for database infrastructure. Depending on deployment configuration, data may be processed outside your home country. If data is transferred outside the EEA, AtlasGuess expects its providers to rely on their standard transfer mechanisms and contractual commitments.':
+    'AtlasGuess používá Vercel pro hosting a zpracování požadavků a Supabase pro databázovou infrastrukturu. V závislosti na konfiguraci nasazení mohou být data zpracovávána mimo vaši domovskou zemi. Pokud jsou data předávána mimo EHP, AtlasGuess předpokládá, že se jeho poskytovatelé opírají o své standardní mechanismy přenosu a smluvní závazky.',
+  Retention: 'Doba uchování',
+  'Browser storage remains until you clear it or replace it through normal gameplay. Server-side gameplay records and abuse-monitoring data are retained for product operations, debugging, and aggregate analytics, then reviewed as the product matures. Retention windows may change if the infrastructure or compliance posture changes.':
+    'Úložiště prohlížeče zůstává zachováno, dokud jej nevymažete nebo nenahradíte běžným hraním. Záznamy o hře na straně serveru a data pro sledování zneužití se uchovávají pro provoz produktu, ladění a souhrnnou analytiku a následně se přehodnocují s tím, jak produkt dozrává. Doby uchování se mohou změnit, pokud se změní infrastruktura nebo požadavky na soulad.',
+  'Sales, sharing, and advertising': 'Prodej, sdílení a reklama',
+  'AtlasGuess does not sell personal data and does not use targeted advertising in the MVP. If that changes, this page and any required opt-out mechanisms will be updated before launch of those features.':
+    'AtlasGuess v MVP neprodává osobní údaje a nepoužívá cílenou reklamu. Pokud se to změní, tato stránka i všechny požadované mechanismy odhlášení budou aktualizovány ještě před spuštěním těchto funkcí.',
+  'Your rights': 'Vaše práva',
+  'Depending on your location, you may have rights to request access, deletion, objection, or more information about how your data is used. Because AtlasGuess does not use accounts, some requests can only be handled to the extent the service can reliably identify the relevant browser-level record. Requests can be sent to':
+    'V závislosti na vaší poloze můžete mít právo požadovat přístup, výmaz, vznést námitku nebo získat více informací o tom, jak jsou vaše data používána. Protože AtlasGuess nepoužívá účty, lze některé žádosti vyřídit jen tehdy, pokud služba dokáže spolehlivě identifikovat příslušný záznam na úrovni prohlížeče. Žádosti lze zasílat na',
   'Terms of Use': 'Podmínky použití',
   'Legal and Contact': 'Právní informace a kontakt',
   'Privacy | AtlasGuess': 'Soukromí | AtlasGuess',
   'Terms | AtlasGuess': 'Podmínky | AtlasGuess',
   'Legal | AtlasGuess': 'Právní informace | AtlasGuess',
+  'This page explains what AtlasGuess stores, what it sends to the server, and how the MVP handles privacy requests. The goal is to keep data collection minimal while still running one daily guess per player.':
+    'Tato stránka vysvětluje, co AtlasGuess ukládá, co odesílá na server a jak MVP řeší žádosti týkající se soukromí. Cílem je udržet sběr dat na minimu a zároveň zachovat jeden denní tip pro každého hráče.',
   'Learn what AtlasGuess is, how the daily geography game works, and which open data sources power the experience.':
     'Zjistěte, co je AtlasGuess, jak funguje denní zeměpisná hra a které otevřené zdroje dat ji pohánějí.',
   Legal: 'Právní informace',
@@ -137,6 +175,28 @@ const cs = {
   'Back to play': 'Zpět do hry',
   'Practical note': 'Praktická poznámka',
   'Last updated {{date}}': 'Poslední aktualizace {{date}}',
+  'Terms of use for the AtlasGuess daily geography game.':
+    'Podmínky používání denní zeměpisné hry AtlasGuess.',
+  'These terms describe the basic rules for using AtlasGuess. They are written for the current MVP: one daily geography game, no account system, and no paid features.':
+    'Tyto podmínky popisují základní pravidla používání AtlasGuess. Jsou napsány pro současné MVP: jednu denní zeměpisnou hru, bez účtů a bez placených funkcí.',
+  'Using the service': 'Používání služby',
+  'AtlasGuess is a daily geography game. You may use the service for personal, non-commercial play, subject to these terms and any reasonable product limits applied to keep the game fair and available.':
+    'AtlasGuess je denní zeměpisná hra. Službu můžete používat pro osobní nekomerční hraní v souladu s těmito podmínkami a s přiměřenými limity produktu, které mají udržet hru férovou a dostupnou.',
+  'Daily gameplay rules': 'Pravidla denního hraní',
+  'AtlasGuess is built around one primary country guess per day key and client identifier. Once a daily result is submitted, it is locked for that day. Follow-up bonus rounds, if offered, do not change the main daily result.':
+    'AtlasGuess je postaven na jednom hlavním tipu země pro každý denní klíč a identifikátor klienta. Jakmile je denní výsledek odeslán, je pro daný den uzamčen. Navazující bonusová kola, pokud jsou nabídnuta, nemění hlavní denní výsledek.',
+  'Fair use and abuse restrictions': 'Pravidla férového používání a omezení zneužití',
+  'You may not use bots, scraping, automation, reverse-engineered request flows, or other abusive methods to interfere with gameplay, bypass one-guess-per-day limits, harm the service, or distort product analytics. AtlasGuess may limit, reject, or block abusive traffic to protect the game and its infrastructure.':
+    'Nesmíte používat boty, scraping, automatizaci, zpětně analyzované toky požadavků ani jiné zneužívající metody k narušování hraní, obcházení limitu jednoho tipu denně, poškozování služby nebo zkreslování produktové analytiky. AtlasGuess může zneužívající provoz omezit, odmítnout nebo zablokovat, aby chránil hru a její infrastrukturu.',
+  'Intellectual property': 'Duševní vlastnictví',
+  'The AtlasGuess product, branding, interface, and original game logic are owned by the operator or its licensors. Open-source software, map tiles, and geographic datasets remain subject to their own licenses and attribution requirements.':
+    'Produkt AtlasGuess, značka, rozhraní a původní herní logika patří provozovateli nebo jeho poskytovatelům licencí. Open-source software, mapové dlaždice a geografické datové sady nadále podléhají vlastním licencím a požadavkům na uvedení zdroje.',
+  'Availability and disclaimers': 'Dostupnost a zřeknutí se odpovědnosti',
+  'AtlasGuess is provided on an as-is and as-available basis. The service may change, be interrupted, or be withdrawn without notice. The operator does not guarantee uninterrupted availability, bug-free operation, or permanent preservation of gameplay history.':
+    'AtlasGuess je poskytován tak, jak je, a podle aktuální dostupnosti. Služba se může změnit, být přerušena nebo ukončena bez upozornění. Provozovatel nezaručuje nepřetržitou dostupnost, bezchybný provoz ani trvalé uchování herní historie.',
+  'Liability': 'Odpovědnost',
+  'To the extent permitted by law, the operator is not liable for indirect or consequential damages arising from use of the service. Nothing in these terms excludes liability that cannot be excluded under applicable law.':
+    'V rozsahu povoleném zákonem provozovatel neodpovídá za nepřímé nebo následné škody vzniklé používáním služby. Nic v těchto podmínkách nevylučuje odpovědnost, kterou nelze podle příslušného práva vyloučit.',
 } satisfies Record<string, string>
 
 export default cs
