@@ -126,6 +126,7 @@ const pl = {
   'Bonus skipped.': 'Bonus pominięty.',
   'Choose one capital, then submit.':
     'Wybierz jedną stolicę, a potem wyślij odpowiedź.',
+  Close: 'Blisko',
   'Correct capital': 'Poprawna stolica',
   'Skip bonus': 'Pomiń bonus',
   'Submit answer': 'Wyślij odpowiedź',
@@ -135,6 +136,8 @@ const pl = {
   Answered: 'Odpowiedziano',
   'Distance to capital: {{distance}} km':
     'Odległość do stolicy: {{distance}} km',
+  'Distance to capital: {{distance}} km · {{accuracy}}% {{label}}':
+    'Odległość do stolicy: {{distance}} km · {{accuracy}}% {{label}}',
   'Selected point: {{point}}': 'Wybrany punkt: {{point}}',
   'Use the map to place one point for the capital.':
     'Użyj mapy, aby umieścić jeden punkt dla stolicy.',
@@ -144,6 +147,7 @@ const pl = {
   'All three results': 'Wszystkie trzy wyniki',
   'Capital challenge': 'Wyzwanie ze stolicą',
   'Capital placement': 'Umieszczenie stolicy',
+  Excellent: 'Świetnie',
   Missed: 'Chybiono',
   Wrong: 'Źle',
   Measured: 'Zmierzono',

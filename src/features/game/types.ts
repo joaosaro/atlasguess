@@ -55,6 +55,7 @@ export interface CapitalPlacementResult {
   guessPoint: MapPoint | null
   actualPoint: MapPoint | null
   distanceKm: number | null
+  accuracyPercent?: number | null
 }
 
 export interface DailySessionPayload {
@@ -103,6 +104,7 @@ export interface CapitalPlacementRoundState {
   guessPoint: MapPoint | null
   actualPoint: MapPoint | null
   distanceKm: number | null
+  accuracyPercent?: number | null
 }
 
 export interface DailySessionState {

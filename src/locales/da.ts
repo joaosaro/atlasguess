@@ -126,6 +126,7 @@ const da = {
   'Bonus skipped.': 'Bonus sprunget over.',
   'Choose one capital, then submit.':
     'Vælg én hovedstad, og indsend derefter.',
+  Close: 'Tæt på',
   'Correct capital': 'Korrekt hovedstad',
   'Skip bonus': 'Spring bonus over',
   'Submit answer': 'Indsend svar',
@@ -135,6 +136,8 @@ const da = {
   Answered: 'Besvaret',
   'Distance to capital: {{distance}} km':
     'Afstand til hovedstad: {{distance}} km',
+  'Distance to capital: {{distance}} km · {{accuracy}}% {{label}}':
+    'Afstand til hovedstad: {{distance}} km · {{accuracy}}% {{label}}',
   'Selected point: {{point}}': 'Valgt punkt: {{point}}',
   'Use the map to place one point for the capital.':
     'Brug kortet til at placere ét punkt for hovedstaden.',
@@ -144,6 +147,7 @@ const da = {
   'All three results': 'Alle tre resultater',
   'Capital challenge': 'Hovedstadsudfordring',
   'Capital placement': 'Placering af hovedstad',
+  Excellent: 'Fremragende',
   Missed: 'Missede',
   Wrong: 'Forkert',
   Measured: 'Målt',

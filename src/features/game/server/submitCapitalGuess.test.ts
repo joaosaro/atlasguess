@@ -78,6 +78,7 @@ describe('submitCapitalGuess', () => {
       guessPoint: null,
       actualPoint: null,
       distanceKm: null,
+      accuracyPercent: null,
       isCorrect: false,
     })
 

@@ -124,6 +124,7 @@ const cs = {
   'Bonus skipped.': 'Bonus přeskočen.',
   'Choose one capital, then submit.':
     'Vyberte jedno hlavní město a odešlete odpověď.',
+  Close: 'Blízko',
   'Correct capital': 'Správné hlavní město',
   'Skip bonus': 'Přeskočit bonus',
   'Submit answer': 'Odeslat odpověď',
@@ -132,6 +133,8 @@ const cs = {
   Answered: 'Zodpovězeno',
   'Distance to capital: {{distance}} km':
     'Vzdálenost k hlavnímu městu: {{distance}} km',
+  'Distance to capital: {{distance}} km · {{accuracy}}% {{label}}':
+    'Vzdálenost k hlavnímu městu: {{distance}} km · {{accuracy}}% {{label}}',
   'Selected point: {{point}}': 'Vybraný bod: {{point}}',
   'Use the map to place one point for the capital.':
     'Pomocí mapy umístěte jeden bod pro hlavní město.',
@@ -141,6 +144,7 @@ const cs = {
   'All three results': 'Všechny tři výsledky',
   'Capital challenge': 'Výzva s hlavním městem',
   'Capital placement': 'Umístění hlavního města',
+  Excellent: 'Výborně',
   Missed: 'Minuto',
   Wrong: 'Špatně',
   Measured: 'Změřeno',

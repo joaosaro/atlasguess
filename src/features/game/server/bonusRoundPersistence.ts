@@ -14,6 +14,7 @@ export interface BonusRoundResultRecord {
   guessPoint: MapPoint | null
   actualPoint: MapPoint | null
   distanceKm: number | null
+  accuracyPercent: number | null
   isCorrect: boolean | null
 }
 
@@ -38,6 +39,7 @@ interface BonusRoundResultRow {
   actual_lat: number | null
   actual_lng: number | null
   distance_km: number | null
+  accuracy_percent: number | null
   is_correct: boolean | null
 }
 
@@ -57,6 +59,7 @@ function mapRowToRecord(row: BonusRoundResultRow): BonusRoundResultRecord {
         ? null
         : { lat: row.actual_lat, lng: row.actual_lng },
     distanceKm: row.distance_km,
+    accuracyPercent: row.accuracy_percent,
     isCorrect: row.is_correct,
   }
 }
@@ -86,7 +89,7 @@ export async function getPersistedBonusRoundResults(
     method: 'GET',
     query: {
       select:
-        'day_key,client_user_id,round_type,status,answer_text,guess_lat,guess_lng,actual_lat,actual_lng,distance_km,is_correct',
+        'day_key,client_user_id,round_type,status,answer_text,guess_lat,guess_lng,actual_lat,actual_lng,distance_km,accuracy_percent,is_correct',
       client_user_id: `eq.${clientUserId}`,
       day_key: `eq.${dayKey}`,
     },
@@ -139,6 +142,7 @@ export async function persistBonusRoundResult(
       actual_lat: input.actualPoint?.lat ?? null,
       actual_lng: input.actualPoint?.lng ?? null,
       distance_km: input.distanceKm,
+      accuracy_percent: input.accuracyPercent,
       is_correct: input.isCorrect,
     },
     prefer: 'return=minimal',

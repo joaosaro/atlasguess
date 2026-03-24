@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useClientUserId } from '../hooks/useClientUserId'
 import { useDailySession } from '../hooks/useDailySession'
@@ -8,6 +8,7 @@ import type { DailyStep } from '../types'
 import { BonusResultsSummary } from './BonusResultsSummary'
 import { CapitalGuessCard } from './CapitalGuessCard'
 import { CapitalPlacementCard } from './CapitalPlacementCard'
+import { CelebrationBurst } from './CelebrationBurst'
 import { DailyStepNav, getStepStatus } from './DailyStepNav'
 import { GamePrompt } from './GamePrompt'
 import { InteractionViewport } from './InteractionViewport'
@@ -33,6 +34,9 @@ export function GameScreen({
 }: GameScreenProps) {
   const { t } = useTranslation()
   const [activeStep, setActiveStep] = useState<DailyStep>('daily-round')
+  const [celebrationBurstId, setCelebrationBurstId] = useState<number | null>(
+    null,
+  )
   const [pendingScrollStep, setPendingScrollStep] = useState<DailyStep | null>(
     null,
   )
@@ -150,6 +154,9 @@ export function GameScreen({
 
   const isMainViewportLocked =
     hasGuessedToday || Boolean(challengeErrorMessage) || isSessionLoading
+  const hasMountedCelebrationRef = useRef(false)
+  const previousStepOneSuccessRef = useRef(false)
+  const previousStepThreeSuccessRef = useRef(false)
   const showCapitalPlacementViewport = activeStep === 'capital-place'
   const suggestedStep =
     activeStep !== 'capital-guess' &&
@@ -190,8 +197,43 @@ export function GameScreen({
     setPendingScrollTarget(scrollTarget)
   }
 
+  useEffect(() => {
+    const stepOneSuccess =
+      session.mainRound.status === 'revealed' &&
+      session.mainRound.feedback?.inside === true
+    const stepThreeSuccess =
+      session.bonusRounds.capitalPlace.status === 'answered' &&
+      (session.bonusRounds.capitalPlace.accuracyPercent ?? -1) >= 85
+
+    if (!hasMountedCelebrationRef.current) {
+      hasMountedCelebrationRef.current = true
+      previousStepOneSuccessRef.current = stepOneSuccess
+      previousStepThreeSuccessRef.current = stepThreeSuccess
+      return
+    }
+
+    if (
+      (stepOneSuccess && !previousStepOneSuccessRef.current) ||
+      (stepThreeSuccess && !previousStepThreeSuccessRef.current)
+    ) {
+      setCelebrationBurstId(Date.now())
+    }
+
+    previousStepOneSuccessRef.current = stepOneSuccess
+    previousStepThreeSuccessRef.current = stepThreeSuccess
+  }, [
+    session.mainRound.status,
+    session.mainRound.feedback?.inside,
+    session.bonusRounds.capitalPlace.status,
+    session.bonusRounds.capitalPlace.accuracyPercent,
+  ])
+
   return (
-    <>
+    <div className="game-screen">
+      <CelebrationBurst
+        burstId={celebrationBurstId}
+        onComplete={() => setCelebrationBurstId(null)}
+      />
       <header className="app-header">
         <div className="brand-lockup">
           <img
@@ -412,6 +454,6 @@ export function GameScreen({
           ) : null}
         </div>
       </section>
-    </>
+    </div>
   )
 }

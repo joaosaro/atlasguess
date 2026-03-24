@@ -86,6 +86,7 @@ const pt = {
   'Bonus skipped.': 'Bónus ignorado.',
   'Choose one capital, then submit.':
     'Escolhe uma capital e envia.',
+  Close: 'Perto',
   'Correct capital': 'Capital correta',
   'Skip bonus': 'Ignorar bónus',
   'Submit answer': 'Enviar resposta',
@@ -94,6 +95,8 @@ const pt = {
   Answered: 'Respondido',
   'Distance to capital: {{distance}} km':
     'Distância até à capital: {{distance}} km',
+  'Distance to capital: {{distance}} km · {{accuracy}}% {{label}}':
+    'Distância até à capital: {{distance}} km · {{accuracy}}% {{label}}',
   'Selected point: {{point}}': 'Ponto selecionado: {{point}}',
   'Use the map to place one point for the capital.':
     'Usa o mapa para colocar um ponto para a capital.',
@@ -103,6 +106,7 @@ const pt = {
   'All three results': 'Os três resultados',
   'Capital challenge': 'Desafio da capital',
   'Capital placement': 'Colocação da capital',
+  Excellent: 'Excelente',
   Missed: 'Falhado',
   Wrong: 'Errado',
   Measured: 'Medido',

@@ -40,6 +40,7 @@ const baseSession: DailySessionState = {
       guessPoint: { lat: 35.7, lng: 51.42 },
       actualPoint: { lat: 35.7, lng: 51.42 },
       distanceKm: 376.4,
+      accuracyPercent: 72,
     },
   },
   ui: {
@@ -58,6 +59,7 @@ describe('BonusResultsSummary', () => {
     expect(screen.getByText('Capital placement')).toBeTruthy()
     expect(screen.getByText('Shiraz')).toBeTruthy()
     expect(screen.getByText('Tehran')).toBeTruthy()
-    expect(screen.getByText('376.4 km')).toBeTruthy()
+    expect(screen.getByText('Close')).toBeTruthy()
+    expect(screen.getByText('Distance to capital: 376.4 km · 72% Close')).toBeTruthy()
   })
 })

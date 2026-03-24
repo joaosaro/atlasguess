@@ -20,6 +20,14 @@ export function CapitalPlacementCard({
 }: CapitalPlacementCardProps) {
   const { t } = useTranslation()
   const isInteractive = round.status === 'available' || round.status === 'draft'
+  const accuracyLabel =
+    round.accuracyPercent === null || round.accuracyPercent === undefined
+      ? null
+      : round.accuracyPercent >= 85
+        ? t('Excellent')
+        : round.accuracyPercent >= 60
+          ? t('Close')
+          : t('Missed')
 
   return (
     <Card className="bonus-card info-card">
@@ -54,9 +62,15 @@ export function CapitalPlacementCard({
 
       <p className="bonus-card-note">
         {round.distanceKm !== null
-          ? t('Distance to capital: {{distance}} km', {
-              distance: round.distanceKm.toFixed(1),
-            })
+          ? accuracyLabel
+            ? t('Distance to capital: {{distance}} km · {{accuracy}}% {{label}}', {
+                distance: round.distanceKm.toFixed(1),
+                accuracy: round.accuracyPercent,
+                label: accuracyLabel,
+              })
+            : t('Distance to capital: {{distance}} km', {
+                distance: round.distanceKm.toFixed(1),
+              })
           : isInteractive
             ? t('Selected point: {{point}}', {
                 point: formatGeoPointLabel(round.draftPoint),

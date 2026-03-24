@@ -68,6 +68,7 @@ function createEmptyState(dayKey: string): DailySessionState {
         guessPoint: null,
         actualPoint: null,
         distanceKm: null,
+        accuracyPercent: null,
       },
     },
     ui: {
@@ -225,6 +226,8 @@ function buildStateFromPayload(
         guessPoint: payload.bonusRounds.capitalPlace.result?.guessPoint ?? null,
         actualPoint: payload.bonusRounds.capitalPlace.result?.actualPoint ?? null,
         distanceKm: payload.bonusRounds.capitalPlace.result?.distanceKm ?? null,
+        accuracyPercent:
+          payload.bonusRounds.capitalPlace.result?.accuracyPercent ?? null,
       },
     },
     ui: {
@@ -410,6 +413,7 @@ export function dailySessionReducer(
             guessPoint: action.result.guessPoint,
             actualPoint: action.result.actualPoint,
             distanceKm: action.result.distanceKm,
+            accuracyPercent: action.result.accuracyPercent ?? null,
           },
         },
       })

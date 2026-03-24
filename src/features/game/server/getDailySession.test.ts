@@ -96,6 +96,7 @@ describe('getDailySession', () => {
         guessPoint: null,
         actualPoint: null,
         distanceKm: null,
+        accuracyPercent: null,
         isCorrect: true,
       },
     })
@@ -107,5 +108,60 @@ describe('getDailySession', () => {
 
     expect(session.bonusRounds.capitalGuess.status).toBe('answered')
     expect(session.bonusRounds.capitalPlace.status).toBe('available')
+  })
+
+  it('hydrates capital placement accuracy percent into the session payload', async () => {
+    mocks.getGuessStatus.mockResolvedValue({
+      hasGuessed: true,
+      confirmedPoint: { lat: 38.72, lng: -9.13 },
+      feedback: {
+        inside: true,
+        distanceKm: 0,
+        direction: 'On target',
+        targetPoint: { lat: 38.72, lng: -9.13 },
+        targetGeometry: {
+          type: 'Polygon',
+          coordinates: [[[0, 0]]],
+        },
+      },
+    })
+    mocks.getPersistedBonusRoundResults.mockResolvedValue({
+      capital_guess: {
+        dayKey: '2026-03-21',
+        clientUserId: '550e8400-e29b-41d4-a716-446655440000',
+        roundType: 'capital_guess',
+        status: 'answered',
+        answerText: 'Lisbon',
+        guessPoint: null,
+        actualPoint: null,
+        distanceKm: null,
+        accuracyPercent: null,
+        isCorrect: true,
+      },
+      capital_place: {
+        dayKey: '2026-03-21',
+        clientUserId: '550e8400-e29b-41d4-a716-446655440000',
+        roundType: 'capital_place',
+        status: 'answered',
+        answerText: null,
+        guessPoint: { lat: 38.7, lng: -9.1 },
+        actualPoint: { lat: 38.7223, lng: -9.1393 },
+        distanceKm: 4.2,
+        accuracyPercent: 97,
+        isCorrect: null,
+      },
+    })
+
+    const session = await getDailySession(
+      '550e8400-e29b-41d4-a716-446655440000',
+      '2026-03-21',
+    )
+
+    expect(session.bonusRounds.capitalPlace.result).toEqual({
+      guessPoint: { lat: 38.7, lng: -9.1 },
+      actualPoint: { lat: 38.7223, lng: -9.1393 },
+      distanceKm: 4.2,
+      accuracyPercent: 97,
+    })
   })
 })

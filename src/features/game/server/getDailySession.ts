@@ -76,6 +76,7 @@ export async function getDailySession(
                     }
                   : null),
               distanceKm: capitalPlaceResult.distanceKm,
+              accuracyPercent: capitalPlaceResult.accuracyPercent,
             }
           : null,
       },

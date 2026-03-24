@@ -66,6 +66,7 @@ export async function skipCapitalGuess(input: {
     guessPoint: null,
     actualPoint: null,
     distanceKm: null,
+    accuracyPercent: null,
     isCorrect: null,
   }
 

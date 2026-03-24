@@ -47,6 +47,7 @@ const en = {
   'Challenge day': 'Challenge day',
   'Choose one capital, then submit.':
     'Choose one capital, then submit.',
+  Close: 'Close',
   'Click {{step}} in the step bar to continue.':
     'Click {{step}} in the step bar to continue.',
   'Controller and contact': 'Controller and contact',
@@ -67,6 +68,7 @@ const en = {
   'Done': 'Done',
   'Enable local storage and reload to continue.':
     'Enable local storage and reload to continue.',
+  Excellent: 'Excellent',
   'Each local day, AtlasGuess selects one country target for players who share the same day key. Players get one main country guess. After the result is locked, the game can reveal follow-up capital challenges without changing the main outcome.':
     'Each local day, AtlasGuess selects one country target for players who share the same day key. Players get one main country guess. After the result is locked, the game can reveal follow-up capital challenges without changing the main outcome.',
   'Fair use and abuse restrictions':
@@ -153,6 +155,11 @@ const en = {
   'Submit answer': 'Submit answer',
   'Submit placement': 'Submit placement',
   'Submitting...': 'Submitting...',
+  'Distance to capital: {{distance}} km':
+    'Distance to capital: {{distance}} km',
+  'Distance to capital: {{distance}} km · {{accuracy}}% {{label}}':
+    'Distance to capital: {{distance}} km · {{accuracy}}% {{label}}',
+  Measured: 'Measured',
   'Terms': 'Terms',
   'Terms | AtlasGuess': 'Terms | AtlasGuess',
   'Terms of Use': 'Terms of Use',

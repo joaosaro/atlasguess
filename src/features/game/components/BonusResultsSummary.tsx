@@ -15,6 +15,25 @@ function getCapitalGuessTone(session: DailySessionState): 'success' | 'danger' |
   return 'neutral'
 }
 
+function getCapitalPlacementLabel(
+  accuracyPercent: number | null | undefined,
+  t: (key: string) => string,
+) {
+  if (accuracyPercent === null || accuracyPercent === undefined) {
+    return t('Measured')
+  }
+
+  if (accuracyPercent >= 85) {
+    return t('Excellent')
+  }
+
+  if (accuracyPercent >= 60) {
+    return t('Close')
+  }
+
+  return t('Missed')
+}
+
 export function BonusResultsSummary({ session }: BonusResultsSummaryProps) {
   const { t } = useTranslation()
   const feedback = session.mainRound.feedback
@@ -93,7 +112,7 @@ export function BonusResultsSummary({ session }: BonusResultsSummaryProps) {
             </div>
             <span className="bonus-recap-badge bonus-recap-badge-neutral">
               {capitalPlace.status === 'answered'
-                ? t('Measured')
+                ? getCapitalPlacementLabel(capitalPlace.accuracyPercent, t)
                 : capitalPlace.status === 'skipped'
                   ? t('Skipped')
                   : t('Pending')}
@@ -101,7 +120,17 @@ export function BonusResultsSummary({ session }: BonusResultsSummaryProps) {
           </div>
           <p className="bonus-recap-answer">
             {capitalPlace.distanceKm !== null
-              ? `${capitalPlace.distanceKm.toFixed(1)} km`
+              ? capitalPlace.accuracyPercent === null ||
+                capitalPlace.accuracyPercent === undefined
+                ? `${capitalPlace.distanceKm.toFixed(1)} km`
+                : t('Distance to capital: {{distance}} km · {{accuracy}}% {{label}}', {
+                    distance: capitalPlace.distanceKm.toFixed(1),
+                    accuracy: capitalPlace.accuracyPercent,
+                    label: getCapitalPlacementLabel(
+                      capitalPlace.accuracyPercent,
+                      t,
+                    ),
+                  })
               : capitalPlace.status === 'skipped'
                 ? t('Skipped')
                 : t('Pending')}

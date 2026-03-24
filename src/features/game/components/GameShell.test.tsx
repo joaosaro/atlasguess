@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { vi } from 'vitest'
 import type { DailySessionState, GuessFeedback, MapPoint, ViewMode } from '../types'
 import { GameShell } from './GameShell'
@@ -48,6 +48,7 @@ const mockSession = vi.hoisted(() => ({
         guessPoint: null,
         actualPoint: null,
         distanceKm: null,
+        accuracyPercent: null,
       },
     },
     ui: {
@@ -93,12 +94,29 @@ vi.mock('./GlobeView', () => ({
 
 describe('GameShell action states', () => {
   const scrollIntoView = vi.fn()
+  let reducedMotionMatches = false
 
   beforeEach(() => {
+    vi.useFakeTimers()
     scrollIntoView.mockReset()
     Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
       configurable: true,
       value: scrollIntoView,
+    })
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches:
+          query === '(prefers-reduced-motion: reduce)' ? reducedMotionMatches : false,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
     })
     mockUseDailySession.mockImplementation((options: { resetNonce?: number }) => ({
       dayKey: '2026-03-20',
@@ -144,6 +162,22 @@ describe('GameShell action states', () => {
     mockSession.session.mainRound.confirmedPoint = null
     mockSession.session.mainRound.feedback = null
     mockSession.session.ui.activeStep = 'daily-round'
+    mockSession.session.bonusRounds.capitalGuess.status = 'locked'
+    mockSession.session.bonusRounds.capitalGuess.options = []
+    mockSession.session.bonusRounds.capitalGuess.answer = null
+    mockSession.session.bonusRounds.capitalGuess.isCorrect = null
+    mockSession.session.bonusRounds.capitalGuess.correctAnswer = null
+    mockSession.session.bonusRounds.capitalPlace.status = 'locked'
+    mockSession.session.bonusRounds.capitalPlace.distanceKm = null
+    mockSession.session.bonusRounds.capitalPlace.accuracyPercent = null
+    reducedMotionMatches = false
+  })
+
+  afterEach(() => {
+    act(() => {
+      vi.runOnlyPendingTimers()
+    })
+    vi.useRealTimers()
   })
 
   it('forwards the dev reset nonce into the daily session hook', () => {
@@ -316,5 +350,157 @@ describe('GameShell action states', () => {
       'true',
     )
     expect(scrollIntoView).toHaveBeenCalled()
+  })
+
+  it('fires confetti once when step 1 becomes correct', () => {
+    const { rerender } = render(<GameShell />)
+
+    expect(screen.queryByTestId('celebration-burst')).toBeNull()
+
+    mockSession.hasGuessedToday = true
+    mockSession.session.mainRound.status = 'revealed'
+    mockSession.feedback = {
+      inside: true,
+      distanceKm: 0,
+      direction: 'On target',
+      targetPoint: { lat: 38.72, lng: -9.13 },
+      targetGeometry: {
+        type: 'Polygon',
+        coordinates: [[[-10, 37], [-8, 37], [-8, 40], [-10, 40], [-10, 37]]],
+      },
+    }
+    mockSession.session.mainRound.feedback = mockSession.feedback
+    mockSession.session.bonusRounds.capitalGuess.status = 'available'
+    mockSession.session.bonusRounds.capitalGuess.options = ['Lisbon', 'Porto', 'Madrid']
+
+    act(() => {
+      rerender(<GameShell />)
+    })
+
+    expect(screen.getByTestId('celebration-burst')).toBeTruthy()
+
+    act(() => {
+      rerender(<GameShell />)
+    })
+    expect(screen.getByTestId('celebration-burst')).toBeTruthy()
+
+    act(() => {
+      vi.advanceTimersByTime(1500)
+    })
+
+    expect(screen.queryByTestId('celebration-burst')).toBeNull()
+  })
+
+  it('does not fire confetti for an incorrect country guess', () => {
+    const { rerender } = render(<GameShell />)
+
+    mockSession.hasGuessedToday = true
+    mockSession.session.mainRound.status = 'revealed'
+    mockSession.feedback = {
+      inside: false,
+      distanceKm: 241.2,
+      direction: 'NE',
+      targetPoint: { lat: 38.72, lng: -9.13 },
+      targetGeometry: {
+        type: 'Polygon',
+        coordinates: [[[-10, 37], [-8, 37], [-8, 40], [-10, 40], [-10, 37]]],
+      },
+    }
+    mockSession.session.mainRound.feedback = mockSession.feedback
+
+    act(() => {
+      rerender(<GameShell />)
+    })
+
+    expect(screen.queryByTestId('celebration-burst')).toBeNull()
+  })
+
+  it('fires confetti when step 3 becomes excellent', () => {
+    mockSession.hasGuessedToday = true
+    mockSession.session.mainRound.status = 'revealed'
+    mockSession.feedback = {
+      inside: true,
+      distanceKm: 0,
+      direction: 'On target',
+      targetPoint: { lat: 38.72, lng: -9.13 },
+      targetGeometry: {
+        type: 'Polygon',
+        coordinates: [[[-10, 37], [-8, 37], [-8, 40], [-10, 40], [-10, 37]]],
+      },
+    }
+    mockSession.session.mainRound.feedback = mockSession.feedback
+    mockSession.session.bonusRounds.capitalGuess.status = 'answered'
+    mockSession.session.bonusRounds.capitalGuess.answer = 'Lisbon'
+    mockSession.session.bonusRounds.capitalGuess.correctAnswer = 'Lisbon'
+    mockSession.session.bonusRounds.capitalGuess.isCorrect = true
+
+    const { rerender } = render(<GameShell />)
+
+    expect(screen.queryByTestId('celebration-burst')).toBeNull()
+
+    mockSession.session.bonusRounds.capitalPlace.status = 'answered'
+    mockSession.session.bonusRounds.capitalPlace.distanceKm = 18.4
+    mockSession.session.bonusRounds.capitalPlace.accuracyPercent = 91
+
+    act(() => {
+      rerender(<GameShell />)
+    })
+
+    expect(screen.getByTestId('celebration-burst')).toBeTruthy()
+  })
+
+  it('does not fire step 3 confetti below the excellence threshold', () => {
+    mockSession.hasGuessedToday = true
+    mockSession.session.mainRound.status = 'revealed'
+    mockSession.feedback = {
+      inside: true,
+      distanceKm: 0,
+      direction: 'On target',
+      targetPoint: { lat: 38.72, lng: -9.13 },
+      targetGeometry: {
+        type: 'Polygon',
+        coordinates: [[[-10, 37], [-8, 37], [-8, 40], [-10, 40], [-10, 37]]],
+      },
+    }
+    mockSession.session.mainRound.feedback = mockSession.feedback
+    mockSession.session.bonusRounds.capitalGuess.status = 'answered'
+    mockSession.session.bonusRounds.capitalGuess.answer = 'Lisbon'
+    mockSession.session.bonusRounds.capitalGuess.correctAnswer = 'Lisbon'
+    mockSession.session.bonusRounds.capitalGuess.isCorrect = true
+
+    const { rerender } = render(<GameShell />)
+
+    mockSession.session.bonusRounds.capitalPlace.status = 'answered'
+    mockSession.session.bonusRounds.capitalPlace.distanceKm = 82.7
+    mockSession.session.bonusRounds.capitalPlace.accuracyPercent = 64
+
+    act(() => {
+      rerender(<GameShell />)
+    })
+
+    expect(screen.queryByTestId('celebration-burst')).toBeNull()
+  })
+
+  it('suppresses confetti when reduced motion is enabled', () => {
+    reducedMotionMatches = true
+    const { rerender } = render(<GameShell />)
+
+    mockSession.hasGuessedToday = true
+    mockSession.session.mainRound.status = 'revealed'
+    mockSession.feedback = {
+      inside: true,
+      distanceKm: 0,
+      direction: 'On target',
+      targetPoint: { lat: 38.72, lng: -9.13 },
+      targetGeometry: {
+        type: 'Polygon',
+        coordinates: [[[-10, 37], [-8, 37], [-8, 40], [-10, 40], [-10, 37]]],
+      },
+    }
+    mockSession.session.mainRound.feedback = mockSession.feedback
+
+    rerender(<GameShell />)
+
+    expect(screen.queryByTestId('celebration-burst')).toBeNull()
   })
 })

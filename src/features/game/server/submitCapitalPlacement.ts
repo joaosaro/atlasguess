@@ -5,6 +5,7 @@ import {
   persistBonusRoundResult,
 } from './bonusRoundPersistence'
 import { getCapitalRecordByCountryIso2 } from './capitalCatalog'
+import { getCapitalPlacementAccuracyPercent } from './capitalPlacementAccuracy'
 import { getDailyChallenge } from './getDailyChallenge'
 import { getGuessStatus } from './getGuessStatus'
 import { getDistanceKm } from './geoMath'
@@ -19,6 +20,7 @@ function mapPlacementRecordToResult(
     guessPoint: record.guessPoint,
     actualPoint: record.actualPoint ?? actualPoint,
     distanceKm: record.distanceKm,
+    accuracyPercent: record.accuracyPercent,
   }
 }
 
@@ -88,6 +90,10 @@ export async function submitCapitalPlacement(
     capitalRecord.capitalLat,
     capitalRecord.capitalLng,
   )
+  const accuracyPercent = await getCapitalPlacementAccuracyPercent(
+    challenge.targetCountryIso2,
+    distanceKm,
+  )
 
   const record: BonusRoundResultRecord = {
     dayKey: validatedInput.dayKey,
@@ -101,6 +107,7 @@ export async function submitCapitalPlacement(
     },
     actualPoint,
     distanceKm,
+    accuracyPercent,
     isCorrect: null,
   }
 

@@ -1,9 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import {
-  LegalPageLayout,
-  LegalSection,
-} from '../components/LegalPageLayout'
+import { LegalPageLayout, LegalSection } from '../components/LegalPageLayout'
 import { buildCanonicalLink, buildSocialMetadata } from '../lib/metadata'
 import {
   SITE_CONTACT_EMAIL,
@@ -43,12 +40,14 @@ function Privacy() {
     >
       <LegalSection title="Controller and contact">
         <p className="panel-copy">
-          {t('{{operator}} operates {{site}}. For privacy questions or requests, email', {
-            operator: SITE_OPERATOR_NAME,
-            site: SITE_NAME,
-          })}{' '}
-          <a href={`mailto:${SITE_CONTACT_EMAIL}`}>{SITE_CONTACT_EMAIL}</a>. The
-          {' '}
+          {t(
+            '{{operator}} operates {{site}}. For privacy questions or requests, email',
+            {
+              operator: SITE_OPERATOR_NAME,
+              site: SITE_NAME,
+            },
+          )}{' '}
+          <a href={`mailto:${SITE_CONTACT_EMAIL}`}>{SITE_CONTACT_EMAIL}</a>.{' '}
           {t('The operator is currently based in {{region}}.', {
             region: SITE_OPERATOR_REGION,
           })}
@@ -110,7 +109,7 @@ function Privacy() {
       <LegalSection title="Purposes and legal bases">
         <p className="panel-copy">
           {t(
-            'AtlasGuess processes this data to run the daily game, enforce the one-guess-per-day rule, restore your result, prevent abuse, and understand country-level usage patterns. For users in the European Union, these activities are generally carried out on the basis of providing the requested service and the operator\'s legitimate interests in operating and defending the game.',
+            "AtlasGuess processes this data to run the daily game, enforce the one-guess-per-day rule, restore your result, prevent abuse, and understand country-level usage patterns. For users in the European Union, these activities are generally carried out on the basis of providing the requested service and the operator's legitimate interests in operating and defending the game.",
           )}
         </p>
         <p className="panel-copy">

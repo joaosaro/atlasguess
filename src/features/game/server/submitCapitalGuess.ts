@@ -98,6 +98,7 @@ export async function submitCapitalGuess(
     guessPoint: null,
     actualPoint: null,
     distanceKm: null,
+    accuracyPercent: null,
     isCorrect: validatedInput.answerText === capitalRecord.capitalName,
   }
 

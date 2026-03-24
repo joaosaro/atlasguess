@@ -67,6 +67,7 @@ export async function skipCapitalPlacement(input: {
       guessPoint: existing.guessPoint,
       actualPoint: existing.actualPoint ?? actualPoint,
       distanceKm: existing.distanceKm,
+      accuracyPercent: existing.accuracyPercent,
     }
   }
 
@@ -79,6 +80,7 @@ export async function skipCapitalPlacement(input: {
     guessPoint: null,
     actualPoint,
     distanceKm: null,
+    accuracyPercent: null,
     isCorrect: null,
   }
 
@@ -96,5 +98,6 @@ export async function skipCapitalPlacement(input: {
     guessPoint: null,
     actualPoint,
     distanceKm: null,
+    accuracyPercent: null,
   }
 }
