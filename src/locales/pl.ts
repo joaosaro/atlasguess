@@ -198,6 +198,29 @@ const pl = {
   'Liability': 'Odpowiedzialność',
   'To the extent permitted by law, the operator is not liable for indirect or consequential damages arising from use of the service. Nothing in these terms excludes liability that cannot be excluded under applicable law.':
     'W zakresie dozwolonym przez prawo operator nie ponosi odpowiedzialności za szkody pośrednie lub następcze wynikające z korzystania z usługi. Żaden zapis niniejszego regulaminu nie wyłącza odpowiedzialności, której nie można wyłączyć na mocy obowiązującego prawa.',
+  'Operator details, contact information, and attribution notes for AtlasGuess.':
+    'Dane operatora, informacje kontaktowe i informacje o przypisaniach dla AtlasGuess.',
+  'stable browser identifier generated on first visit':
+    'stabilny identyfikator przeglądarki utworzony przy pierwszej wizycie',
+  'records whether this device has enabled optional remembered preferences':
+    'zapisuje, czy to urządzenie włączyło opcjonalne zapamiętywane preferencje',
+  'current-day country guess state and result restore data':
+    'stan strzału kraju dla bieżącego dnia i dane przywracania wyniku',
+  'current-day draft answers for bonus challenges':
+    'dzisiejsze szkice odpowiedzi dla wyzwań bonusowych',
+  'saved globe or map preference only after optional preference storage is accepted':
+    'zapisana preferencja globusu lub mapy dopiero po zaakceptowaniu opcjonalnego przechowywania preferencji',
+  'This page collects the operator contact path and the main source attributions used by the AtlasGuess MVP.':
+    'Ta strona zbiera ścieżkę kontaktu z operatorem oraz główne przypisania źródeł używane przez MVP AtlasGuess.',
+  Operator: 'Operator',
+  Region: 'Region',
+  Contact: 'Kontakt',
+  'Privacy and support requests': 'Wnioski dotyczące prywatności i wsparcia',
+  Attribution: 'Przypisania',
+  'AtlasGuess uses Leaflet in map mode with tiles attributed to OpenStreetMap contributors and CARTO. Country boundary geometry is derived from Natural Earth Admin 0 data. Additional open-source libraries are credited through the project source and package metadata.':
+    'AtlasGuess używa Leafleta w trybie mapy z kafelkami przypisanymi współtwórcom OpenStreetMap i CARTO. Geometria granic państw pochodzi z danych Natural Earth Admin 0. Dodatkowe biblioteki open source są wymienione w kodzie źródłowym projektu i metadanych pakietów.',
+  'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and view preferences, and it stores gameplay results server-side so one daily guess can be enforced.':
+    'AtlasGuess został zaprojektowany tak, aby działać przy minimalnej ilości danych. Gra używa lokalnej pamięci przeglądarki do stabilnego identyfikatora klienta i preferencji widoku, a wyniki rozgrywki zapisuje po stronie serwera, aby można było egzekwować jeden strzał dziennie.',
 } satisfies Record<string, string>
 
 export default pl

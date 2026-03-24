@@ -157,6 +157,67 @@ const pt = {
   'Liability': 'Responsabilidade',
   'To the extent permitted by law, the operator is not liable for indirect or consequential damages arising from use of the service. Nothing in these terms excludes liability that cannot be excluded under applicable law.':
     'Na medida permitida por lei, o operador não é responsável por danos indiretos ou consequenciais resultantes da utilização do serviço. Nada nestes termos exclui responsabilidade que não possa ser excluída ao abrigo da lei aplicável.',
+  'How AtlasGuess stores browser identifiers, gameplay state, and server-side results for the daily geography game.':
+    'Como o AtlasGuess armazena identificadores do navegador, estado de jogo e resultados no servidor para o jogo diário de geografia.',
+  'Operator details, contact information, and attribution notes for AtlasGuess.':
+    'Dados do operador, informações de contacto e notas de atribuição do AtlasGuess.',
+  'This page explains what AtlasGuess stores, what it sends to the server, and how the MVP handles privacy requests. The goal is to keep data collection minimal while still running one daily guess per player.':
+    'Esta página explica o que o AtlasGuess guarda, o que envia para o servidor e como o MVP trata os pedidos de privacidade. O objetivo é manter a recolha de dados no mínimo, continuando ao mesmo tempo a permitir uma tentativa diária por jogador.',
+  'Controller and contact': 'Responsável pelo tratamento e contacto',
+  '{{operator}} operates {{site}}. For privacy questions or requests, email':
+    '{{operator}} opera o {{site}}. Para questões ou pedidos de privacidade, envia email para',
+  'The operator is currently based in {{region}}.':
+    'O operador está atualmente sediado em {{region}}.',
+  'What AtlasGuess stores in your browser':
+    'O que o AtlasGuess guarda no teu navegador',
+  'AtlasGuess stores a small set of values in localStorage: a stable client identifier, your current-day guess restore state, local bonus-round drafts, and a consent record for optional remembered preferences. These keys are used to keep the daily session stable on reload and to restore the same browser to the correct day state.':
+    'O AtlasGuess guarda um pequeno conjunto de valores no localStorage: um identificador estável do cliente, o estado de restauro da tua tentativa do dia atual, rascunhos locais das rondas bónus e um registo de consentimento para preferências opcionais guardadas. Estas chaves são usadas para manter a sessão diária estável após recarregar e para restaurar o mesmo navegador para o estado correto do dia.',
+  'The gameplay-critical storage used to enforce one guess per day is required for the service to work. If browser storage is disabled, AtlasGuess cannot provide the daily game.':
+    'O armazenamento crítico para o funcionamento do jogo, usado para impor uma tentativa por dia, é necessário para o serviço funcionar. Se o armazenamento do navegador estiver desativado, o AtlasGuess não consegue disponibilizar o jogo diário.',
+  'stable browser identifier generated on first visit':
+    'identificador estável do navegador gerado na primeira visita',
+  'records whether this device has enabled optional remembered preferences':
+    'regista se este dispositivo ativou preferências opcionais guardadas',
+  'current-day country guess state and result restore data':
+    'estado da tentativa ao país do dia atual e dados de restauro do resultado',
+  'current-day draft answers for bonus challenges':
+    'rascunhos de respostas do dia atual para desafios bónus',
+  'saved globe or map preference only after optional preference storage is accepted':
+    'preferência guardada de globo ou mapa apenas depois de o armazenamento opcional de preferências ser aceite',
+  'What AtlasGuess sends or stores server-side':
+    'O que o AtlasGuess envia ou guarda no servidor',
+  'When you play, AtlasGuess stores the gameplay data needed to validate one guess per day and restore results. This can include your stable client identifier, the day key, submitted coordinates, correctness, distance, direction, bonus-round results, and operational timestamps.':
+    'Quando jogas, o AtlasGuess guarda os dados de jogo necessários para validar uma tentativa por dia e restaurar resultados. Isto pode incluir o teu identificador estável de cliente, a chave do dia, coordenadas submetidas, acerto, distância, direção, resultados das rondas bónus e carimbos temporais operacionais.',
+  'AtlasGuess also derives an ip_country value from Vercel geolocation headers. This is stored as country-level metadata only for analytics and abuse monitoring. AtlasGuess does not intentionally store raw IP addresses as product analytics data.':
+    'O AtlasGuess também deriva um valor ip_country a partir dos cabeçalhos de geolocalização da Vercel. Este valor é guardado apenas como metadados ao nível do país para análise e monitorização de abuso. O AtlasGuess não guarda intencionalmente endereços IP em bruto como dados analíticos do produto.',
+  'Purposes and legal bases': 'Finalidades e bases legais',
+  'AtlasGuess processes this data to run the daily game, enforce the one-guess-per-day rule, restore your result, prevent abuse, and understand country-level usage patterns. For users in the European Union, these activities are generally carried out on the basis of providing the requested service and the operator\'s legitimate interests in operating and defending the game.':
+    'O AtlasGuess trata estes dados para executar o jogo diário, impor a regra de uma tentativa por dia, restaurar o teu resultado, prevenir abuso e compreender padrões de utilização ao nível do país. Para utilizadores na União Europeia, estas atividades são geralmente realizadas com base na prestação do serviço solicitado e nos interesses legítimos do operador em operar e proteger o jogo.',
+  'Optional remembered preferences, such as saved view mode, are stored only after the device has opted into preference storage.':
+    'Preferências opcionais guardadas, como o modo de visualização, só são armazenadas depois de o dispositivo optar pelo armazenamento de preferências.',
+  'Processors and transfers': 'Subcontratantes e transferências',
+  'AtlasGuess uses Vercel for hosting and request handling and Supabase for database infrastructure. Depending on deployment configuration, data may be processed outside your home country. If data is transferred outside the EEA, AtlasGuess expects its providers to rely on their standard transfer mechanisms and contractual commitments.':
+    'O AtlasGuess usa a Vercel para alojamento e tratamento de pedidos e a Supabase para a infraestrutura de base de dados. Dependendo da configuração da implementação, os dados podem ser tratados fora do teu país de origem. Se os dados forem transferidos para fora do EEE, o AtlasGuess espera que os seus fornecedores recorram aos respetivos mecanismos-padrão de transferência e compromissos contratuais.',
+  Retention: 'Conservação',
+  'Browser storage remains until you clear it or replace it through normal gameplay. Server-side gameplay records and abuse-monitoring data are retained for product operations, debugging, and aggregate analytics, then reviewed as the product matures. Retention windows may change if the infrastructure or compliance posture changes.':
+    'O armazenamento no navegador mantém-se até que o limpes ou o substituas através da utilização normal do jogo. Os registos de jogo no servidor e os dados de monitorização de abuso são conservados para operações do produto, depuração e análise agregada, sendo depois revistos à medida que o produto amadurece. Os períodos de conservação podem mudar se a infraestrutura ou a postura de conformidade mudarem.',
+  'Sales, sharing, and advertising': 'Venda, partilha e publicidade',
+  'AtlasGuess does not sell personal data and does not use targeted advertising in the MVP. If that changes, this page and any required opt-out mechanisms will be updated before launch of those features.':
+    'O AtlasGuess não vende dados pessoais nem usa publicidade direcionada no MVP. Se isso mudar, esta página e quaisquer mecanismos de exclusão necessários serão atualizados antes do lançamento dessas funcionalidades.',
+  'Your rights': 'Os teus direitos',
+  'Depending on your location, you may have rights to request access, deletion, objection, or more information about how your data is used. Because AtlasGuess does not use accounts, some requests can only be handled to the extent the service can reliably identify the relevant browser-level record. Requests can be sent to':
+    'Dependendo da tua localização, podes ter direitos para pedir acesso, eliminação, oposição ou mais informações sobre a forma como os teus dados são usados. Como o AtlasGuess não usa contas, alguns pedidos só podem ser tratados na medida em que o serviço consiga identificar com fiabilidade o registo relevante ao nível do navegador. Os pedidos podem ser enviados para',
+  'This page collects the operator contact path and the main source attributions used by the AtlasGuess MVP.':
+    'Esta página reúne o contacto do operador e as principais atribuições de fontes usadas pelo MVP do AtlasGuess.',
+  Operator: 'Operador',
+  Region: 'Região',
+  Contact: 'Contacto',
+  'Privacy and support requests': 'Pedidos de privacidade e apoio',
+  Attribution: 'Atribuição',
+  'AtlasGuess uses Leaflet in map mode with tiles attributed to OpenStreetMap contributors and CARTO. Country boundary geometry is derived from Natural Earth Admin 0 data. Additional open-source libraries are credited through the project source and package metadata.':
+    'O AtlasGuess usa Leaflet no modo mapa com mosaicos atribuídos aos contribuidores do OpenStreetMap e ao CARTO. A geometria das fronteiras dos países deriva de dados Natural Earth Admin 0. Bibliotecas open source adicionais são creditadas através do código-fonte do projeto e dos metadados dos pacotes.',
+  'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and view preferences, and it stores gameplay results server-side so one daily guess can be enforced.':
+    'O AtlasGuess foi concebido para funcionar com o mínimo de dados. O jogo usa armazenamento local do navegador para um identificador estável do cliente e para preferências de visualização, e guarda resultados de jogo no servidor para que uma tentativa por dia possa ser aplicada.',
 } satisfies Record<string, string>
 
 export default pt

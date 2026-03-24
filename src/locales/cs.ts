@@ -30,7 +30,7 @@ const cs = {
   'AtlasGuess also derives an ip_country value from Vercel geolocation headers. This is stored as country-level metadata only for analytics and abuse monitoring. AtlasGuess does not intentionally store raw IP addresses as product analytics data.':
     'AtlasGuess také odvozuje hodnotu ip_country z geolokačních hlaviček Vercelu. Tato hodnota se ukládá pouze jako metadata na úrovni země pro analytiku a sledování zneužití. AtlasGuess záměrně neukládá surové IP adresy jako data produktové analytiky.',
   'Purposes and legal bases': 'Účely a právní základy',
-  'AtlasGuess processes this data to run the daily game, enforce the one-guess-per-day rule, restore your result, prevent abuse, and understand country-level usage patterns. For users in the European Union, these activities are generally carried out on the basis of providing the requested service and the operator\'s legitimate interests in operating and defending the game.':
+  "AtlasGuess processes this data to run the daily game, enforce the one-guess-per-day rule, restore your result, prevent abuse, and understand country-level usage patterns. For users in the European Union, these activities are generally carried out on the basis of providing the requested service and the operator's legitimate interests in operating and defending the game.":
     'AtlasGuess zpracovává tato data za účelem provozu denní hry, vynucení pravidla jednoho tipu za den, obnovení vašeho výsledku, předcházení zneužití a porozumění vzorcům používání na úrovni zemí. U uživatelů v Evropské unii jsou tyto činnosti obvykle prováděny na základě poskytování požadované služby a oprávněných zájmů provozovatele na provozu a ochraně hry.',
   'Optional remembered preferences, such as saved view mode, are stored only after the device has opted into preference storage.':
     'Volitelně zapamatované předvolby, například uložený režim zobrazení, se ukládají až poté, co zařízení udělí souhlas s ukládáním předvoleb.',
@@ -69,13 +69,13 @@ const cs = {
   'Cartographic daily challenge': 'Denní kartografická výzva',
   "Today's Question": 'Dnešní otázka',
   'Where is {{country}}?': 'Kde leží {{country}}?',
-  'Today\'s round is unavailable': 'Dnešní kolo není dostupné',
+  "Today's round is unavailable": 'Dnešní kolo není dostupné',
   'Your guess is locked. Come back after your next 04:00 local reset.':
     'Váš tip je uzamčen. Vraťte se po dalším místním resetu ve 04:00.',
   'Place one pin on the globe or map, then lock in your only guess for today.':
     'Umístěte jeden bod na glóbus nebo mapu a potvrďte svůj jediný dnešní tip.',
   Preferences: 'Předvolby',
-  'Remember this device\'s preferences?':
+  "Remember this device's preferences?":
     'Zapamatovat předvolby tohoto zařízení?',
   'AtlasGuess can remember optional settings like view mode on this device. Core gameplay storage stays separate and still works either way.':
     'AtlasGuess si může v tomto zařízení zapamatovat volitelná nastavení, například režim zobrazení. Základní ukládání pro hru zůstává oddělené a funguje tak jako tak.',
@@ -113,15 +113,13 @@ const cs = {
   'Click {{step}} in the step bar to continue.':
     'Pokračujte kliknutím na {{step}} v liště kroků.',
   'Capital Challenge': 'Výzva s hlavním městem',
-  'What is the capital of {{country}}?':
-    'Jaké je hlavní město {{country}}?',
+  'What is the capital of {{country}}?': 'Jaké je hlavní město {{country}}?',
   Correct: 'Správně',
   Incorrect: 'Nesprávně',
   Open: 'Otevřeno',
   'Correct. You picked the right capital.':
     'Správně. Vybrali jste správné hlavní město.',
-  'Incorrect. You selected {{answer}}.':
-    'Nesprávně. Vybrali jste {{answer}}.',
+  'Incorrect. You selected {{answer}}.': 'Nesprávně. Vybrali jste {{answer}}.',
   'Bonus skipped.': 'Bonus přeskočen.',
   'Choose one capital, then submit.':
     'Vyberte jedno hlavní město a odešlete odpověď.',
@@ -129,8 +127,7 @@ const cs = {
   'Skip bonus': 'Přeskočit bonus',
   'Submit answer': 'Odeslat odpověď',
   'Capital Placement': 'Umístění hlavního města',
-  'Place the capital of {{country}}':
-    'Umístěte hlavní město {{country}}',
+  'Place the capital of {{country}}': 'Umístěte hlavní město {{country}}',
   Answered: 'Zodpovězeno',
   'Distance to capital: {{distance}} km':
     'Vzdálenost k hlavnímu městu: {{distance}} km',
@@ -185,7 +182,8 @@ const cs = {
   'Daily gameplay rules': 'Pravidla denního hraní',
   'AtlasGuess is built around one primary country guess per day key and client identifier. Once a daily result is submitted, it is locked for that day. Follow-up bonus rounds, if offered, do not change the main daily result.':
     'AtlasGuess je postaven na jednom hlavním tipu země pro každý denní klíč a identifikátor klienta. Jakmile je denní výsledek odeslán, je pro daný den uzamčen. Navazující bonusová kola, pokud jsou nabídnuta, nemění hlavní denní výsledek.',
-  'Fair use and abuse restrictions': 'Pravidla férového používání a omezení zneužití',
+  'Fair use and abuse restrictions':
+    'Pravidla férového používání a omezení zneužití',
   'You may not use bots, scraping, automation, reverse-engineered request flows, or other abusive methods to interfere with gameplay, bypass one-guess-per-day limits, harm the service, or distort product analytics. AtlasGuess may limit, reject, or block abusive traffic to protect the game and its infrastructure.':
     'Nesmíte používat boty, scraping, automatizaci, zpětně analyzované toky požadavků ani jiné zneužívající metody k narušování hraní, obcházení limitu jednoho tipu denně, poškozování služby nebo zkreslování produktové analytiky. AtlasGuess může zneužívající provoz omezit, odmítnout nebo zablokovat, aby chránil hru a její infrastrukturu.',
   'Intellectual property': 'Duševní vlastnictví',
@@ -194,9 +192,32 @@ const cs = {
   'Availability and disclaimers': 'Dostupnost a zřeknutí se odpovědnosti',
   'AtlasGuess is provided on an as-is and as-available basis. The service may change, be interrupted, or be withdrawn without notice. The operator does not guarantee uninterrupted availability, bug-free operation, or permanent preservation of gameplay history.':
     'AtlasGuess je poskytován tak, jak je, a podle aktuální dostupnosti. Služba se může změnit, být přerušena nebo ukončena bez upozornění. Provozovatel nezaručuje nepřetržitou dostupnost, bezchybný provoz ani trvalé uchování herní historie.',
-  'Liability': 'Odpovědnost',
+  Liability: 'Odpovědnost',
   'To the extent permitted by law, the operator is not liable for indirect or consequential damages arising from use of the service. Nothing in these terms excludes liability that cannot be excluded under applicable law.':
     'V rozsahu povoleném zákonem provozovatel neodpovídá za nepřímé nebo následné škody vzniklé používáním služby. Nic v těchto podmínkách nevylučuje odpovědnost, kterou nelze podle příslušného práva vyloučit.',
+  'Operator details, contact information, and attribution notes for AtlasGuess.':
+    'Údaje o provozovateli, kontaktní informace a poznámky k atribuci pro AtlasGuess.',
+  'stable browser identifier generated on first visit':
+    'stabilní identifikátor prohlížeče vytvořený při první návštěvě',
+  'records whether this device has enabled optional remembered preferences':
+    'zaznamenává, zda toto zařízení povolilo volitelné zapamatované preference',
+  'current-day country guess state and result restore data':
+    'stav tipu na zemi pro aktuální den a data pro obnovení výsledku',
+  'current-day draft answers for bonus challenges':
+    'koncepty odpovědí pro bonusové výzvy v aktuálním dni',
+  'saved globe or map preference only after optional preference storage is accepted':
+    'uložená preference glóbu nebo mapy až po přijetí volitelného ukládání preferencí',
+  'This page collects the operator contact path and the main source attributions used by the AtlasGuess MVP.':
+    'Tato stránka shromažďuje kontaktní údaje provozovatele a hlavní informace o zdrojích použitých v MVP AtlasGuess.',
+  Operator: 'Provozovatel',
+  Region: 'Region',
+  Contact: 'Kontakt',
+  'Privacy and support requests': 'Žádosti o soukromí a podporu',
+  Attribution: 'Atribuce',
+  'AtlasGuess uses Leaflet in map mode with tiles attributed to OpenStreetMap contributors and CARTO. Country boundary geometry is derived from Natural Earth Admin 0 data. Additional open-source libraries are credited through the project source and package metadata.':
+    'AtlasGuess používá v režimu mapy Leaflet s dlaždicemi připsanými přispěvatelům OpenStreetMap a CARTO. Geometrie hranic států vychází z dat Natural Earth Admin 0. Další open-source knihovny jsou uvedeny ve zdrojovém kódu projektu a v metadatech balíčků.',
+  'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and view preferences, and it stores gameplay results server-side so one daily guess can be enforced.':
+    'AtlasGuess je navržen tak, aby fungoval s minimem dat. Hra používá místní úložiště prohlížeče pro stabilní identifikátor klienta a preference zobrazení a ukládá výsledky hry na serveru, aby bylo možné vynutit jedno tipování denně.',
 } satisfies Record<string, string>
 
 export default cs

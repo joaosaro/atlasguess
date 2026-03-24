@@ -99,6 +99,29 @@ const es = {
   'Liability': 'Responsabilidad',
   'To the extent permitted by law, the operator is not liable for indirect or consequential damages arising from use of the service. Nothing in these terms excludes liability that cannot be excluded under applicable law.':
     'En la medida en que lo permita la ley, el operador no es responsable de daños indirectos o consecuentes derivados del uso del servicio. Nada de estos términos excluye una responsabilidad que no pueda excluirse conforme a la ley aplicable.',
+  'Operator details, contact information, and attribution notes for AtlasGuess.':
+    'Datos del operador, información de contacto y notas de atribución de AtlasGuess.',
+  'stable browser identifier generated on first visit':
+    'identificador estable del navegador generado en la primera visita',
+  'records whether this device has enabled optional remembered preferences':
+    'registra si este dispositivo ha activado las preferencias opcionales recordadas',
+  'current-day country guess state and result restore data':
+    'estado del intento al país del día actual y datos de restauración del resultado',
+  'current-day draft answers for bonus challenges':
+    'borradores de respuestas del día actual para los desafíos extra',
+  'saved globe or map preference only after optional preference storage is accepted':
+    'preferencia guardada de globo o mapa solo después de aceptar el almacenamiento opcional de preferencias',
+  'This page collects the operator contact path and the main source attributions used by the AtlasGuess MVP.':
+    'Esta página reúne la vía de contacto del operador y las principales atribuciones de fuentes utilizadas por el MVP de AtlasGuess.',
+  Operator: 'Operador',
+  Region: 'Región',
+  Contact: 'Contacto',
+  'Privacy and support requests': 'Solicitudes de privacidad y soporte',
+  Attribution: 'Atribución',
+  'AtlasGuess uses Leaflet in map mode with tiles attributed to OpenStreetMap contributors and CARTO. Country boundary geometry is derived from Natural Earth Admin 0 data. Additional open-source libraries are credited through the project source and package metadata.':
+    'AtlasGuess usa Leaflet en el modo mapa con teselas atribuidas a los colaboradores de OpenStreetMap y a CARTO. La geometría de las fronteras de los países se deriva de los datos Natural Earth Admin 0. Las bibliotecas adicionales de código abierto se acreditan en el código fuente del proyecto y en los metadatos de los paquetes.',
+  'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and view preferences, and it stores gameplay results server-side so one daily guess can be enforced.':
+    'AtlasGuess está diseñado para funcionar con datos mínimos. El juego usa almacenamiento local del navegador para un identificador estable del cliente y las preferencias de vista, y guarda resultados de juego en el servidor para poder imponer un intento por día.',
 } satisfies Record<string, string>
 
 export default es

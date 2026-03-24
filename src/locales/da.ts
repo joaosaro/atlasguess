@@ -197,6 +197,29 @@ const da = {
   'Liability': 'Ansvar',
   'To the extent permitted by law, the operator is not liable for indirect or consequential damages arising from use of the service. Nothing in these terms excludes liability that cannot be excluded under applicable law.':
     'I det omfang loven tillader det, er operatøren ikke ansvarlig for indirekte skader eller følgeskader, der opstår ved brug af tjenesten. Intet i disse vilkår udelukker ansvar, som ikke kan udelukkes efter gældende lov.',
+  'Operator details, contact information, and attribution notes for AtlasGuess.':
+    'Oplysninger om operatøren, kontaktinformation og krediteringsnoter for AtlasGuess.',
+  'stable browser identifier generated on first visit':
+    'stabil browseridentifikator oprettet ved første besøg',
+  'records whether this device has enabled optional remembered preferences':
+    'registrerer om denne enhed har aktiveret valgfrie gemte præferencer',
+  'current-day country guess state and result restore data':
+    'tilstanden for dagens landegæt og data til gendannelse af resultat',
+  'current-day draft answers for bonus challenges':
+    'dagens kladdesvar til bonusudfordringer',
+  'saved globe or map preference only after optional preference storage is accepted':
+    'gemt præference for globus eller kort kun efter at valgfrie præferencer er accepteret',
+  'This page collects the operator contact path and the main source attributions used by the AtlasGuess MVP.':
+    'Denne side samler operatørens kontaktvej og de vigtigste kildeangivelser, som bruges i AtlasGuess MVP.',
+  Operator: 'Operatør',
+  Region: 'Region',
+  Contact: 'Kontakt',
+  'Privacy and support requests': 'Anmodninger om privatliv og support',
+  Attribution: 'Kreditering',
+  'AtlasGuess uses Leaflet in map mode with tiles attributed to OpenStreetMap contributors and CARTO. Country boundary geometry is derived from Natural Earth Admin 0 data. Additional open-source libraries are credited through the project source and package metadata.':
+    'AtlasGuess bruger Leaflet i korttilstand med fliser krediteret til OpenStreetMap-bidragsydere og CARTO. Landenes grænsegeometri stammer fra Natural Earth Admin 0-data. Yderligere open source-biblioteker krediteres gennem projektets kildekode og pakkemetadata.',
+  'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and view preferences, and it stores gameplay results server-side so one daily guess can be enforced.':
+    'AtlasGuess er designet til at køre med minimale data. Spillet bruger lokal browserlagring til en stabil klientidentifikator og visningspræferencer, og det gemmer spilresultater på serversiden, så ét gæt om dagen kan håndhæves.',
 } satisfies Record<string, string>
 
 export default da
