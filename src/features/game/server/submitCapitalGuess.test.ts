@@ -89,9 +89,12 @@ describe('submitCapitalGuess', () => {
     })
 
     expect(result).toEqual({
-      answer: 'Porto',
-      isCorrect: false,
-      correctAnswer: 'Lisbon',
+      status: 'answered',
+      result: {
+        answer: 'Porto',
+        isCorrect: false,
+        correctAnswer: 'Lisbon',
+      },
     })
     expect(mocks.persistBonusRoundResult).not.toHaveBeenCalled()
   })

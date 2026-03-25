@@ -51,11 +51,23 @@ export interface CapitalGuessResult {
   correctAnswer: string | null
 }
 
+export type BonusRoundTerminalStatus = 'answered' | 'skipped'
+
+export interface CapitalGuessMutationResult {
+  status: BonusRoundTerminalStatus
+  result: CapitalGuessResult
+}
+
 export interface CapitalPlacementResult {
   guessPoint: MapPoint | null
   actualPoint: MapPoint | null
   distanceKm: number | null
   accuracyPercent?: number | null
+}
+
+export interface CapitalPlacementMutationResult {
+  status: BonusRoundTerminalStatus
+  result: CapitalPlacementResult
 }
 
 export interface DailySessionPayload {

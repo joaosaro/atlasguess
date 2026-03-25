@@ -325,7 +325,7 @@ export function useDailySession({
           },
         })
 
-        dispatch({ type: 'CAPITAL_GUESS_SUBMIT_SUCCEEDED', result })
+        dispatch({ type: 'CAPITAL_GUESS_RESOLVE_SUCCEEDED', payload: result })
       } catch (error) {
         dispatch({
           type: 'SET_ERROR',
@@ -348,7 +348,7 @@ export function useDailySession({
           },
         })
 
-        dispatch({ type: 'CAPITAL_GUESS_SKIP_SUCCEEDED', result })
+        dispatch({ type: 'CAPITAL_GUESS_RESOLVE_SUCCEEDED', payload: result })
       } catch (error) {
         dispatch({
           type: 'SET_ERROR',
@@ -387,7 +387,7 @@ export function useDailySession({
           },
         })
 
-        dispatch({ type: 'CAPITAL_PLACEMENT_SUBMIT_SUCCEEDED', result })
+        dispatch({ type: 'CAPITAL_PLACEMENT_RESOLVE_SUCCEEDED', payload: result })
       } catch (error) {
         dispatch({
           type: 'SET_ERROR',
@@ -410,7 +410,7 @@ export function useDailySession({
           },
         })
 
-        dispatch({ type: 'CAPITAL_PLACEMENT_SKIP_SUCCEEDED', result })
+        dispatch({ type: 'CAPITAL_PLACEMENT_RESOLVE_SUCCEEDED', payload: result })
       } catch (error) {
         dispatch({
           type: 'SET_ERROR',
