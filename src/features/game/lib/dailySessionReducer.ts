@@ -1,6 +1,6 @@
 import type {
-  CapitalGuessResult,
-  CapitalPlacementResult,
+  CapitalGuessMutationResult,
+  CapitalPlacementMutationResult,
   DailySessionPayload,
   DailySessionState,
   GuessFeedback,
@@ -30,13 +30,14 @@ type DailySessionAction =
   | { type: 'MAIN_SUBMIT_FAILED'; point: MapPoint; message?: string | null }
   | { type: 'CAPITAL_GUESS_DRAFT_SELECTED'; answer: string }
   | { type: 'CAPITAL_GUESS_SUBMIT_STARTED' }
-  | { type: 'CAPITAL_GUESS_SUBMIT_SUCCEEDED'; result: CapitalGuessResult }
-  | { type: 'CAPITAL_GUESS_SKIP_SUCCEEDED'; result: CapitalGuessResult }
+  | { type: 'CAPITAL_GUESS_RESOLVE_SUCCEEDED'; payload: CapitalGuessMutationResult }
   | { type: 'CAPITAL_PLACEMENT_DRAFT_SELECTED'; point: MapPoint }
   | { type: 'CAPITAL_PLACEMENT_DRAFT_RESET' }
   | { type: 'CAPITAL_PLACEMENT_SUBMIT_STARTED' }
-  | { type: 'CAPITAL_PLACEMENT_SUBMIT_SUCCEEDED'; result: CapitalPlacementResult }
-  | { type: 'CAPITAL_PLACEMENT_SKIP_SUCCEEDED'; result: CapitalPlacementResult }
+  | {
+      type: 'CAPITAL_PLACEMENT_RESOLVE_SUCCEEDED'
+      payload: CapitalPlacementMutationResult
+    }
   | { type: 'SET_ERROR'; message: string | null }
 
 function createEmptyState(dayKey: string): DailySessionState {
@@ -342,19 +343,18 @@ export function dailySessionReducer(
           errorMessage: null,
         },
       })
-    case 'CAPITAL_GUESS_SUBMIT_SUCCEEDED':
-    case 'CAPITAL_GUESS_SKIP_SUCCEEDED':
+    case 'CAPITAL_GUESS_RESOLVE_SUCCEEDED':
       return normalizeState({
         ...state,
         bonusRounds: {
           ...state.bonusRounds,
           capitalGuess: {
             ...state.bonusRounds.capitalGuess,
-            status: action.type === 'CAPITAL_GUESS_SKIP_SUCCEEDED' ? 'skipped' : 'answered',
+            status: action.payload.status,
             draftAnswer: null,
-            answer: action.result.answer,
-            isCorrect: action.result.isCorrect,
-            correctAnswer: action.result.correctAnswer,
+            answer: action.payload.result.answer,
+            isCorrect: action.payload.result.isCorrect,
+            correctAnswer: action.payload.result.correctAnswer,
           },
         },
       })
@@ -397,23 +397,19 @@ export function dailySessionReducer(
           errorMessage: null,
         },
       })
-    case 'CAPITAL_PLACEMENT_SUBMIT_SUCCEEDED':
-    case 'CAPITAL_PLACEMENT_SKIP_SUCCEEDED':
+    case 'CAPITAL_PLACEMENT_RESOLVE_SUCCEEDED':
       return normalizeState({
         ...state,
         bonusRounds: {
           ...state.bonusRounds,
           capitalPlace: {
             ...state.bonusRounds.capitalPlace,
-            status:
-              action.type === 'CAPITAL_PLACEMENT_SKIP_SUCCEEDED'
-                ? 'skipped'
-                : 'answered',
+            status: action.payload.status,
             draftPoint: null,
-            guessPoint: action.result.guessPoint,
-            actualPoint: action.result.actualPoint,
-            distanceKm: action.result.distanceKm,
-            accuracyPercent: action.result.accuracyPercent ?? null,
+            guessPoint: action.payload.result.guessPoint,
+            actualPoint: action.payload.result.actualPoint,
+            distanceKm: action.payload.result.distanceKm,
+            accuracyPercent: action.payload.result.accuracyPercent ?? null,
           },
         },
       })

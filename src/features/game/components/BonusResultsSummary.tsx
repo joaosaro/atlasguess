@@ -45,6 +45,16 @@ export function BonusResultsSummary({ session }: BonusResultsSummaryProps) {
 
   const capitalGuessTone = getCapitalGuessTone(session)
   const countryTone = feedback.inside ? 'success' : 'danger'
+  const capitalGuessAnswerLabel =
+    capitalGuess.status === 'answered'
+      ? capitalGuess.answer ?? t('Unknown')
+      : capitalGuess.status === 'skipped'
+        ? t('Skipped')
+        : t('Pending')
+  const capitalGuessCorrectAnswerLabel =
+    capitalGuess.status === 'answered' || capitalGuess.status === 'skipped'
+      ? capitalGuess.correctAnswer ?? t('Unknown')
+      : t('Pending')
 
   return (
     <section className="bonus-summary-card info-card">
@@ -92,13 +102,13 @@ export function BonusResultsSummary({ session }: BonusResultsSummaryProps) {
             <div className="bonus-recap-row">
               <span className="detail-label">{t('Your answer')}</span>
               <strong className="bonus-recap-answer bonus-recap-answer-user">
-                {capitalGuess.answer ?? t('Skipped')}
+                {capitalGuessAnswerLabel}
               </strong>
             </div>
             <div className="bonus-recap-row">
               <span className="detail-label">{t('Correct answer')}</span>
               <strong className="bonus-recap-answer">
-                {capitalGuess.correctAnswer ?? t('Unknown')}
+                {capitalGuessCorrectAnswerLabel}
               </strong>
             </div>
           </div>

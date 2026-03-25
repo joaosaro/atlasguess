@@ -71,11 +71,14 @@ describe('dailySessionReducer', () => {
     })
 
     state = dailySessionReducer(state, {
-      type: 'CAPITAL_GUESS_SUBMIT_SUCCEEDED',
-      result: {
-        answer: 'Madrid',
-        isCorrect: true,
-        correctAnswer: 'Madrid',
+      type: 'CAPITAL_GUESS_RESOLVE_SUCCEEDED',
+      payload: {
+        status: 'answered',
+        result: {
+          answer: 'Madrid',
+          isCorrect: true,
+          correctAnswer: 'Madrid',
+        },
       },
     })
 

@@ -1,4 +1,4 @@
-import type { CapitalPlacementResult } from '../types'
+import type { CapitalPlacementMutationResult } from '../types'
 import type { BonusRoundResultRecord } from './bonusRoundPersistence'
 import {
   getPersistedBonusRoundResult,
@@ -14,7 +14,7 @@ export async function skipCapitalPlacement(input: {
   dayKey: string
   clientUserId: string
   overrideIso2?: string | null
-}): Promise<CapitalPlacementResult> {
+}): Promise<CapitalPlacementMutationResult> {
   const validatedInput = parseGuessStatusInput(input)
 
   assertSubmissionAllowed(
@@ -64,10 +64,13 @@ export async function skipCapitalPlacement(input: {
 
   if (existing) {
     return {
-      guessPoint: existing.guessPoint,
-      actualPoint: existing.actualPoint ?? actualPoint,
-      distanceKm: existing.distanceKm,
-      accuracyPercent: existing.accuracyPercent,
+      status: existing.status,
+      result: {
+        guessPoint: existing.guessPoint,
+        actualPoint: existing.actualPoint ?? actualPoint,
+        distanceKm: existing.distanceKm,
+        accuracyPercent: existing.accuracyPercent,
+      },
     }
   }
 
@@ -94,10 +97,20 @@ export async function skipCapitalPlacement(input: {
     }
   }
 
+  const resolvedRecord =
+    (await getPersistedBonusRoundResult(
+      validatedInput.clientUserId,
+      validatedInput.dayKey,
+      'capital_place',
+    )) ?? record
+
   return {
-    guessPoint: null,
-    actualPoint,
-    distanceKm: null,
-    accuracyPercent: null,
+    status: resolvedRecord.status,
+    result: {
+      guessPoint: resolvedRecord.guessPoint,
+      actualPoint: resolvedRecord.actualPoint ?? actualPoint,
+      distanceKm: resolvedRecord.distanceKm,
+      accuracyPercent: resolvedRecord.accuracyPercent,
+    },
   }
 }

@@ -62,4 +62,27 @@ describe('BonusResultsSummary', () => {
     expect(screen.getByText('Close')).toBeTruthy()
     expect(screen.getByText('Distance to capital: 376.4 km · 72% Close')).toBeTruthy()
   })
+
+  it('shows pending labels when capital challenge has not been answered or skipped', () => {
+    render(
+      <BonusResultsSummary
+        session={{
+          ...baseSession,
+          phase: 'revealed-bonus-available',
+          bonusRounds: {
+            ...baseSession.bonusRounds,
+            capitalGuess: {
+              ...baseSession.bonusRounds.capitalGuess,
+              status: 'available',
+              answer: null,
+              correctAnswer: null,
+            },
+          },
+        }}
+      />,
+    )
+
+    expect(screen.getAllByText('Pending').length).toBeGreaterThan(0)
+    expect(screen.queryByText('Skipped')).toBeNull()
+  })
 })
