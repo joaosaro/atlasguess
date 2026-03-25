@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import { LanguageSwitcher } from './LanguageSwitcher'
 
 export function SiteFooter() {
   const { t } = useTranslation()
@@ -24,7 +23,6 @@ export function SiteFooter() {
             {t('Legal')}
           </a>
         </nav>
-        <LanguageSwitcher />
       </div>
       <p className="site-footer-copy">
         {t(

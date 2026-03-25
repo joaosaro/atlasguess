@@ -59,6 +59,14 @@
   flex-shrink: 0;
 }
 
+.header-preferences {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 .brand-lockup {
   display: flex;
   align-items: center;
@@ -122,6 +130,10 @@
   gap: var(--space-3) var(--space-4);
 }
 
+.legal-hero-top > .language-switcher {
+  justify-self: end;
+}
+
 .language-switcher-controls,
 .site-footer-nav,
 .legal-meta {
@@ -161,7 +173,15 @@
 
   .header-actions {
     width: 100%;
-    justify-items: start;
+    justify-items: center;
+  }
+
+  .header-preferences {
+    justify-content: center;
+  }
+
+  .legal-hero-top > .language-switcher {
+    justify-self: start;
   }
 
   .brand-lockup {

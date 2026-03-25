@@ -41,6 +41,31 @@
   min-width: 9.5rem;
 }
 
+.language-switcher-compact {
+  gap: 0;
+}
+
+.language-switcher-compact .field-label,
+.language-switcher-compact .field-note {
+  display: none;
+}
+
+.language-switcher-select-compact {
+  min-width: 5.5rem;
+  min-height: 36px;
+  padding: 0.28rem 2rem 0.28rem 0.72rem;
+  font-size: 0.82rem;
+}
+
+.header-preferences .language-switcher {
+  width: auto;
+}
+
+.header-actions .language-switcher,
+.legal-hero-top .language-switcher {
+  width: min(100%, 14rem);
+}
+
 .design-system-field-demo {
   max-width: 22rem;
 }

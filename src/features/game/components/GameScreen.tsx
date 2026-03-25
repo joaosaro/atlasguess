@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { LanguageSwitcher } from '../../../components/LanguageSwitcher'
 import { useClientUserId } from '../hooks/useClientUserId'
 import { useDailySession } from '../hooks/useDailySession'
 import { useViewPreference } from '../hooks/useViewPreference'
@@ -250,6 +251,14 @@ export function GameScreen({
           </div>
         </div>
         <div className="header-actions">
+          <div className="header-preferences">
+            <LanguageSwitcher compact />
+            <ViewToggle
+              mode={viewMode}
+              onModeChange={setViewMode}
+              onPrepareMode={handlePrepareMode}
+            />
+          </div>
           {hasGuessedToday ? (
             <DailyStepNav
               session={session}
@@ -257,11 +266,6 @@ export function GameScreen({
               onStepChange={setActiveStep}
             />
           ) : null}
-          <ViewToggle
-            mode={viewMode}
-            onModeChange={setViewMode}
-            onPrepareMode={handlePrepareMode}
-          />
         </div>
       </header>
 
