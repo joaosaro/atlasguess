@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import dailyCountryScheduleSource from '../../../../data/daily-country-schedule.json?raw'
 import { getCountryCatalog } from './countryCatalog'
 
 export interface DailyChallenge {
@@ -9,8 +10,41 @@ export interface DailyChallenge {
 
 const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const IS_PRODUCTION = process.env.NODE_ENV === 'production'
-const CURATED_DAY_OVERRIDES: Record<string, string> = {
-  '2026-03-21': 'IR',
+let hasWarnedMissingDailySecret = false
+let dailyCountryScheduleCache: Record<string, string> | null = null
+
+function getDailyCountrySchedule() {
+  if (dailyCountryScheduleCache) {
+    return dailyCountryScheduleCache
+  }
+
+  try {
+    dailyCountryScheduleCache =
+      typeof dailyCountryScheduleSource === 'string'
+        ? (JSON.parse(dailyCountryScheduleSource) as Record<string, string>)
+        : ((dailyCountryScheduleSource ?? {}) as Record<string, string>)
+  } catch {
+    dailyCountryScheduleCache = {}
+  }
+
+  return dailyCountryScheduleCache
+}
+
+function getDailyChallengeSeedSecret() {
+  const configuredSecret = process.env.DAILY_CHALLENGE_SECRET?.trim()
+
+  if (configuredSecret) {
+    return configuredSecret
+  }
+
+  if (IS_PRODUCTION && !hasWarnedMissingDailySecret) {
+    hasWarnedMissingDailySecret = true
+    console.warn(
+      '[AtlasGuess] DAILY_CHALLENGE_SECRET is missing in production. Falling back to legacy public seed.',
+    )
+  }
+
+  return null
 }
 
 async function getDeterministicCountry(dayKey: string) {
@@ -20,7 +54,10 @@ async function getDeterministicCountry(dayKey: string) {
     throw new Error('Country catalog is empty.')
   }
 
-  const seed = `atlasguess:v1:${dayKey}`
+  const secret = getDailyChallengeSeedSecret()
+  const seed = secret
+    ? `atlasguess:v2:${secret}:${dayKey}`
+    : `atlasguess:v1:${dayKey}`
   const digest = createHash('sha256').update(seed).digest()
   const value = digest.readUInt32BE(0)
   const index = value % countryCatalog.length
@@ -32,8 +69,8 @@ async function getOverrideCountry(overrideIso2: string) {
   return countryCatalog.find((country) => country.iso2 === overrideIso2) ?? null
 }
 
-async function getCuratedCountry(dayKey: string) {
-  const iso2 = CURATED_DAY_OVERRIDES[dayKey]
+async function getScheduledCountry(dayKey: string) {
+  const iso2 = getDailyCountrySchedule()[dayKey]
 
   if (!iso2) {
     return null
@@ -55,10 +92,10 @@ export async function getDailyChallenge(
     !IS_PRODUCTION && normalizedOverride
       ? await getOverrideCountry(normalizedOverride)
       : null
-  const curatedCountry = await getCuratedCountry(dayKey)
+  const scheduledCountry = await getScheduledCountry(dayKey)
 
   const resolvedCountry =
-    pickedCountry ?? curatedCountry ?? (await getDeterministicCountry(dayKey))
+    pickedCountry ?? scheduledCountry ?? (await getDeterministicCountry(dayKey))
 
   return {
     dayKey,

@@ -20,9 +20,12 @@ The server-side Supabase integration expects:
 ```bash
 SUPABASE_URL=
 SUPABASE_SECRET_KEY=
+DAILY_CHALLENGE_SECRET=
 ```
 
 `SUPABASE_SERVICE_ROLE_KEY` is also supported as a fallback when `SUPABASE_SECRET_KEY` is not set.
+`DAILY_CHALLENGE_SECRET` should be a strong random value. If omitted, AtlasGuess falls back to the legacy public dayKey seed.
+`data/daily-country-schedule.json` ships with a default future schedule window sized to the current country catalog (one entry per country/day). Update entries directly when curating upcoming days.
 
 ## Architecture
 
