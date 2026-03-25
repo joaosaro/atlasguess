@@ -19,7 +19,6 @@ export interface BonusRoundResultRecord {
 }
 
 const ephemeralBonusRoundStore = new Map<string, BonusRoundResultRecord>()
-let supportsAccuracyPercentColumn: boolean | null = null
 
 function getEphemeralBonusRoundKey(
   clientUserId: string,
@@ -44,23 +43,6 @@ interface BonusRoundResultRow {
   is_correct: boolean | null
 }
 
-function isMissingAccuracyPercentColumnError(error: unknown): boolean {
-  if (!(error instanceof Error)) {
-    return false
-  }
-
-  const message = error.message.toLowerCase()
-  return (
-    message.includes('accuracy_percent') && message.includes('does not exist')
-  )
-}
-
-function getBonusRoundSelectClause() {
-  return supportsAccuracyPercentColumn === false
-    ? 'day_key,client_user_id,round_type,status,answer_text,guess_lat,guess_lng,actual_lat,actual_lng,distance_km,is_correct'
-    : 'day_key,client_user_id,round_type,status,answer_text,guess_lat,guess_lng,actual_lat,actual_lng,distance_km,accuracy_percent,is_correct'
-}
-
 function mapRowToRecord(row: BonusRoundResultRow): BonusRoundResultRecord {
   return {
     dayKey: row.day_key,
@@ -77,7 +59,7 @@ function mapRowToRecord(row: BonusRoundResultRow): BonusRoundResultRecord {
         ? null
         : { lat: row.actual_lat, lng: row.actual_lng },
     distanceKm: row.distance_km,
-    accuracyPercent: row.accuracy_percent ?? null,
+    accuracyPercent: row.accuracy_percent,
     isCorrect: row.is_correct,
   }
 }
@@ -102,33 +84,16 @@ export async function getPersistedBonusRoundResults(
     }
   }
 
-  let rows: BonusRoundResultRow[]
-  try {
-    rows = await supabaseAdminRequest<BonusRoundResultRow[]>({
-      path: 'bonus_round_results',
-      method: 'GET',
-      query: {
-        select: getBonusRoundSelectClause(),
-        client_user_id: `eq.${clientUserId}`,
-        day_key: `eq.${dayKey}`,
-      },
-    })
-  } catch (error) {
-    if (!isMissingAccuracyPercentColumnError(error)) {
-      throw error
-    }
-
-    supportsAccuracyPercentColumn = false
-    rows = await supabaseAdminRequest<BonusRoundResultRow[]>({
-      path: 'bonus_round_results',
-      method: 'GET',
-      query: {
-        select: getBonusRoundSelectClause(),
-        client_user_id: `eq.${clientUserId}`,
-        day_key: `eq.${dayKey}`,
-      },
-    })
-  }
+  const rows = await supabaseAdminRequest<BonusRoundResultRow[]>({
+    path: 'bonus_round_results',
+    method: 'GET',
+    query: {
+      select:
+        'day_key,client_user_id,round_type,status,answer_text,guess_lat,guess_lng,actual_lat,actual_lng,distance_km,accuracy_percent,is_correct',
+      client_user_id: `eq.${clientUserId}`,
+      day_key: `eq.${dayKey}`,
+    },
+  })
 
   return rows.reduce<Partial<Record<BonusRoundType, BonusRoundResultRecord>>>(
     (accumulator, row) => {
@@ -163,51 +128,25 @@ export async function persistBonusRoundResult(
     return input
   }
 
-  const body = {
-    day_key: input.dayKey,
-    client_user_id: input.clientUserId,
-    round_type: input.roundType,
-    status: input.status,
-    answer_text: input.answerText,
-    guess_lat: input.guessPoint?.lat ?? null,
-    guess_lng: input.guessPoint?.lng ?? null,
-    actual_lat: input.actualPoint?.lat ?? null,
-    actual_lng: input.actualPoint?.lng ?? null,
-    distance_km: input.distanceKm,
-    ...(supportsAccuracyPercentColumn === false
-      ? {}
-      : { accuracy_percent: input.accuracyPercent }),
-    is_correct: input.isCorrect,
-  }
-
-  try {
-    await supabaseAdminRequest({
-      path: 'bonus_round_results',
-      method: 'POST',
-      body,
-      prefer: 'return=minimal',
-    })
-  } catch (error) {
-    if (
-      supportsAccuracyPercentColumn === false ||
-      !isMissingAccuracyPercentColumnError(error)
-    ) {
-      throw error
-    }
-
-    supportsAccuracyPercentColumn = false
-    const { accuracy_percent: _ignored, ...legacyBody } = body
-    await supabaseAdminRequest({
-      path: 'bonus_round_results',
-      method: 'POST',
-      body: legacyBody,
-      prefer: 'return=minimal',
-    })
-  }
+  await supabaseAdminRequest({
+    path: 'bonus_round_results',
+    method: 'POST',
+    body: {
+      day_key: input.dayKey,
+      client_user_id: input.clientUserId,
+      round_type: input.roundType,
+      status: input.status,
+      answer_text: input.answerText,
+      guess_lat: input.guessPoint?.lat ?? null,
+      guess_lng: input.guessPoint?.lng ?? null,
+      actual_lat: input.actualPoint?.lat ?? null,
+      actual_lng: input.actualPoint?.lng ?? null,
+      distance_km: input.distanceKm,
+      accuracy_percent: input.accuracyPercent,
+      is_correct: input.isCorrect,
+    },
+    prefer: 'return=minimal',
+  })
 
   return input
-}
-
-export function resetBonusRoundPersistenceCompatibilityForTests() {
-  supportsAccuracyPercentColumn = null
 }

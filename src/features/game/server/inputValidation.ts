@@ -8,45 +8,6 @@ const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const ISO2_PATTERN = /^[A-Z]{2}$/
-const DAY_KEY_MS = 24 * 60 * 60 * 1000
-const MAX_DAY_KEY_SKEW_DAYS = 2
-
-function parseUtcDate(dayKey: string): Date | null {
-  const parsed = new Date(`${dayKey}T00:00:00.000Z`)
-
-  if (Number.isNaN(parsed.getTime())) {
-    return null
-  }
-
-  return parsed
-}
-
-function isWithinAllowedDayKeyWindow(dayKey: string): boolean {
-  if (process.env.NODE_ENV !== 'production') {
-    return true
-  }
-
-  const parsed = parseUtcDate(dayKey)
-
-  if (!parsed) {
-    return false
-  }
-
-  const now = new Date()
-  const todayUtc = Date.UTC(
-    now.getUTCFullYear(),
-    now.getUTCMonth(),
-    now.getUTCDate(),
-  )
-  const targetUtc = Date.UTC(
-    parsed.getUTCFullYear(),
-    parsed.getUTCMonth(),
-    parsed.getUTCDate(),
-  )
-  const diffDays = Math.abs(Math.round((targetUtc - todayUtc) / DAY_KEY_MS))
-
-  return diffDays <= MAX_DAY_KEY_SKEW_DAYS
-}
 
 export interface GuessStatusInput {
   clientUserId: string
@@ -58,10 +19,6 @@ export interface SkipBonusRoundInput extends GuessStatusInput {}
 
 function parseDayKey(dayKey: unknown): string {
   if (typeof dayKey !== 'string' || !DAY_KEY_PATTERN.test(dayKey)) {
-    throw new Error('Invalid day key.')
-  }
-
-  if (!isWithinAllowedDayKeyWindow(dayKey)) {
     throw new Error('Invalid day key.')
   }
 
