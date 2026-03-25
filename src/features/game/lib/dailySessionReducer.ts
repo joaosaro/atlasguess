@@ -418,13 +418,34 @@ export function dailySessionReducer(
         },
       })
     case 'SET_ERROR':
-      return {
+      return normalizeState({
         ...state,
+        bonusRounds: {
+          ...state.bonusRounds,
+          capitalGuess: {
+            ...state.bonusRounds.capitalGuess,
+            status:
+              state.bonusRounds.capitalGuess.status === 'submitting'
+                ? state.bonusRounds.capitalGuess.draftAnswer
+                  ? 'draft'
+                  : 'available'
+                : state.bonusRounds.capitalGuess.status,
+          },
+          capitalPlace: {
+            ...state.bonusRounds.capitalPlace,
+            status:
+              state.bonusRounds.capitalPlace.status === 'submitting'
+                ? state.bonusRounds.capitalPlace.draftPoint
+                  ? 'draft'
+                  : 'available'
+                : state.bonusRounds.capitalPlace.status,
+          },
+        },
         ui: {
           ...state.ui,
           errorMessage: action.message,
         },
-      }
+      })
     default:
       return state
   }

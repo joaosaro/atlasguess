@@ -91,4 +91,52 @@ describe('dailySessionReducer', () => {
 
     expect(state).toEqual(createInitialDailySessionState('2026-03-21'))
   })
+
+  it('unlocks bonus rounds again when a bonus submission fails', () => {
+    let state = dailySessionReducer(createInitialDailySessionState('2026-03-20'), {
+      type: 'BOOTSTRAP_SESSION',
+      payload: revealedPayload,
+      drafts: {
+        capitalGuessDraft: 'Madrid',
+        capitalPlacementDraft: null,
+      },
+    })
+
+    state = dailySessionReducer(state, {
+      type: 'CAPITAL_GUESS_SUBMIT_STARTED',
+    })
+    state = dailySessionReducer(state, {
+      type: 'SET_ERROR',
+      message: 'Temporary failure',
+    })
+
+    expect(state.bonusRounds.capitalGuess.status).toBe('draft')
+    expect(state.ui.errorMessage).toBe('Temporary failure')
+
+    state = dailySessionReducer(state, {
+      type: 'CAPITAL_GUESS_SUBMIT_SUCCEEDED',
+      result: {
+        answer: 'Madrid',
+        isCorrect: true,
+        correctAnswer: 'Madrid',
+      },
+    })
+    state = dailySessionReducer(state, {
+      type: 'CAPITAL_PLACEMENT_DRAFT_SELECTED',
+      point: { lat: 40.4, lng: -3.7 },
+    })
+    state = dailySessionReducer(state, {
+      type: 'CAPITAL_PLACEMENT_SUBMIT_STARTED',
+    })
+    state = dailySessionReducer(state, {
+      type: 'SET_ERROR',
+      message: 'Temporary failure',
+    })
+
+    expect(state.bonusRounds.capitalPlace.status).toBe('draft')
+    expect(state.bonusRounds.capitalPlace.draftPoint).toEqual({
+      lat: 40.4,
+      lng: -3.7,
+    })
+  })
 })
