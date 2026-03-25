@@ -39,6 +39,7 @@ Last updated: 2026-03-25
 - Verify the published legal pages match the current localStorage keys and server-side data flow.
 - Verify public operator contact details are correct before launch.
 - Verify map and data attribution text remains visible and accurate.
+- Never share preview `_vercel_jwt` cookies; rotate access if a token is exposed.
 - Run `npm run lint`.
 - Run `npm run typecheck`.
 - Run `npm run test`.
