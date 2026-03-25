@@ -1,4 +1,4 @@
-import type { CapitalGuessResult } from '../types'
+import type { CapitalGuessMutationResult, CapitalGuessResult } from '../types'
 import type { BonusRoundResultRecord } from './bonusRoundPersistence'
 import {
   getPersistedBonusRoundResult,
@@ -39,7 +39,7 @@ function mapCapitalGuessRecordToResult(
 
 export async function submitCapitalGuess(
   input: SubmitCapitalGuessInput,
-): Promise<CapitalGuessResult> {
+): Promise<CapitalGuessMutationResult> {
   const validatedInput = parseSubmitCapitalGuessInput(input)
 
   assertSubmissionAllowed(
@@ -77,7 +77,10 @@ export async function submitCapitalGuess(
   }
 
   if (existing) {
-    return mapCapitalGuessRecordToResult(existing, capitalRecord.capitalName)
+    return {
+      status: existing.status,
+      result: mapCapitalGuessRecordToResult(existing, capitalRecord.capitalName),
+    }
   }
 
   const options = await getCapitalGuessOptions(
@@ -104,10 +107,13 @@ export async function submitCapitalGuess(
 
   try {
     await persistBonusRoundResult(persistedRecord)
-    return mapCapitalGuessRecordToResult(
-      persistedRecord,
-      capitalRecord.capitalName,
-    )
+    return {
+      status: persistedRecord.status,
+      result: mapCapitalGuessRecordToResult(
+        persistedRecord,
+        capitalRecord.capitalName,
+      ),
+    }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
 
@@ -122,10 +128,13 @@ export async function submitCapitalGuess(
       )
 
       if (resolvedRecord) {
-        return mapCapitalGuessRecordToResult(
-          resolvedRecord,
-          capitalRecord.capitalName,
-        )
+        return {
+          status: resolvedRecord.status,
+          result: mapCapitalGuessRecordToResult(
+            resolvedRecord,
+            capitalRecord.capitalName,
+          ),
+        }
       }
     }
 

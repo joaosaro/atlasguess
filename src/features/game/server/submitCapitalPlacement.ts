@@ -1,4 +1,7 @@
-import type { CapitalPlacementResult } from '../types'
+import type {
+  CapitalPlacementMutationResult,
+  CapitalPlacementResult,
+} from '../types'
 import type { BonusRoundResultRecord } from './bonusRoundPersistence'
 import {
   getPersistedBonusRoundResult,
@@ -32,7 +35,7 @@ export async function submitCapitalPlacement(
     lng: number
     overrideIso2?: string | null
   },
-): Promise<CapitalPlacementResult> {
+): Promise<CapitalPlacementMutationResult> {
   const validatedInput = parseSubmitCapitalPlacementInput(input)
 
   assertSubmissionAllowed(
@@ -81,7 +84,10 @@ export async function submitCapitalPlacement(
   }
 
   if (existing) {
-    return mapPlacementRecordToResult(existing, actualPoint)
+    return {
+      status: existing.status,
+      result: mapPlacementRecordToResult(existing, actualPoint),
+    }
   }
 
   const distanceKm = getDistanceKm(
@@ -113,7 +119,10 @@ export async function submitCapitalPlacement(
 
   try {
     await persistBonusRoundResult(record)
-    return mapPlacementRecordToResult(record, actualPoint)
+    return {
+      status: record.status,
+      result: mapPlacementRecordToResult(record, actualPoint),
+    }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
 
@@ -125,7 +134,10 @@ export async function submitCapitalPlacement(
       )
 
       if (resolvedRecord) {
-        return mapPlacementRecordToResult(resolvedRecord, actualPoint)
+        return {
+          status: resolvedRecord.status,
+          result: mapPlacementRecordToResult(resolvedRecord, actualPoint),
+        }
       }
     }
 

@@ -111,10 +111,13 @@ describe('submitCapitalPlacement', () => {
     })
 
     expect(result).toEqual({
-      guessPoint: { lat: 38.7, lng: -9.1 },
-      actualPoint: { lat: 38.7223, lng: -9.1393 },
-      distanceKm: 4.2,
-      accuracyPercent: 97,
+      status: 'answered',
+      result: {
+        guessPoint: { lat: 38.7, lng: -9.1 },
+        actualPoint: { lat: 38.7223, lng: -9.1393 },
+        distanceKm: 4.2,
+        accuracyPercent: 97,
+      },
     })
     expect(mocks.persistBonusRoundResult).not.toHaveBeenCalled()
   })
@@ -154,7 +157,10 @@ describe('submitCapitalPlacement', () => {
     )
     expect(result).toEqual(
       expect.objectContaining({
-        accuracyPercent: 97,
+        status: 'answered',
+        result: expect.objectContaining({
+          accuracyPercent: 97,
+        }),
       }),
     )
   })

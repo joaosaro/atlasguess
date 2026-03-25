@@ -1,4 +1,4 @@
-import type { CapitalGuessResult } from '../types'
+import type { CapitalGuessMutationResult } from '../types'
 import type { BonusRoundResultRecord } from './bonusRoundPersistence'
 import {
   getPersistedBonusRoundResult,
@@ -14,7 +14,7 @@ export async function skipCapitalGuess(input: {
   dayKey: string
   clientUserId: string
   overrideIso2?: string | null
-}): Promise<CapitalGuessResult> {
+}): Promise<CapitalGuessMutationResult> {
   const validatedInput = parseGuessStatusInput(input)
 
   assertSubmissionAllowed(
@@ -51,9 +51,12 @@ export async function skipCapitalGuess(input: {
 
   if (existing) {
     return {
-      answer: existing.answerText,
-      isCorrect: existing.isCorrect,
-      correctAnswer: capitalRecord.capitalName,
+      status: existing.status,
+      result: {
+        answer: existing.answerText,
+        isCorrect: existing.isCorrect,
+        correctAnswer: capitalRecord.capitalName,
+      },
     }
   }
 
@@ -80,9 +83,19 @@ export async function skipCapitalGuess(input: {
     }
   }
 
+  const resolvedRecord =
+    (await getPersistedBonusRoundResult(
+      validatedInput.clientUserId,
+      validatedInput.dayKey,
+      'capital_guess',
+    )) ?? record
+
   return {
-    answer: null,
-    isCorrect: null,
-    correctAnswer: capitalRecord.capitalName,
+    status: resolvedRecord.status,
+    result: {
+      answer: resolvedRecord.answerText,
+      isCorrect: resolvedRecord.isCorrect,
+      correctAnswer: capitalRecord.capitalName,
+    },
   }
 }
