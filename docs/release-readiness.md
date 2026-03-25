@@ -1,6 +1,6 @@
 # AtlasGuess Release Readiness
 
-Last updated: 2026-03-21
+Last updated: 2026-03-25
 
 ## Manual Smoke Tests
 
@@ -29,6 +29,8 @@ Last updated: 2026-03-21
 - Confirm the direction check constraint allows `On target`.
 - Set `SUPABASE_URL`.
 - Set either `SUPABASE_SECRET_KEY` or `SUPABASE_SERVICE_ROLE_KEY`.
+- Set `DAILY_CHALLENGE_SECRET` to a strong random value (recommended; otherwise legacy public seed is used).
+- If using curated/pre-randomized days, update `data/daily-country-schedule.json` with upcoming `dayKey -> ISO2` entries.
 - Keep Supabase service credentials server-only.
 - Verify Vercel deployment exposes geolocation headers so `ip_country` can be derived server-side.
 - Verify `/privacy`, `/terms`, and `/legal` render in production.
