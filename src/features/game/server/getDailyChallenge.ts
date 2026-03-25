@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import dailyCountryScheduleRaw from '../../../../data/daily-country-schedule.json?raw'
+import dailyCountryScheduleSource from '../../../../data/daily-country-schedule.json?raw'
 import { getCountryCatalog } from './countryCatalog'
 
 export interface DailyChallenge {
@@ -18,9 +18,15 @@ function getDailyCountrySchedule() {
     return dailyCountryScheduleCache
   }
 
-  dailyCountryScheduleCache = JSON.parse(
-    dailyCountryScheduleRaw,
-  ) as Record<string, string>
+  try {
+    dailyCountryScheduleCache =
+      typeof dailyCountryScheduleSource === 'string'
+        ? (JSON.parse(dailyCountryScheduleSource) as Record<string, string>)
+        : ((dailyCountryScheduleSource ?? {}) as Record<string, string>)
+  } catch {
+    dailyCountryScheduleCache = {}
+  }
+
   return dailyCountryScheduleCache
 }
 
