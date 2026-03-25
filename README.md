@@ -23,6 +23,7 @@ SUPABASE_SECRET_KEY=
 ```
 
 `SUPABASE_SERVICE_ROLE_KEY` is also supported as a fallback when `SUPABASE_SECRET_KEY` is not set.
+`data/daily-country-schedule.json` ships with a default future schedule window sized to the current country catalog (one entry per country/day). Update entries directly when curating upcoming days.
 
 ## Architecture
 

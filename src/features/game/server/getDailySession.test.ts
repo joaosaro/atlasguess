@@ -164,4 +164,34 @@ describe('getDailySession', () => {
       accuracyPercent: 97,
     })
   })
+
+  it('keeps the daily session available when bonus persistence lookup fails', async () => {
+    mocks.getGuessStatus.mockResolvedValue({
+      hasGuessed: true,
+      confirmedPoint: { lat: 38.72, lng: -9.13 },
+      feedback: {
+        inside: true,
+        distanceKm: 0,
+        direction: 'On target',
+        targetPoint: { lat: 38.72, lng: -9.13 },
+        targetGeometry: {
+          type: 'Polygon',
+          coordinates: [[[0, 0]]],
+        },
+      },
+    })
+    mocks.getPersistedBonusRoundResults.mockRejectedValue(
+      new Error('missing column'),
+    )
+
+    const session = await getDailySession(
+      '550e8400-e29b-41d4-a716-446655440000',
+      '2026-03-21',
+    )
+
+    expect(session.challenge.targetCountryIso2).toBe('PT')
+    expect(session.mainRound.hasGuessed).toBe(true)
+    expect(session.bonusRounds.capitalGuess.status).toBe('available')
+    expect(session.bonusRounds.capitalPlace.status).toBe('locked')
+  })
 })

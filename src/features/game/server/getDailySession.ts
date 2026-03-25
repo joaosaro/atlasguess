@@ -13,7 +13,14 @@ export async function getDailySession(
   const challenge = await getDailyChallenge(dayKey, overrideIso2)
   const mainRound = await getGuessStatus(clientUserId, dayKey, overrideIso2)
   const capitalRecord = getCapitalRecordByCountryIso2(challenge.targetCountryIso2)
-  const bonusResults = await getPersistedBonusRoundResults(clientUserId, dayKey)
+  let bonusResults: Awaited<ReturnType<typeof getPersistedBonusRoundResults>> = {}
+
+  try {
+    bonusResults = await getPersistedBonusRoundResults(clientUserId, dayKey)
+  } catch (error) {
+    console.warn('[AtlasGuess] Failed to load bonus round results.', error)
+  }
+
   const capitalGuessResult = bonusResults.capital_guess ?? null
   const capitalPlaceResult = bonusResults.capital_place ?? null
   const canOfferCapitalBonus = capitalRecord !== null
