@@ -39,8 +39,20 @@ interface BonusRoundResultRow {
   actual_lat: number | null
   actual_lng: number | null
   distance_km: number | null
-  accuracy_percent: number | null
+  accuracy_percent?: number | null
   is_correct: boolean | null
+}
+
+const BONUS_SELECT_WITH_ACCURACY =
+  'day_key,client_user_id,round_type,status,answer_text,guess_lat,guess_lng,actual_lat,actual_lng,distance_km,accuracy_percent,is_correct'
+const BONUS_SELECT_WITHOUT_ACCURACY =
+  'day_key,client_user_id,round_type,status,answer_text,guess_lat,guess_lng,actual_lat,actual_lng,distance_km,is_correct'
+
+let supportsAccuracyPercentColumn: boolean | null = null
+
+function isMissingAccuracyPercentColumnError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error)
+  return message.includes('42703') && message.includes('accuracy_percent')
 }
 
 function mapRowToRecord(row: BonusRoundResultRow): BonusRoundResultRecord {
@@ -59,7 +71,7 @@ function mapRowToRecord(row: BonusRoundResultRow): BonusRoundResultRecord {
         ? null
         : { lat: row.actual_lat, lng: row.actual_lng },
     distanceKm: row.distance_km,
-    accuracyPercent: row.accuracy_percent,
+    accuracyPercent: row.accuracy_percent ?? null,
     isCorrect: row.is_correct,
   }
 }
@@ -84,16 +96,49 @@ export async function getPersistedBonusRoundResults(
     }
   }
 
-  const rows = await supabaseAdminRequest<BonusRoundResultRow[]>({
-    path: 'bonus_round_results',
-    method: 'GET',
-    query: {
-      select:
-        'day_key,client_user_id,round_type,status,answer_text,guess_lat,guess_lng,actual_lat,actual_lng,distance_km,accuracy_percent,is_correct',
-      client_user_id: `eq.${clientUserId}`,
-      day_key: `eq.${dayKey}`,
-    },
-  })
+  const baseQuery = {
+    client_user_id: `eq.${clientUserId}`,
+    day_key: `eq.${dayKey}`,
+  }
+
+  let rows: BonusRoundResultRow[]
+
+  if (supportsAccuracyPercentColumn === false) {
+    rows = await supabaseAdminRequest<BonusRoundResultRow[]>({
+      path: 'bonus_round_results',
+      method: 'GET',
+      query: {
+        ...baseQuery,
+        select: BONUS_SELECT_WITHOUT_ACCURACY,
+      },
+    })
+  } else {
+    try {
+      rows = await supabaseAdminRequest<BonusRoundResultRow[]>({
+        path: 'bonus_round_results',
+        method: 'GET',
+        query: {
+          ...baseQuery,
+          select: BONUS_SELECT_WITH_ACCURACY,
+        },
+      })
+      supportsAccuracyPercentColumn = true
+    } catch (error) {
+      if (!isMissingAccuracyPercentColumnError(error)) {
+        throw error
+      }
+
+      supportsAccuracyPercentColumn = false
+      rows = await supabaseAdminRequest<BonusRoundResultRow[]>({
+        path: 'bonus_round_results',
+        method: 'GET',
+        query: {
+          ...baseQuery,
+          select: BONUS_SELECT_WITHOUT_ACCURACY,
+        },
+      })
+    }
+  }
 
   return rows.reduce<Partial<Record<BonusRoundType, BonusRoundResultRecord>>>(
     (accumulator, row) => {
@@ -128,25 +173,53 @@ export async function persistBonusRoundResult(
     return input
   }
 
-  await supabaseAdminRequest({
-    path: 'bonus_round_results',
-    method: 'POST',
-    body: {
-      day_key: input.dayKey,
-      client_user_id: input.clientUserId,
-      round_type: input.roundType,
-      status: input.status,
-      answer_text: input.answerText,
-      guess_lat: input.guessPoint?.lat ?? null,
-      guess_lng: input.guessPoint?.lng ?? null,
-      actual_lat: input.actualPoint?.lat ?? null,
-      actual_lng: input.actualPoint?.lng ?? null,
-      distance_km: input.distanceKm,
-      accuracy_percent: input.accuracyPercent,
-      is_correct: input.isCorrect,
-    },
-    prefer: 'return=minimal',
-  })
+  const baseBody = {
+    day_key: input.dayKey,
+    client_user_id: input.clientUserId,
+    round_type: input.roundType,
+    status: input.status,
+    answer_text: input.answerText,
+    guess_lat: input.guessPoint?.lat ?? null,
+    guess_lng: input.guessPoint?.lng ?? null,
+    actual_lat: input.actualPoint?.lat ?? null,
+    actual_lng: input.actualPoint?.lng ?? null,
+    distance_km: input.distanceKm,
+    is_correct: input.isCorrect,
+  }
+
+  if (supportsAccuracyPercentColumn === false) {
+    await supabaseAdminRequest({
+      path: 'bonus_round_results',
+      method: 'POST',
+      body: baseBody,
+      prefer: 'return=minimal',
+    })
+  } else {
+    try {
+      await supabaseAdminRequest({
+        path: 'bonus_round_results',
+        method: 'POST',
+        body: {
+          ...baseBody,
+          accuracy_percent: input.accuracyPercent,
+        },
+        prefer: 'return=minimal',
+      })
+      supportsAccuracyPercentColumn = true
+    } catch (error) {
+      if (!isMissingAccuracyPercentColumnError(error)) {
+        throw error
+      }
+
+      supportsAccuracyPercentColumn = false
+      await supabaseAdminRequest({
+        path: 'bonus_round_results',
+        method: 'POST',
+        body: baseBody,
+        prefer: 'return=minimal',
+      })
+    }
+  }
 
   return input
 }
