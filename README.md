@@ -26,6 +26,8 @@ DAILY_CHALLENGE_SECRET=
 `SUPABASE_SERVICE_ROLE_KEY` is also supported as a fallback when `SUPABASE_SECRET_KEY` is not set.
 `DAILY_CHALLENGE_SECRET` should be a strong random value. If omitted, AtlasGuess falls back to the legacy public dayKey seed.
 `data/daily-country-schedule.json` can pin specific `YYYY-MM-DD -> ISO2` targets ahead of time (for curated or pre-randomized runs) without requiring daily code changes.
+Generate schedule blocks with:
+`python scripts/generate_daily_country_schedule.py --start 2026-03-25 --days 120`
 
 ## Architecture
 
