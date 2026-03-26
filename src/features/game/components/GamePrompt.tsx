@@ -67,9 +67,7 @@ export function GamePrompt({
         {challengeErrorMessage
           ? challengeErrorMessage
           : hasGuessedToday
-          ? t(
-              'Your guess is locked. Come back after your next 04:00 local reset.',
-            )
+          ? t('Your guess is locked. Come back after your next local midnight reset.')
           : t(
               'Place one pin on the globe or map, then lock in your only guess for today.',
             )}

@@ -47,4 +47,4 @@ Last updated: 2026-03-25
 
 - The browser remains client-authoritative for whether it has already guessed today.
 - Supabase persistence is still expected to succeed in production for analytics and recovery.
-- The daily round rolls over at `04:00` in the player’s local time zone.
+- The daily round rolls over at local midnight in the player’s local time zone.

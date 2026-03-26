@@ -64,8 +64,8 @@ const fr = {
   "Today's Question": 'Question du jour',
   'Where is {{country}}?': 'Où se trouve {{country}} ?',
   'Today\'s round is unavailable': 'La manche du jour est indisponible',
-  'Your guess is locked. Come back after your next 04:00 local reset.':
-    'Votre tentative est verrouillée. Revenez après la prochaine réinitialisation locale de 04:00.',
+  'Your guess is locked. Come back after your next local midnight reset.':
+    'Votre tentative est verrouillée. Revenez après la prochaine réinitialisation locale de minuit.',
   'Place one pin on the globe or map, then lock in your only guess for today.':
     'Placez un repère sur le globe ou la carte, puis validez votre unique tentative du jour.',
   Preferences: 'Préférences',
@@ -124,6 +124,17 @@ const fr = {
     'AtlasGuess utilise Leaflet en mode carte avec des tuiles attribuées aux contributeurs OpenStreetMap et à CARTO. La géométrie des frontières des pays provient des données Natural Earth Admin 0. Les bibliothèques open source supplémentaires sont créditées dans le code source du projet et dans les métadonnées des paquets.',
   'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and view preferences, and it stores gameplay results server-side so one daily guess can be enforced.':
     'AtlasGuess est conçu pour fonctionner avec un minimum de données. Le jeu utilise le stockage local du navigateur pour un identifiant client stable et les préférences d’affichage, et il stocke les résultats de jeu côté serveur afin qu’une seule tentative par jour puisse être appliquée.',
+  'All four results': 'Les quatre résultats',
+  'Choose one flag, then submit.':
+    'Choisissez un drapeau, puis validez.',
+  'Correct flag': 'Bon drapeau',
+  'Correct. You picked the right flag.':
+    'Correct. Vous avez choisi le bon drapeau.',
+  Flag: 'Drapeau',
+  'Flag challenge': 'Défi du drapeau',
+  'Which flag belongs to {{country}}?':
+    'Quel drapeau appartient à {{country}} ?',
+  'Your selection': 'Votre sélection',
 } satisfies Record<string, string>
 
 export default fr

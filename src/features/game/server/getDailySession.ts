@@ -1,9 +1,10 @@
 import type { DailySessionPayload } from '../types'
-import { getCapitalGuessOptions } from './capitalOptionsCatalog'
+import { getPersistedBonusRoundResults } from './bonusRoundPersistence'
 import { getCapitalRecordByCountryIso2 } from './capitalCatalog'
+import { getCapitalGuessOptions } from './capitalOptionsCatalog'
+import { getFlagOptions } from './flagOptionsCatalog'
 import { getDailyChallenge } from './getDailyChallenge'
 import { getGuessStatus } from './getGuessStatus'
-import { getPersistedBonusRoundResults } from './bonusRoundPersistence'
 
 export async function getDailySession(
   clientUserId: string,
@@ -12,8 +13,11 @@ export async function getDailySession(
 ): Promise<DailySessionPayload> {
   const challenge = await getDailyChallenge(dayKey, overrideIso2)
   const mainRound = await getGuessStatus(clientUserId, dayKey, overrideIso2)
-  const capitalRecord = getCapitalRecordByCountryIso2(challenge.targetCountryIso2)
-  let bonusResults: Awaited<ReturnType<typeof getPersistedBonusRoundResults>> = {}
+  const capitalRecord = getCapitalRecordByCountryIso2(
+    challenge.targetCountryIso2,
+  )
+  let bonusResults: Awaited<ReturnType<typeof getPersistedBonusRoundResults>> =
+    {}
 
   try {
     bonusResults = await getPersistedBonusRoundResults(clientUserId, dayKey)
@@ -23,11 +27,15 @@ export async function getDailySession(
 
   const capitalGuessResult = bonusResults.capital_guess ?? null
   const capitalPlaceResult = bonusResults.capital_place ?? null
+  const flagResult = bonusResults.flag ?? null
   const canOfferCapitalBonus = capitalRecord !== null
-  const capitalGuessOptions =
-    canOfferCapitalBonus
-      ? await getCapitalGuessOptions(challenge.targetCountryIso2, dayKey)
-      : null
+  const shouldLoadFlagOptions = mainRound.hasGuessed && canOfferCapitalBonus
+  const capitalGuessOptions = canOfferCapitalBonus
+    ? await getCapitalGuessOptions(challenge.targetCountryIso2, dayKey)
+    : null
+  const flagOptions = shouldLoadFlagOptions
+    ? await getFlagOptions(challenge.targetCountryIso2, dayKey)
+    : null
   const capitalGuessStatus =
     !mainRound.hasGuessed || !canOfferCapitalBonus || !capitalGuessOptions
       ? 'locked'
@@ -40,6 +48,14 @@ export async function getDailySession(
       : capitalPlaceResult
         ? capitalPlaceResult.status
         : capitalGuessResult
+          ? 'available'
+          : 'locked'
+  const flagStatus =
+    !mainRound.hasGuessed || !flagOptions
+      ? 'locked'
+      : flagResult
+        ? flagResult.status
+        : capitalPlaceResult
           ? 'available'
           : 'locked'
 
@@ -84,6 +100,17 @@ export async function getDailySession(
                   : null),
               distanceKm: capitalPlaceResult.distanceKm,
               accuracyPercent: capitalPlaceResult.accuracyPercent,
+            }
+          : null,
+      },
+      flag: {
+        status: flagStatus,
+        options: mainRound.hasGuessed ? flagOptions : null,
+        result: flagResult
+          ? {
+              answerIso2: flagResult.answerText,
+              correctAnswerIso2: challenge.targetCountryIso2,
+              isCorrect: flagResult.isCorrect,
             }
           : null,
       },

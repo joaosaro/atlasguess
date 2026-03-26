@@ -32,8 +32,8 @@ const pt = {
   "Today's Question": 'Pergunta de hoje',
   'Where is {{country}}?': 'Onde fica {{country}}?',
   'Today\'s round is unavailable': 'A ronda de hoje não está disponível',
-  'Your guess is locked. Come back after your next 04:00 local reset.':
-    'A tua resposta está bloqueada. Volta depois da próxima mudança local das 04:00.',
+  'Your guess is locked. Come back after your next local midnight reset.':
+    'A tua resposta está bloqueada. Volta depois da próxima reposição local à meia-noite.',
   'Place one pin on the globe or map, then lock in your only guess for today.':
     'Coloca um pino no globo ou no mapa e confirma a tua única tentativa de hoje.',
   Preferences: 'Preferências',
@@ -76,18 +76,24 @@ const pt = {
     'Clica em {{step}} na barra de passos para continuar.',
   'Capital Challenge': 'Desafio da capital',
   'What is the capital of {{country}}?': 'Qual é a capital de {{country}}?',
+  'Which flag belongs to {{country}}?': 'Que bandeira pertence a {{country}}?',
   Correct: 'Certo',
   Incorrect: 'Errado',
   Open: 'Aberto',
   'Correct. You picked the right capital.':
     'Certo. Escolheste a capital correta.',
+  'Correct. You picked the right flag.':
+    'Certo. Escolheste a bandeira correta.',
   'Incorrect. You selected {{answer}}.':
     'Errado. Escolheste {{answer}}.',
   'Bonus skipped.': 'Bónus ignorado.',
   'Choose one capital, then submit.':
     'Escolhe uma capital e envia.',
+  'Choose one flag, then submit.':
+    'Escolhe uma bandeira e envia.',
   Close: 'Perto',
   'Correct capital': 'Capital correta',
+  'Correct flag': 'Bandeira correta',
   'Skip bonus': 'Ignorar bónus',
   'Submit answer': 'Enviar resposta',
   'Capital Placement': 'Colocação da capital',
@@ -104,11 +110,15 @@ const pt = {
   'Submit placement': 'Enviar colocação',
   'Round recap': 'Resumo da ronda',
   'All three results': 'Os três resultados',
+  'All four results': 'Os quatro resultados',
   'Capital challenge': 'Desafio da capital',
   'Capital placement': 'Colocação da capital',
   Excellent: 'Excelente',
   Missed: 'Falhado',
   Wrong: 'Errado',
+  Flag: 'Bandeira',
+  'Flag challenge': 'Desafio da bandeira',
+  'Your selection': 'A tua seleção',
   Measured: 'Medido',
   'Your answer': 'A tua resposta',
   'Correct answer': 'Resposta certa',

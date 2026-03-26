@@ -70,8 +70,8 @@ const da = {
   "Today's Question": 'Dagens spørgsmål',
   'Where is {{country}}?': 'Hvor ligger {{country}}?',
   'Today\'s round is unavailable': 'Dagens runde er utilgængelig',
-  'Your guess is locked. Come back after your next 04:00 local reset.':
-    'Dit gæt er låst. Kom tilbage efter din næste lokale nulstilling kl. 04:00.',
+  'Your guess is locked. Come back after your next local midnight reset.':
+    'Dit gæt er låst. Kom tilbage efter din næste lokale nulstilling ved midnat.',
   'Place one pin on the globe or map, then lock in your only guess for today.':
     'Placer én markør på globussen eller kortet, og lås derefter dit eneste gæt for i dag.',
   Preferences: 'Præferencer',
@@ -227,6 +227,17 @@ const da = {
     'AtlasGuess bruger Leaflet i korttilstand med fliser krediteret til OpenStreetMap-bidragsydere og CARTO. Landenes grænsegeometri stammer fra Natural Earth Admin 0-data. Yderligere open source-biblioteker krediteres gennem projektets kildekode og pakkemetadata.',
   'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and view preferences, and it stores gameplay results server-side so one daily guess can be enforced.':
     'AtlasGuess er designet til at køre med minimale data. Spillet bruger lokal browserlagring til en stabil klientidentifikator og visningspræferencer, og det gemmer spilresultater på serversiden, så ét gæt om dagen kan håndhæves.',
+  'All four results': 'Alle fire resultater',
+  'Choose one flag, then submit.':
+    'Vælg ét flag, og indsend derefter.',
+  'Correct flag': 'Korrekt flag',
+  'Correct. You picked the right flag.':
+    'Korrekt. Du valgte det rigtige flag.',
+  Flag: 'Flag',
+  'Flag challenge': 'Flagudfordring',
+  'Which flag belongs to {{country}}?':
+    'Hvilket flag hører til {{country}}?',
+  'Your selection': 'Dit valg',
 } satisfies Record<string, string>
 
 export default da

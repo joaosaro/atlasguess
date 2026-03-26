@@ -1,8 +1,9 @@
-import type { SubmitGuessInput } from './submitGuess'
 import type {
   SubmitCapitalGuessInput,
   SubmitCapitalPlacementInput,
 } from './submitCapitalGuess'
+import type { SubmitFlagInput } from './submitFlag'
+import type { SubmitGuessInput } from './submitGuess'
 
 const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const UUID_PATTERN =
@@ -75,6 +76,20 @@ function parseAnswerText(value: unknown): string {
   return normalized
 }
 
+function parseAnswerIso2(value: unknown): string {
+  if (typeof value !== 'string') {
+    throw new Error('Invalid answer iso2.')
+  }
+
+  const normalized = value.trim().toUpperCase()
+
+  if (!ISO2_PATTERN.test(normalized)) {
+    throw new Error('Invalid answer iso2.')
+  }
+
+  return normalized
+}
+
 function parseOverrideIso2(value: unknown): string | null | undefined {
   if (value === undefined) {
     return undefined
@@ -101,7 +116,9 @@ function parseOverrideIso2(value: unknown): string | null | undefined {
   return normalized
 }
 
-export function parseGuessStatusInput(input: GuessStatusInput): GuessStatusInput {
+export function parseGuessStatusInput(
+  input: GuessStatusInput,
+): GuessStatusInput {
   return {
     clientUserId: parseClientUserId(input.clientUserId),
     dayKey: parseDayKey(input.dayKey),
@@ -109,7 +126,9 @@ export function parseGuessStatusInput(input: GuessStatusInput): GuessStatusInput
   }
 }
 
-export function parseSubmitGuessInput(input: SubmitGuessInput): SubmitGuessInput {
+export function parseSubmitGuessInput(
+  input: SubmitGuessInput,
+): SubmitGuessInput {
   const base = parseGuessStatusInput(input)
 
   return {
@@ -140,5 +159,14 @@ export function parseSubmitCapitalPlacementInput(
     ...base,
     lat: parseCoordinate(input.lat, 'lat', -90, 90),
     lng: parseCoordinate(input.lng, 'lng', -180, 180),
+  }
+}
+
+export function parseSubmitFlagInput(input: SubmitFlagInput): SubmitFlagInput {
+  const base = parseGuessStatusInput(input)
+
+  return {
+    ...base,
+    answerIso2: parseAnswerIso2(input.answerIso2),
   }
 }

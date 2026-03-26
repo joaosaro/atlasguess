@@ -11,8 +11,8 @@ Product summary
 - Identity:
   - client_user_id: stable UUID in localStorage (generated on first visit)
   - ip_country: derived server-side from Vercel geo headers (analytics only)
-- Daily reset: based on user local timezone, but the game day flips at 04:00 local time (not midnight).
-- Timezone rule: each user computes their own current dayKey from local time with a 04:00 rollover; two users with different timezones may be on different dayKeys at the same moment.
+- Daily reset: based on user local timezone, and the game day flips at local midnight.
+- Timezone rule: each user computes their own current dayKey from local time with a midnight rollover; two users with different timezones may be on different dayKeys at the same moment.
 - "Global identical" means: for a given dayKey string, every user with that same dayKey must get the same target country and any deterministic ordering derived from it.
 - No replay of past days.
 - No country exclusions.
@@ -51,7 +51,7 @@ What I want you to produce (deliverables)
 2. An incremental implementation plan (MVP stages) with acceptance criteria per stage.
 3. Folder/file structure proposal for TanStack Start.
 4. Detailed daily logic:
-   - how to compute dayKey with 4am local rollover
+   - how to compute dayKey with local midnight rollover
    - how to generate the deterministic daily country selection (seed strategy)
 5. Data + algorithms:
    - polygon loading/caching strategy (server)

@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   getPersistedBonusRoundResults: vi.fn(),
   getCapitalRecordByCountryIso2: vi.fn(),
   getCapitalGuessOptions: vi.fn(),
+  getFlagOptions: vi.fn(),
 }))
 
 vi.mock('./getDailyChallenge', () => ({
@@ -30,6 +31,10 @@ vi.mock('./capitalCatalog', () => ({
 vi.mock('./capitalOptionsCatalog', () => ({
   getCapitalGuessOptions: (...args: unknown[]) =>
     mocks.getCapitalGuessOptions(...args),
+}))
+
+vi.mock('./flagOptionsCatalog', () => ({
+  getFlagOptions: (...args: unknown[]) => mocks.getFlagOptions(...args),
 }))
 
 describe('getDailySession', () => {
@@ -59,6 +64,16 @@ describe('getDailySession', () => {
       'Madrid',
       'Rome',
     ])
+    mocks.getFlagOptions.mockResolvedValue([
+      'PT',
+      'ES',
+      'IT',
+      'FR',
+      'AD',
+      'MC',
+      'SM',
+      'VA',
+    ])
   })
 
   it('keeps bonus rounds locked until the main round is revealed', async () => {
@@ -69,6 +84,8 @@ describe('getDailySession', () => {
 
     expect(session.bonusRounds.capitalGuess.status).toBe('locked')
     expect(session.bonusRounds.capitalPlace.status).toBe('locked')
+    expect(session.bonusRounds.flag.status).toBe('locked')
+    expect(mocks.getFlagOptions).not.toHaveBeenCalled()
   })
 
   it('unlocks capital placement after the capital guess is already terminal', async () => {
@@ -108,6 +125,77 @@ describe('getDailySession', () => {
 
     expect(session.bonusRounds.capitalGuess.status).toBe('answered')
     expect(session.bonusRounds.capitalPlace.status).toBe('available')
+    expect(session.bonusRounds.flag.status).toBe('locked')
+    expect(session.bonusRounds.flag.options).toEqual([
+      'PT',
+      'ES',
+      'IT',
+      'FR',
+      'AD',
+      'MC',
+      'SM',
+      'VA',
+    ])
+  })
+
+  it('unlocks flag after capital placement is terminal', async () => {
+    mocks.getGuessStatus.mockResolvedValue({
+      hasGuessed: true,
+      confirmedPoint: { lat: 38.72, lng: -9.13 },
+      feedback: {
+        inside: true,
+        distanceKm: 0,
+        direction: 'On target',
+        targetPoint: { lat: 38.72, lng: -9.13 },
+        targetGeometry: {
+          type: 'Polygon',
+          coordinates: [[[0, 0]]],
+        },
+      },
+    })
+    mocks.getPersistedBonusRoundResults.mockResolvedValue({
+      capital_guess: {
+        dayKey: '2026-03-21',
+        clientUserId: '550e8400-e29b-41d4-a716-446655440000',
+        roundType: 'capital_guess',
+        status: 'answered',
+        answerText: 'Lisbon',
+        guessPoint: null,
+        actualPoint: null,
+        distanceKm: null,
+        accuracyPercent: null,
+        isCorrect: true,
+      },
+      capital_place: {
+        dayKey: '2026-03-21',
+        clientUserId: '550e8400-e29b-41d4-a716-446655440000',
+        roundType: 'capital_place',
+        status: 'skipped',
+        answerText: null,
+        guessPoint: null,
+        actualPoint: { lat: 38.7223, lng: -9.1393 },
+        distanceKm: null,
+        accuracyPercent: null,
+        isCorrect: null,
+      },
+    })
+
+    const session = await getDailySession(
+      '550e8400-e29b-41d4-a716-446655440000',
+      '2026-03-21',
+    )
+
+    expect(session.bonusRounds.flag.status).toBe('available')
+    expect(session.bonusRounds.flag.options).toEqual([
+      'PT',
+      'ES',
+      'IT',
+      'FR',
+      'AD',
+      'MC',
+      'SM',
+      'VA',
+    ])
   })
 
   it('hydrates capital placement accuracy percent into the session payload', async () => {

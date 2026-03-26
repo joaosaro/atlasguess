@@ -20,8 +20,10 @@ import {
 import { getUserSafeSubmitErrorMessage } from '../lib/submitErrors'
 import {
   getDailySessionServerFn,
+  skipFlagServerFn,
   skipCapitalGuessServerFn,
   skipCapitalPlacementServerFn,
+  submitFlagServerFn,
   submitCapitalGuessServerFn,
   submitCapitalPlacementServerFn,
   submitGuessServerFn,
@@ -55,6 +57,21 @@ export function useDailySession({
     string | null
   >(null)
   const isCancelledRef = useRef(false)
+
+  async function refreshSessionFromServer() {
+    const payload = await getDailySessionServerFn({
+      data: {
+        clientUserId,
+        dayKey,
+        overrideIso2,
+      },
+    })
+
+    dispatch({
+      type: 'BOOTSTRAP_SESSION',
+      payload,
+    })
+  }
 
   useEffect(() => {
     dispatch({ type: 'DAYKEY_CHANGED', dayKey })
@@ -107,6 +124,7 @@ export function useDailySession({
             ? {
                 capitalGuessDraft: storedBonusDrafts.capitalGuessDraft,
                 capitalPlacementDraft: storedBonusDrafts.capitalPlacementDraft,
+                flagDraft: storedBonusDrafts.flagDraft,
               }
             : null,
           storedResolvedMainRound:
@@ -207,8 +225,12 @@ export function useDailySession({
       sessionState.bonusRounds.capitalPlace.status === 'draft'
         ? sessionState.bonusRounds.capitalPlace.draftPoint
         : null
+    const flagDraft =
+      sessionState.bonusRounds.flag.status === 'draft'
+        ? sessionState.bonusRounds.flag.draftAnswerIso2
+        : null
 
-    if (!capitalGuessDraft && !capitalPlacementDraft) {
+    if (!capitalGuessDraft && !capitalPlacementDraft && !flagDraft) {
       clearStoredBonusDrafts()
       return
     }
@@ -218,6 +240,7 @@ export function useDailySession({
       dayKey,
       capitalGuessDraft: capitalGuessDraft ?? null,
       capitalPlacementDraft: capitalPlacementDraft ?? null,
+      flagDraft: flagDraft ?? null,
     })
   }, [clientUserId, dayKey, persist, sessionState.bonusRounds])
 
@@ -266,18 +289,7 @@ export function useDailySession({
 
         dispatch({ type: 'MAIN_SUBMIT_SUCCEEDED', point, feedback })
 
-        const refreshedPayload = await getDailySessionServerFn({
-          data: {
-            clientUserId,
-            dayKey,
-            overrideIso2,
-          },
-        })
-
-        dispatch({
-          type: 'BOOTSTRAP_SESSION',
-          payload: refreshedPayload,
-        })
+        await refreshSessionFromServer()
 
         if (persist) {
           setStoredDailyGuess({
@@ -388,6 +400,7 @@ export function useDailySession({
         })
 
         dispatch({ type: 'CAPITAL_PLACEMENT_RESOLVE_SUCCEEDED', payload: result })
+        await refreshSessionFromServer()
       } catch (error) {
         dispatch({
           type: 'SET_ERROR',
@@ -411,6 +424,64 @@ export function useDailySession({
         })
 
         dispatch({ type: 'CAPITAL_PLACEMENT_RESOLVE_SUCCEEDED', payload: result })
+        await refreshSessionFromServer()
+      } catch (error) {
+        dispatch({
+          type: 'SET_ERROR',
+          message: getUserSafeSubmitErrorMessage(error),
+        })
+      }
+    })()
+  }
+
+  function setFlagDraft(answerIso2: string) {
+    dispatch({ type: 'FLAG_DRAFT_SELECTED', answerIso2 })
+  }
+
+  function submitFlagAnswer() {
+    const answerIso2 = sessionState.bonusRounds.flag.draftAnswerIso2
+
+    if (!answerIso2) {
+      return
+    }
+
+    void (async () => {
+      dispatch({ type: 'FLAG_SUBMIT_STARTED' })
+
+      try {
+        const result = await submitFlagServerFn({
+          data: {
+            dayKey,
+            clientUserId,
+            answerIso2,
+            overrideIso2,
+          },
+        })
+
+        dispatch({ type: 'FLAG_RESOLVE_SUCCEEDED', payload: result })
+      } catch (error) {
+        dispatch({
+          type: 'SET_ERROR',
+          message: getUserSafeSubmitErrorMessage(error),
+        })
+      }
+    })()
+  }
+
+  function skipFlag() {
+    void (async () => {
+      dispatch({ type: 'FLAG_SUBMIT_STARTED' })
+
+      try {
+        const result = await skipFlagServerFn({
+          data: {
+            dayKey,
+            clientUserId,
+            overrideIso2,
+          },
+        })
+
+        dispatch({ type: 'FLAG_RESOLVE_SUCCEEDED', payload: result })
       } catch (error) {
         dispatch({
           type: 'SET_ERROR',
@@ -444,5 +515,8 @@ export function useDailySession({
     resetCapitalPlacementDraft,
     submitCapitalPlacement,
     skipCapitalPlacement,
+    setFlagDraft,
+    submitFlagAnswer,
+    skipFlag,
   }
 }

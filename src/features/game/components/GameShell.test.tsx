@@ -50,6 +50,14 @@ const mockSession = vi.hoisted(() => ({
         distanceKm: null,
         accuracyPercent: null,
       },
+      flag: {
+        status: 'locked',
+        options: [],
+        draftAnswerIso2: null,
+        answerIso2: null,
+        correctAnswerIso2: null,
+        isCorrect: null,
+      },
     },
     ui: {
       activeStep: 'daily-round',
@@ -141,6 +149,9 @@ describe('GameShell action states', () => {
       resetCapitalPlacementDraft: vi.fn(),
       submitCapitalPlacement: vi.fn(),
       skipCapitalPlacement: vi.fn(),
+      setFlagDraft: vi.fn(),
+      submitFlagAnswer: vi.fn(),
+      skipFlag: vi.fn(),
       resetNonce: options.resetNonce,
     }))
     mockUseDailySession.mockClear()
@@ -170,6 +181,11 @@ describe('GameShell action states', () => {
     mockSession.session.bonusRounds.capitalPlace.status = 'locked'
     mockSession.session.bonusRounds.capitalPlace.distanceKm = null
     mockSession.session.bonusRounds.capitalPlace.accuracyPercent = null
+    mockSession.session.bonusRounds.flag.status = 'locked'
+    mockSession.session.bonusRounds.flag.options = []
+    mockSession.session.bonusRounds.flag.answerIso2 = null
+    mockSession.session.bonusRounds.flag.correctAnswerIso2 = null
+    mockSession.session.bonusRounds.flag.isCorrect = null
     reducedMotionMatches = false
   })
 
@@ -271,6 +287,88 @@ describe('GameShell action states', () => {
     expect(screen.getByRole('button', { name: '↓ Capital challenge ↓' })).toBeTruthy()
   })
 
+  it('advances to the flag step when the session promotes step 4 after capital placement', () => {
+    mockSession.mainSelectedPoint = { lat: 38.72, lng: -9.13 }
+    mockSession.pointForPanel = mockSession.mainSelectedPoint
+    mockSession.hasGuessedToday = true
+    mockSession.feedback = {
+      inside: true,
+      distanceKm: 0,
+      direction: 'On target',
+      targetPoint: { lat: 38.72, lng: -9.13 },
+      targetGeometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [-10, 37],
+            [-8, 37],
+            [-8, 40],
+            [-10, 40],
+            [-10, 37],
+          ],
+        ],
+      },
+    }
+    mockSession.session.mainRound.status = 'revealed'
+    mockSession.session.mainRound.feedback = mockSession.feedback
+    mockSession.session.bonusRounds.capitalGuess.status = 'answered'
+    mockSession.session.bonusRounds.capitalGuess.options = [
+      'Lisbon',
+      'Porto',
+      'Madrid',
+    ]
+    mockSession.session.bonusRounds.capitalGuess.answer = 'Lisbon'
+    mockSession.session.bonusRounds.capitalGuess.correctAnswer = 'Lisbon'
+    mockSession.session.bonusRounds.capitalGuess.isCorrect = true
+    mockSession.session.bonusRounds.capitalPlace.status = 'available'
+    mockSession.session.bonusRounds.capitalPlace.actualPoint = null
+    mockSession.session.bonusRounds.capitalPlace.guessPoint = null
+    mockSession.session.bonusRounds.capitalPlace.distanceKm = null
+    mockSession.session.bonusRounds.capitalPlace.accuracyPercent = null
+    mockSession.session.bonusRounds.flag.status = 'locked'
+    mockSession.session.bonusRounds.flag.options = []
+    mockSession.session.ui.activeStep = 'capital-place'
+
+    const { rerender } = render(<GameShell />)
+
+    fireEvent.click(screen.getByRole('tab', { name: /3\.\s*place it/i }))
+
+    mockSession.session.bonusRounds.capitalPlace.status = 'answered'
+    mockSession.session.bonusRounds.capitalPlace.actualPoint = {
+      lat: 38.7223,
+      lng: -9.1393,
+    }
+    mockSession.session.bonusRounds.capitalPlace.guessPoint = {
+      lat: 38.72,
+      lng: -9.13,
+    }
+    mockSession.session.bonusRounds.capitalPlace.distanceKm = 1.1
+    mockSession.session.bonusRounds.capitalPlace.accuracyPercent = 98
+    mockSession.session.bonusRounds.flag.status = 'available'
+    mockSession.session.bonusRounds.flag.options = [
+      'PT',
+      'ES',
+      'FR',
+      'IT',
+      'AD',
+      'MC',
+      'SM',
+      'VA',
+    ]
+    mockSession.session.ui.activeStep = 'flag'
+
+    rerender(<GameShell />)
+
+    expect(
+      screen.getByRole('tab', { name: /4\.\s*flag/i }).getAttribute('aria-selected'),
+    ).toBe('true')
+    expect(
+      screen.getByRole('heading', {
+        name: 'Which flag belongs to Portugal?',
+      }),
+    ).toBeTruthy()
+  })
+
   it('uses the CTA to move to the next unlocked step', () => {
     mockSession.mainSelectedPoint = { lat: 38.72, lng: -9.13 }
     mockSession.pointForPanel = mockSession.mainSelectedPoint
@@ -350,6 +448,62 @@ describe('GameShell action states', () => {
       'true',
     )
     expect(scrollIntoView).toHaveBeenCalled()
+  })
+
+  it('shows the next-step cue from step 3 when the flag round unlocks', () => {
+    mockSession.hasGuessedToday = true
+    mockSession.session.mainRound.status = 'revealed'
+    mockSession.feedback = {
+      inside: true,
+      distanceKm: 0,
+      direction: 'On target',
+      targetPoint: { lat: 38.72, lng: -9.13 },
+      targetGeometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [-10, 37],
+            [-8, 37],
+            [-8, 40],
+            [-10, 40],
+            [-10, 37],
+          ],
+        ],
+      },
+    }
+    mockSession.session.mainRound.feedback = mockSession.feedback
+    mockSession.session.bonusRounds.capitalGuess.status = 'answered'
+    mockSession.session.bonusRounds.capitalGuess.answer = 'Lisbon'
+    mockSession.session.bonusRounds.capitalGuess.correctAnswer = 'Lisbon'
+    mockSession.session.bonusRounds.capitalGuess.isCorrect = true
+    mockSession.session.bonusRounds.capitalPlace.status = 'answered'
+    mockSession.session.bonusRounds.capitalPlace.actualPoint = {
+      lat: 38.7223,
+      lng: -9.1393,
+    }
+    mockSession.session.bonusRounds.capitalPlace.distanceKm = 12.2
+    mockSession.session.bonusRounds.capitalPlace.accuracyPercent = 88
+    mockSession.session.bonusRounds.flag.status = 'available'
+    mockSession.session.bonusRounds.flag.options = [
+      'PT',
+      'ES',
+      'FR',
+      'IT',
+      'AD',
+      'MC',
+      'SM',
+      'VA',
+    ]
+
+    render(<GameShell />)
+
+    fireEvent.click(screen.getByRole('tab', { name: /3\.\s*place it/i }))
+
+    expect(
+      screen.getByText((_, element) =>
+        element?.textContent === 'Click Flag in the step bar to continue.',
+      ),
+    ).toBeTruthy()
   })
 
   it('fires confetti once when step 1 becomes correct', () => {

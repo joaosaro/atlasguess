@@ -54,7 +54,7 @@ supabase/
 - The current browser is client-authoritative for whether it has already guessed today.
 - `localStorage` stores the stable browser id, the preferred view mode, and the local daily guess state.
 - Supabase stores submitted guesses and anonymized country-level analytics fields such as `ip_country`.
-- Daily rollover happens at `04:00` in the player’s local time zone.
+- Daily rollover happens at local midnight in the player’s local time zone.
 
 ## Privacy and data handling
 

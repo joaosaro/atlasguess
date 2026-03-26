@@ -70,8 +70,8 @@ const cs = {
   "Today's Question": 'Dnešní otázka',
   'Where is {{country}}?': 'Kde leží {{country}}?',
   "Today's round is unavailable": 'Dnešní kolo není dostupné',
-  'Your guess is locked. Come back after your next 04:00 local reset.':
-    'Váš tip je uzamčen. Vraťte se po dalším místním resetu ve 04:00.',
+  'Your guess is locked. Come back after your next local midnight reset.':
+    'Váš tip je uzamčen. Vraťte se po dalším místním resetu o půlnoci.',
   'Place one pin on the globe or map, then lock in your only guess for today.':
     'Umístěte jeden bod na glóbus nebo mapu a potvrďte svůj jediný dnešní tip.',
   Preferences: 'Předvolby',
@@ -225,6 +225,17 @@ const cs = {
     'AtlasGuess používá v režimu mapy Leaflet s dlaždicemi připsanými přispěvatelům OpenStreetMap a CARTO. Geometrie hranic států vychází z dat Natural Earth Admin 0. Další open-source knihovny jsou uvedeny ve zdrojovém kódu projektu a v metadatech balíčků.',
   'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and view preferences, and it stores gameplay results server-side so one daily guess can be enforced.':
     'AtlasGuess je navržen tak, aby fungoval s minimem dat. Hra používá místní úložiště prohlížeče pro stabilní identifikátor klienta a preference zobrazení a ukládá výsledky hry na serveru, aby bylo možné vynutit jedno tipování denně.',
+  'All four results': 'Všechny čtyři výsledky',
+  'Choose one flag, then submit.':
+    'Vyberte jednu vlajku a odešlete odpověď.',
+  'Correct flag': 'Správná vlajka',
+  'Correct. You picked the right flag.':
+    'Správně. Vybrali jste správnou vlajku.',
+  Flag: 'Vlajka',
+  'Flag challenge': 'Vlajková výzva',
+  'Which flag belongs to {{country}}?':
+    'Která vlajka patří k {{country}}?',
+  'Your selection': 'Váš výběr',
 } satisfies Record<string, string>
 
 export default cs

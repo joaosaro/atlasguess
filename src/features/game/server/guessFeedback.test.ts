@@ -4,6 +4,7 @@ import type { CountryFeature } from './countryFeatureStore'
 const squareCountry: CountryFeature = {
   iso2: 'TS',
   name: 'Testland',
+  continent: 'Europe',
   geometry: {
     type: 'Polygon',
     coordinates: [

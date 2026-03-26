@@ -70,8 +70,8 @@ const pl = {
   "Today's Question": 'Dzisiejsze pytanie',
   'Where is {{country}}?': 'Gdzie leży {{country}}?',
   'Today\'s round is unavailable': 'Dzisiejsza runda jest niedostępna',
-  'Your guess is locked. Come back after your next 04:00 local reset.':
-    'Twój strzał jest zablokowany. Wróć po następnym lokalnym resecie o 04:00.',
+  'Your guess is locked. Come back after your next local midnight reset.':
+    'Twój strzał jest zablokowany. Wróć po następnym lokalnym resecie o północy.',
   'Place one pin on the globe or map, then lock in your only guess for today.':
     'Umieść jeden znacznik na globusie lub mapie i potwierdź swój jedyny dzisiejszy strzał.',
   Preferences: 'Preferencje',
@@ -227,6 +227,17 @@ const pl = {
     'AtlasGuess używa Leafleta w trybie mapy z kafelkami przypisanymi współtwórcom OpenStreetMap i CARTO. Geometria granic państw pochodzi z danych Natural Earth Admin 0. Dodatkowe biblioteki open source są wymienione w kodzie źródłowym projektu i metadanych pakietów.',
   'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and view preferences, and it stores gameplay results server-side so one daily guess can be enforced.':
     'AtlasGuess został zaprojektowany tak, aby działać przy minimalnej ilości danych. Gra używa lokalnej pamięci przeglądarki do stabilnego identyfikatora klienta i preferencji widoku, a wyniki rozgrywki zapisuje po stronie serwera, aby można było egzekwować jeden strzał dziennie.',
+  'All four results': 'Wszystkie cztery wyniki',
+  'Choose one flag, then submit.':
+    'Wybierz jedną flagę, a potem wyślij odpowiedź.',
+  'Correct flag': 'Poprawna flaga',
+  'Correct. You picked the right flag.':
+    'Dobrze. Wybrano poprawną flagę.',
+  Flag: 'Flaga',
+  'Flag challenge': 'Wyzwanie z flagą',
+  'Which flag belongs to {{country}}?':
+    'Która flaga należy do {{country}}?',
+  'Your selection': 'Twój wybór',
 } satisfies Record<string, string>
 
 export default pl

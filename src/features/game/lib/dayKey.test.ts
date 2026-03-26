@@ -1,27 +1,27 @@
 import { computeLocalDayKey, getNextLocalDayKeyUpdateTime } from './dayKey'
 
 describe('computeLocalDayKey', () => {
-  it('uses the previous day before the 04:00 rollover', () => {
-    const dayKey = computeLocalDayKey(new Date(2026, 2, 20, 3, 59))
-
-    expect(dayKey).toBe('2026-03-19')
-  })
-
-  it('uses the current day at the 04:00 rollover', () => {
-    const dayKey = computeLocalDayKey(new Date(2026, 2, 20, 4, 0))
+  it('uses the current day before the midnight rollover', () => {
+    const dayKey = computeLocalDayKey(new Date(2026, 2, 20, 23, 59))
 
     expect(dayKey).toBe('2026-03-20')
   })
 
-  it('computes the next rollover time for the same day before 04:00', () => {
-    const next = getNextLocalDayKeyUpdateTime(new Date(2026, 2, 20, 3, 0))
+  it('uses the next day at the midnight rollover', () => {
+    const dayKey = computeLocalDayKey(new Date(2026, 2, 21, 0, 0))
 
-    expect(next).toEqual(new Date(2026, 2, 20, 4, 0, 0, 0))
+    expect(dayKey).toBe('2026-03-21')
   })
 
-  it('computes the next rollover time for the following day after 04:00', () => {
-    const next = getNextLocalDayKeyUpdateTime(new Date(2026, 2, 20, 12, 0))
+  it('computes the next rollover time for the next midnight before rollover', () => {
+    const next = getNextLocalDayKeyUpdateTime(new Date(2026, 2, 20, 23, 0))
 
-    expect(next).toEqual(new Date(2026, 2, 21, 4, 0, 0, 0))
+    expect(next).toEqual(new Date(2026, 2, 21, 0, 0, 0, 0))
+  })
+
+  it('computes the next rollover time for the following day after midnight', () => {
+    const next = getNextLocalDayKeyUpdateTime(new Date(2026, 2, 20, 0, 0))
+
+    expect(next).toEqual(new Date(2026, 2, 21, 0, 0, 0, 0))
   })
 })

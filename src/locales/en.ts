@@ -3,6 +3,7 @@ const en = {
   'About AtlasGuess': 'About AtlasGuess',
   'About AtlasGuess.': 'About AtlasGuess.',
   'All three results': 'All three results',
+  'All four results': 'All four results',
   'AtlasGuess can remember optional settings like view mode on this device. Core gameplay storage stays separate and still works either way.':
     'AtlasGuess can remember optional settings like view mode on this device. Core gameplay storage stays separate and still works either way.',
   'AtlasGuess daily geography game preview':
@@ -47,16 +48,21 @@ const en = {
   'Challenge day': 'Challenge day',
   'Choose one capital, then submit.':
     'Choose one capital, then submit.',
+  'Choose one flag, then submit.':
+    'Choose one flag, then submit.',
   Close: 'Close',
   'Click {{step}} in the step bar to continue.':
     'Click {{step}} in the step bar to continue.',
   'Controller and contact': 'Controller and contact',
   'Correct': 'Correct',
   'Correct capital': 'Correct capital',
+  'Correct flag': 'Correct flag',
   'Correct capital point': 'Actual capital point',
   'Correct country guess': 'Correct country guess',
   'Correct. You picked the right capital.':
     'Correct. You picked the right capital.',
+  'Correct. You picked the right flag.':
+    'Correct. You picked the right flag.',
   'Current': 'Current',
   'Current pin': 'Current pin',
   'Current question': 'Current question',
@@ -74,6 +80,8 @@ const en = {
   'Fair use and abuse restrictions':
     'Fair use and abuse restrictions',
   'Feedback': 'Feedback',
+  'Flag': 'Flag',
+  'Flag challenge': 'Flag challenge',
   'Find the daily country on the globe or map, then tackle the capital bonus round.':
     'Find the daily country on the globe or map, then tackle the capital bonus round.',
   'Globe': 'Globe',
@@ -180,12 +188,15 @@ const en = {
   'View preference is {{mode}}.': 'View preference is {{mode}}.',
   'What is the capital of {{country}}?':
     'What is the capital of {{country}}?',
+  'Which flag belongs to {{country}}?':
+    'Which flag belongs to {{country}}?',
   'Where is {{country}}?': 'Where is {{country}}?',
   'Wrong': 'Wrong',
+  'Your selection': 'Your selection',
   'Yes, remember preferences': 'Yes, remember preferences',
   'Your answer': 'Your answer',
-  'Your guess is locked. Come back after your next 04:00 local reset.':
-    'Your guess is locked. Come back after your next 04:00 local reset.',
+  'Your guess is locked. Come back after your next local midnight reset.':
+    'Your guess is locked. Come back after your next local midnight reset.',
   'Your pin landed inside the country boundary. The daily result is final.':
     'Your pin landed inside the country boundary. The daily result is final.',
 } satisfies Record<string, string>

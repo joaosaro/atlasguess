@@ -9,8 +9,10 @@ import { getGuessStatus } from './getGuessStatus'
 import { parseGuessStatusInput, parseSubmitGuessInput } from './inputValidation'
 import { skipCapitalGuess } from './skipCapitalGuess'
 import { skipCapitalPlacement } from './skipCapitalPlacement'
+import { skipFlag } from './skipFlag'
 import { submitCapitalGuess } from './submitCapitalGuess'
 import { submitCapitalPlacement } from './submitCapitalPlacement'
+import { submitFlag } from './submitFlag'
 import { submitGuess } from './submitGuess'
 
 const INVALID_SUBMIT_INPUT_MESSAGES = new Set([
@@ -21,6 +23,7 @@ const INVALID_SUBMIT_INPUT_MESSAGES = new Set([
   'Invalid view mode.',
   'Invalid country override.',
   'Invalid answer text.',
+  'Invalid answer iso2.',
 ])
 
 export const getDailyChallengeServerFn = createServerFn({
@@ -178,6 +181,47 @@ export const skipCapitalPlacementServerFn = createServerFn({
   .handler(async ({ data }) => {
     try {
       return await skipCapitalPlacement(data)
+    } catch (error) {
+      throw new Error(
+        error instanceof Error &&
+          !INVALID_SUBMIT_INPUT_MESSAGES.has(error.message)
+          ? error.message
+          : SUBMIT_ERROR_MESSAGES.invalidPayload,
+      )
+    }
+  })
+
+export const submitFlagServerFn = createServerFn({
+  method: 'POST',
+})
+  .inputValidator(
+    (input: {
+      dayKey: string
+      clientUserId: string
+      answerIso2: string
+      overrideIso2?: string | null
+    }) => input,
+  )
+  .handler(async ({ data }) => {
+    try {
+      return await submitFlag(data)
+    } catch (error) {
+      throw new Error(
+        error instanceof Error &&
+          !INVALID_SUBMIT_INPUT_MESSAGES.has(error.message)
+          ? error.message
+          : SUBMIT_ERROR_MESSAGES.invalidPayload,
+      )
+    }
+  })
+
+export const skipFlagServerFn = createServerFn({
+  method: 'POST',
+})
+  .inputValidator(parseGuessStatusInput)
+  .handler(async ({ data }) => {
+    try {
+      return await skipFlag(data)
     } catch (error) {
       throw new Error(
         error instanceof Error &&

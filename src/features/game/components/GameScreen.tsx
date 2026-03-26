@@ -11,6 +11,7 @@ import { CapitalGuessCard } from './CapitalGuessCard'
 import { CapitalPlacementCard } from './CapitalPlacementCard'
 import { CelebrationBurst } from './CelebrationBurst'
 import { DailyStepNav, getStepStatus } from './DailyStepNav'
+import { FlagChallengeCard } from './FlagChallengeCard'
 import { GamePrompt } from './GamePrompt'
 import { InteractionViewport } from './InteractionViewport'
 import { MainRoundSummary } from './MainRoundSummary'
@@ -26,6 +27,29 @@ interface GameScreenProps {
 
 function getStepPanelId(step: DailyStep): string {
   return `daily-step-panel-${step}`
+}
+
+function renderNextStepReadyCue(
+  t: ReturnType<typeof useTranslation>['t'],
+  stepLabel: string,
+) {
+  const [prefix, suffix = ''] = t(
+    'Click {{step}} in the step bar to continue.',
+    {
+      step: stepLabel,
+    },
+  ).split(stepLabel)
+
+  return (
+    <section className="info-card detail-card">
+      <p className="detail-label">{t('Next step ready')}</p>
+      <p className="detail-value detail-value-soft">
+        {prefix}
+        <strong>{stepLabel}</strong>
+        {suffix}
+      </p>
+    </section>
+  )
 }
 
 export function GameScreen({
@@ -75,6 +99,9 @@ export function GameScreen({
     resetCapitalPlacementDraft,
     submitCapitalPlacement,
     skipCapitalPlacement,
+    setFlagDraft,
+    submitFlagAnswer,
+    skipFlag,
   } = useDailySession({
     clientUserId,
     viewMode,
@@ -128,6 +155,10 @@ export function GameScreen({
         if (getStepStatus(session, 'capital-place') !== 'locked') {
           return 'capital-place'
         }
+
+        if (getStepStatus(session, 'flag') !== 'locked') {
+          return 'flag'
+        }
       }
 
       return current
@@ -166,19 +197,25 @@ export function GameScreen({
       : activeStep !== 'capital-place' &&
           getStepStatus(session, 'capital-place') === 'current'
         ? 'capital-place'
-        : null
+        : activeStep !== 'flag' && getStepStatus(session, 'flag') === 'current'
+          ? 'flag'
+          : null
   const suggestedStepLabel =
     suggestedStep === 'capital-guess'
       ? t('Capital')
       : suggestedStep === 'capital-place'
         ? t('Place It')
-        : null
+        : suggestedStep === 'flag'
+          ? t('Flag')
+          : null
   const lockedActionLabel =
     suggestedStep === 'capital-guess'
       ? `↓ ${t('Capital challenge')} ↓`
       : suggestedStep === 'capital-place'
         ? t('Place It')
-        : undefined
+        : suggestedStep === 'flag'
+          ? t('Flag')
+          : undefined
   const canJumpToCapitalPlacement =
     activeStep === 'capital-guess' &&
     getStepStatus(session, 'capital-place') === 'current'
@@ -228,6 +265,39 @@ export function GameScreen({
     session.bonusRounds.capitalPlace.status,
     session.bonusRounds.capitalPlace.accuracyPercent,
   ])
+
+  useEffect(() => {
+    if (!hasGuessedToday) {
+      return
+    }
+
+    const nextSuggestedStep = session.ui.activeStep
+
+    setActiveStep((current) => {
+      if (current === nextSuggestedStep) {
+        return current
+      }
+
+      if (getStepStatus(session, nextSuggestedStep) !== 'current') {
+        return current
+      }
+
+      if (current === 'daily-round') {
+        return current
+      }
+
+      if (getStepStatus(session, current) === 'current') {
+        return current
+      }
+
+      setPendingScrollStep(nextSuggestedStep)
+      setPendingScrollTarget(
+        nextSuggestedStep === 'capital-place' ? 'map' : 'panel',
+      )
+
+      return nextSuggestedStep
+    })
+  }, [hasGuessedToday, session, session.ui.activeStep])
 
   return (
     <div className="game-screen">
@@ -377,20 +447,9 @@ export function GameScreen({
                 session={session}
                 errorMessage={errorMessage}
               />
-              {suggestedStepLabel ? (
-                <section className="info-card detail-card">
-                  <p className="detail-label">{t('Next step ready')}</p>
-                  <p className="detail-value detail-value-soft">
-                    {t('Click {{step}} in the step bar to continue.', {
-                      step: suggestedStepLabel,
-                    }).split(suggestedStepLabel)[0]}
-                    <strong>{suggestedStepLabel}</strong>
-                    {t('Click {{step}} in the step bar to continue.', {
-                      step: suggestedStepLabel,
-                    }).split(suggestedStepLabel)[1] ?? ''}
-                  </p>
-                </section>
-              ) : null}
+              {suggestedStepLabel
+                ? renderNextStepReadyCue(t, suggestedStepLabel)
+                : null}
             </div>
           ) : null}
 
@@ -429,6 +488,21 @@ export function GameScreen({
                     onSubmit={submitCapitalPlacement}
                     onSkip={skipCapitalPlacement}
                   />
+                  {suggestedStep === 'flag' && suggestedStepLabel
+                    ? renderNextStepReadyCue(t, suggestedStepLabel)
+                    : null}
+                </div>
+              ) : null}
+              {activeStep === 'flag' &&
+              session.bonusRounds.flag.status !== 'locked' ? (
+                <div id={getStepPanelId('flag')}>
+                  <FlagChallengeCard
+                    countryName={targetCountry}
+                    round={session.bonusRounds.flag}
+                    onDraftChange={setFlagDraft}
+                    onSubmit={submitFlagAnswer}
+                    onSkip={skipFlag}
+                  />
                 </div>
               ) : null}
               <BonusResultsSummary session={session} />
@@ -437,7 +511,8 @@ export function GameScreen({
 
           {hasGuessedToday &&
           session.bonusRounds.capitalGuess.status === 'locked' &&
-          session.bonusRounds.capitalPlace.status === 'locked' ? (
+          session.bonusRounds.capitalPlace.status === 'locked' &&
+          session.bonusRounds.flag.status === 'locked' ? (
             <section className="info-card detail-card">
               <p className="detail-label">{t('Bonus rounds')}</p>
               <p className="detail-value detail-value-soft">

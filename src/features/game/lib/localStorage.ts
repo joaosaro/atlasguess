@@ -45,6 +45,7 @@ export interface StoredBonusDrafts {
   dayKey: string
   capitalGuessDraft: string | null
   capitalPlacementDraft: MapPoint | null
+  flagDraft: string | null
 }
 
 type ParsedStoredDailyGuess =
@@ -85,6 +86,7 @@ function isStoredBonusDrafts(value: unknown): value is StoredBonusDrafts {
     typeof drafts.dayKey === 'string' &&
     (drafts.capitalGuessDraft === null ||
       typeof drafts.capitalGuessDraft === 'string') &&
+    (drafts.flagDraft === null || typeof drafts.flagDraft === 'string') &&
     (drafts.capitalPlacementDraft === null ||
       isStoredPoint(drafts.capitalPlacementDraft))
   )

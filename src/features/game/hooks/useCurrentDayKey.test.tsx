@@ -15,17 +15,17 @@ describe('useCurrentDayKey', () => {
     vi.useRealTimers()
   })
 
-  it('updates after the local 04:00 rollover without a reload', () => {
-    vi.setSystemTime(new Date(2026, 2, 20, 3, 59, 59))
+  it('updates after the local midnight rollover without a reload', () => {
+    vi.setSystemTime(new Date(2026, 2, 20, 23, 59, 59))
 
     render(<TestCurrentDayKey />)
 
-    expect(screen.getByText('2026-03-19').textContent).toBe('2026-03-19')
+    expect(screen.getByText('2026-03-20').textContent).toBe('2026-03-20')
 
     act(() => {
       vi.advanceTimersByTime(1_000)
     })
 
-    expect(screen.getByText('2026-03-20').textContent).toBe('2026-03-20')
+    expect(screen.getByText('2026-03-21').textContent).toBe('2026-03-21')
   })
 })

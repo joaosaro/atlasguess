@@ -44,6 +44,11 @@ const revealedPayload: DailySessionPayload = {
       status: 'locked',
       result: null,
     },
+    flag: {
+      status: 'locked',
+      options: ['ES', 'PT', 'IT', 'FR', 'AD', 'MC', 'SM', 'VA'],
+      result: null,
+    },
   },
 }
 
@@ -55,12 +60,54 @@ describe('dailySessionReducer', () => {
       drafts: {
         capitalGuessDraft: 'Madrid',
         capitalPlacementDraft: null,
+        flagDraft: null,
       },
     })
 
     expect(state.bonusRounds.capitalGuess.status).toBe('draft')
     expect(state.bonusRounds.capitalPlace.status).toBe('locked')
+    expect(state.bonusRounds.flag.status).toBe('locked')
     expect(state.ui.activeStep).toBe('capital-guess')
+  })
+
+  it('unlocks flag after capital placement resolves but keeps the active step on place it', () => {
+    let state = dailySessionReducer(createInitialDailySessionState('2026-03-20'), {
+      type: 'BOOTSTRAP_SESSION',
+      payload: {
+        ...revealedPayload,
+        bonusRounds: {
+          ...revealedPayload.bonusRounds,
+          capitalGuess: {
+            status: 'answered',
+            options: ['Madrid', 'Barcelona', 'Seville', 'Lisbon', 'Paris'],
+            result: {
+              answer: 'Madrid',
+              isCorrect: true,
+              correctAnswer: 'Madrid',
+            },
+          },
+        },
+      },
+      drafts: null,
+    })
+
+    expect(state.bonusRounds.capitalPlace.status).toBe('available')
+
+    state = dailySessionReducer(state, {
+      type: 'CAPITAL_PLACEMENT_RESOLVE_SUCCEEDED',
+      payload: {
+        status: 'answered',
+        result: {
+          guessPoint: { lat: 40.4, lng: -3.7 },
+          actualPoint: { lat: 40.4, lng: -3.7 },
+          distanceKm: 0,
+          accuracyPercent: 100,
+        },
+      },
+    })
+
+    expect(state.bonusRounds.flag.status).toBe('available')
+    expect(state.ui.activeStep).toBe('flag')
   })
 
   it('resets previous bonus progression on day rollover', () => {

@@ -1,5 +1,5 @@
-import type { DailySessionState, DailyStep } from '../types'
 import { useTranslation } from 'react-i18next'
+import type { DailySessionState, DailyStep } from '../types'
 
 interface DailyStepNavProps {
   session: DailySessionState
@@ -20,7 +20,15 @@ export function getStepStatus(session: DailySessionState, step: DailyStep) {
     return 'current'
   }
 
-  const status = session.bonusRounds.capitalPlace.status
+  if (step === 'capital-place') {
+    const status = session.bonusRounds.capitalPlace.status
+    if (status === 'answered') return 'done'
+    if (status === 'skipped') return 'skipped'
+    if (status === 'locked') return 'locked'
+    return 'current'
+  }
+
+  const status = session.bonusRounds.flag.status
   if (status === 'answered') return 'done'
   if (status === 'skipped') return 'skipped'
   if (status === 'locked') return 'locked'
@@ -41,11 +49,16 @@ export function DailyStepNav({
     { id: 'daily-round', label: t('Country') },
     { id: 'capital-guess', label: t('Capital') },
     { id: 'capital-place', label: t('Place It') },
+    { id: 'flag', label: t('Flag') },
   ]
 
   return (
     <nav className="step-nav-card" aria-label={t('Daily steps')}>
-      <div className="step-nav-list" role="tablist" aria-orientation="horizontal">
+      <div
+        className="step-nav-list"
+        role="tablist"
+        aria-orientation="horizontal"
+      >
         {steps.map((step, index) => {
           const status = getStepStatus(session, step.id)
           const isActive = activeStep === step.id

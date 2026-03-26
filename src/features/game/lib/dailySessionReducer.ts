@@ -3,6 +3,7 @@ import type {
   CapitalPlacementMutationResult,
   DailySessionPayload,
   DailySessionState,
+  FlagMutationResult,
   GuessFeedback,
   MapPoint,
 } from '../types'
@@ -20,6 +21,7 @@ type DailySessionAction =
       drafts?: {
         capitalGuessDraft: string | null
         capitalPlacementDraft: MapPoint | null
+        flagDraft: string | null
       } | null
       storedResolvedMainRound?: StoredResolvedMainRound | null
     }
@@ -38,6 +40,9 @@ type DailySessionAction =
       type: 'CAPITAL_PLACEMENT_RESOLVE_SUCCEEDED'
       payload: CapitalPlacementMutationResult
     }
+  | { type: 'FLAG_DRAFT_SELECTED'; answerIso2: string }
+  | { type: 'FLAG_SUBMIT_STARTED' }
+  | { type: 'FLAG_RESOLVE_SUCCEEDED'; payload: FlagMutationResult }
   | { type: 'SET_ERROR'; message: string | null }
 
 function createEmptyState(dayKey: string): DailySessionState {
@@ -71,6 +76,14 @@ function createEmptyState(dayKey: string): DailySessionState {
         distanceKm: null,
         accuracyPercent: null,
       },
+      flag: {
+        status: 'locked',
+        options: [],
+        draftAnswerIso2: null,
+        answerIso2: null,
+        correctAnswerIso2: null,
+        isCorrect: null,
+      },
     },
     ui: {
       activeStep: 'daily-round',
@@ -90,6 +103,7 @@ function normalizeState(state: DailySessionState): DailySessionState {
     bonusRounds: {
       capitalGuess: { ...state.bonusRounds.capitalGuess },
       capitalPlace: { ...state.bonusRounds.capitalPlace },
+      flag: { ...state.bonusRounds.flag },
     },
     ui: { ...state.ui },
   }
@@ -97,10 +111,12 @@ function normalizeState(state: DailySessionState): DailySessionState {
   const mainRevealed = nextState.mainRound.status === 'revealed'
   const capitalGuess = nextState.bonusRounds.capitalGuess
   const capitalPlace = nextState.bonusRounds.capitalPlace
+  const flag = nextState.bonusRounds.flag
 
   if (!mainRevealed) {
     capitalGuess.status = 'locked'
     capitalPlace.status = 'locked'
+    flag.status = 'locked'
     nextState.phase =
       nextState.phase === 'booting'
         ? 'booting'
@@ -119,7 +135,9 @@ function normalizeState(state: DailySessionState): DailySessionState {
     capitalGuess.status !== 'answered' &&
     capitalGuess.status !== 'skipped' &&
     capitalPlace.status !== 'answered' &&
-    capitalPlace.status !== 'skipped'
+    capitalPlace.status !== 'skipped' &&
+    flag.status !== 'answered' &&
+    flag.status !== 'skipped'
   ) {
     capitalPlace.status = 'locked'
   }
@@ -131,6 +149,17 @@ function normalizeState(state: DailySessionState): DailySessionState {
     if (capitalPlace.status === 'locked') {
       capitalPlace.status = 'available'
     }
+  }
+
+  if (
+    capitalPlace.status === 'answered' ||
+    capitalPlace.status === 'skipped'
+  ) {
+    if (flag.status === 'locked') {
+      flag.status = flag.options.length > 0 ? 'available' : 'locked'
+    }
+  } else if (flag.status !== 'answered' && flag.status !== 'skipped') {
+    flag.status = 'locked'
   }
 
   if (
@@ -147,9 +176,14 @@ function normalizeState(state: DailySessionState): DailySessionState {
     capitalPlace.status = 'draft'
   }
 
+  if (flag.status === 'available' && flag.draftAnswerIso2 !== null) {
+    flag.status = 'draft'
+  }
+
   const allBonusesTerminal =
     (capitalGuess.status === 'answered' || capitalGuess.status === 'skipped') &&
-    (capitalPlace.status === 'answered' || capitalPlace.status === 'skipped')
+    (capitalPlace.status === 'answered' || capitalPlace.status === 'skipped') &&
+    (flag.status === 'answered' || flag.status === 'skipped')
 
   nextState.phase = allBonusesTerminal
     ? 'revealed-bonus-complete'
@@ -167,6 +201,12 @@ function normalizeState(state: DailySessionState): DailySessionState {
     capitalPlace.status === 'submitting'
   ) {
     nextState.ui.activeStep = 'capital-place'
+  } else if (
+    flag.status === 'available' ||
+    flag.status === 'draft' ||
+    flag.status === 'submitting'
+  ) {
+    nextState.ui.activeStep = 'flag'
   } else {
     nextState.ui.activeStep = 'daily-round'
   }
@@ -179,6 +219,7 @@ function buildStateFromPayload(
   drafts?: {
     capitalGuessDraft: string | null
     capitalPlacementDraft: MapPoint | null
+    flagDraft: string | null
   } | null,
   storedResolvedMainRound?: StoredResolvedMainRound | null,
 ): DailySessionState {
@@ -229,6 +270,18 @@ function buildStateFromPayload(
         distanceKm: payload.bonusRounds.capitalPlace.result?.distanceKm ?? null,
         accuracyPercent:
           payload.bonusRounds.capitalPlace.result?.accuracyPercent ?? null,
+      },
+      flag: {
+        status: payload.bonusRounds.flag.status,
+        options: payload.bonusRounds.flag.options ?? [],
+        draftAnswerIso2:
+          payload.bonusRounds.flag.status === 'available'
+            ? drafts?.flagDraft ?? null
+            : null,
+        answerIso2: payload.bonusRounds.flag.result?.answerIso2 ?? null,
+        correctAnswerIso2:
+          payload.bonusRounds.flag.result?.correctAnswerIso2 ?? null,
+        isCorrect: payload.bonusRounds.flag.result?.isCorrect ?? null,
       },
     },
     ui: {
@@ -410,6 +463,48 @@ export function dailySessionReducer(
             actualPoint: action.payload.result.actualPoint,
             distanceKm: action.payload.result.distanceKm,
             accuracyPercent: action.payload.result.accuracyPercent ?? null,
+          },
+        },
+      })
+    case 'FLAG_DRAFT_SELECTED':
+      return normalizeState({
+        ...state,
+        bonusRounds: {
+          ...state.bonusRounds,
+          flag: {
+            ...state.bonusRounds.flag,
+            status: 'draft',
+            draftAnswerIso2: action.answerIso2,
+          },
+        },
+      })
+    case 'FLAG_SUBMIT_STARTED':
+      return normalizeState({
+        ...state,
+        bonusRounds: {
+          ...state.bonusRounds,
+          flag: {
+            ...state.bonusRounds.flag,
+            status: 'submitting',
+          },
+        },
+        ui: {
+          ...state.ui,
+          errorMessage: null,
+        },
+      })
+    case 'FLAG_RESOLVE_SUCCEEDED':
+      return normalizeState({
+        ...state,
+        bonusRounds: {
+          ...state.bonusRounds,
+          flag: {
+            ...state.bonusRounds.flag,
+            status: action.payload.status,
+            draftAnswerIso2: null,
+            answerIso2: action.payload.result.answerIso2,
+            correctAnswerIso2: action.payload.result.correctAnswerIso2,
+            isCorrect: action.payload.result.isCorrect,
           },
         },
       })

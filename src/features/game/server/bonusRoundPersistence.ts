@@ -2,7 +2,7 @@ import type { MapPoint } from '../types'
 import { supabaseAdminRequest } from '../../../server/supabase/admin'
 import { IS_GUESS_PERSISTENCE_ENABLED } from './guessPersistence'
 
-export type BonusRoundType = 'capital_guess' | 'capital_place'
+export type BonusRoundType = 'capital_guess' | 'capital_place' | 'flag'
 export type BonusRoundTerminalStatus = 'answered' | 'skipped'
 
 export interface BonusRoundResultRecord {
@@ -89,10 +89,15 @@ export async function getPersistedBonusRoundResults(
       ephemeralBonusRoundStore.get(
         getEphemeralBonusRoundKey(clientUserId, dayKey, 'capital_place'),
       ) ?? null
+    const flag =
+      ephemeralBonusRoundStore.get(
+        getEphemeralBonusRoundKey(clientUserId, dayKey, 'flag'),
+      ) ?? null
 
     return {
       ...(capitalGuess ? { capital_guess: capitalGuess } : {}),
       ...(capitalPlace ? { capital_place: capitalPlace } : {}),
+      ...(flag ? { flag } : {}),
     }
   }
 

@@ -64,8 +64,8 @@ const es = {
   "Today's Question": 'Pregunta de hoy',
   'Where is {{country}}?': '¿Dónde está {{country}}?',
   'Today\'s round is unavailable': 'La ronda de hoy no está disponible',
-  'Your guess is locked. Come back after your next 04:00 local reset.':
-    'Tu intento está bloqueado. Vuelve después del próximo reinicio local de las 04:00.',
+  'Your guess is locked. Come back after your next local midnight reset.':
+    'Tu intento está bloqueado. Vuelve después del próximo reinicio local de medianoche.',
   'Place one pin on the globe or map, then lock in your only guess for today.':
     'Coloca un marcador en el globo o el mapa y confirma tu único intento de hoy.',
   Preferences: 'Preferencias',
@@ -124,6 +124,17 @@ const es = {
     'AtlasGuess usa Leaflet en el modo mapa con teselas atribuidas a los colaboradores de OpenStreetMap y a CARTO. La geometría de las fronteras de los países se deriva de los datos Natural Earth Admin 0. Las bibliotecas adicionales de código abierto se acreditan en el código fuente del proyecto y en los metadatos de los paquetes.',
   'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and view preferences, and it stores gameplay results server-side so one daily guess can be enforced.':
     'AtlasGuess está diseñado para funcionar con datos mínimos. El juego usa almacenamiento local del navegador para un identificador estable del cliente y las preferencias de vista, y guarda resultados de juego en el servidor para poder imponer un intento por día.',
+  'All four results': 'Los cuatro resultados',
+  'Choose one flag, then submit.':
+    'Elige una bandera y envíala.',
+  'Correct flag': 'Bandera correcta',
+  'Correct. You picked the right flag.':
+    'Correcto. Elegiste la bandera correcta.',
+  Flag: 'Bandera',
+  'Flag challenge': 'Desafío de banderas',
+  'Which flag belongs to {{country}}?':
+    '¿Qué bandera pertenece a {{country}}?',
+  'Your selection': 'Tu selección',
 } satisfies Record<string, string>
 
 export default es

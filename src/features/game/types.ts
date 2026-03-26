@@ -14,7 +14,11 @@ export type SessionPhase =
   | 'submitting-main'
   | 'revealed-bonus-available'
   | 'revealed-bonus-complete'
-export type DailyStep = 'daily-round' | 'capital-guess' | 'capital-place'
+export type DailyStep =
+  | 'daily-round'
+  | 'capital-guess'
+  | 'capital-place'
+  | 'flag'
 
 export type RingCoordinates = ReadonlyArray<readonly [number, number]>
 export type PolygonCoordinates = ReadonlyArray<RingCoordinates>
@@ -70,6 +74,17 @@ export interface CapitalPlacementMutationResult {
   result: CapitalPlacementResult
 }
 
+export interface FlagResult {
+  answerIso2: string | null
+  correctAnswerIso2: string | null
+  isCorrect: boolean | null
+}
+
+export interface FlagMutationResult {
+  status: BonusRoundTerminalStatus
+  result: FlagResult
+}
+
 export interface DailySessionPayload {
   dayKey: string
   challenge: {
@@ -90,6 +105,11 @@ export interface DailySessionPayload {
     capitalPlace: {
       status: 'locked' | 'available' | 'answered' | 'skipped'
       result: CapitalPlacementResult | null
+    }
+    flag: {
+      status: 'locked' | 'available' | 'answered' | 'skipped'
+      options: string[] | null
+      result: FlagResult | null
     }
   }
 }
@@ -119,6 +139,15 @@ export interface CapitalPlacementRoundState {
   accuracyPercent?: number | null
 }
 
+export interface FlagRoundState {
+  status: BonusRoundStatus
+  options: string[]
+  draftAnswerIso2: string | null
+  answerIso2: string | null
+  correctAnswerIso2: string | null
+  isCorrect: boolean | null
+}
+
 export interface DailySessionState {
   dayKey: string
   phase: SessionPhase
@@ -130,6 +159,7 @@ export interface DailySessionState {
   bonusRounds: {
     capitalGuess: CapitalGuessRoundState
     capitalPlace: CapitalPlacementRoundState
+    flag: FlagRoundState
   }
   ui: {
     activeStep: DailyStep
