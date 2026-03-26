@@ -141,4 +141,59 @@ describe('dailySessionReducer', () => {
 
     expect(state).toEqual(createInitialDailySessionState('2026-03-21'))
   })
+
+  it('restores the flag step from submitting to draft when submission fails', () => {
+    let state = dailySessionReducer(createInitialDailySessionState('2026-03-20'), {
+      type: 'BOOTSTRAP_SESSION',
+      payload: {
+        ...revealedPayload,
+        bonusRounds: {
+          ...revealedPayload.bonusRounds,
+          capitalGuess: {
+            status: 'answered',
+            options: ['Madrid', 'Barcelona', 'Seville', 'Lisbon', 'Paris'],
+            result: {
+              answer: 'Madrid',
+              isCorrect: true,
+              correctAnswer: 'Madrid',
+            },
+          },
+          capitalPlace: {
+            status: 'answered',
+            result: {
+              guessPoint: { lat: 40.4, lng: -3.7 },
+              actualPoint: { lat: 40.4, lng: -3.7 },
+              distanceKm: 0,
+              accuracyPercent: 100,
+            },
+          },
+          flag: {
+            status: 'available',
+            options: ['ES', 'PT', 'IT', 'FR', 'AD', 'MC', 'SM', 'VA'],
+            result: null,
+          },
+        },
+      },
+      drafts: null,
+    })
+
+    state = dailySessionReducer(state, {
+      type: 'FLAG_DRAFT_SELECTED',
+      answerIso2: 'PT',
+    })
+
+    state = dailySessionReducer(state, {
+      type: 'FLAG_SUBMIT_STARTED',
+    })
+
+    state = dailySessionReducer(state, {
+      type: 'FLAG_SUBMIT_FAILED',
+      message: 'Unable to lock your guess right now.',
+    })
+
+    expect(state.bonusRounds.flag.status).toBe('draft')
+    expect(state.bonusRounds.flag.draftAnswerIso2).toBe('PT')
+    expect(state.ui.activeStep).toBe('flag')
+    expect(state.ui.errorMessage).toBe('Unable to lock your guess right now.')
+  })
 })

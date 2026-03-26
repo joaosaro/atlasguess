@@ -32,16 +32,19 @@ type DailySessionAction =
   | { type: 'MAIN_SUBMIT_FAILED'; point: MapPoint; message?: string | null }
   | { type: 'CAPITAL_GUESS_DRAFT_SELECTED'; answer: string }
   | { type: 'CAPITAL_GUESS_SUBMIT_STARTED' }
+  | { type: 'CAPITAL_GUESS_SUBMIT_FAILED'; message: string | null }
   | { type: 'CAPITAL_GUESS_RESOLVE_SUCCEEDED'; payload: CapitalGuessMutationResult }
   | { type: 'CAPITAL_PLACEMENT_DRAFT_SELECTED'; point: MapPoint }
   | { type: 'CAPITAL_PLACEMENT_DRAFT_RESET' }
   | { type: 'CAPITAL_PLACEMENT_SUBMIT_STARTED' }
+  | { type: 'CAPITAL_PLACEMENT_SUBMIT_FAILED'; message: string | null }
   | {
       type: 'CAPITAL_PLACEMENT_RESOLVE_SUCCEEDED'
       payload: CapitalPlacementMutationResult
     }
   | { type: 'FLAG_DRAFT_SELECTED'; answerIso2: string }
   | { type: 'FLAG_SUBMIT_STARTED' }
+  | { type: 'FLAG_SUBMIT_FAILED'; message: string | null }
   | { type: 'FLAG_RESOLVE_SUCCEEDED'; payload: FlagMutationResult }
   | { type: 'SET_ERROR'; message: string | null }
 
@@ -396,6 +399,21 @@ export function dailySessionReducer(
           errorMessage: null,
         },
       })
+    case 'CAPITAL_GUESS_SUBMIT_FAILED':
+      return normalizeState({
+        ...state,
+        bonusRounds: {
+          ...state.bonusRounds,
+          capitalGuess: {
+            ...state.bonusRounds.capitalGuess,
+            status: state.bonusRounds.capitalGuess.draftAnswer ? 'draft' : 'available',
+          },
+        },
+        ui: {
+          ...state.ui,
+          errorMessage: action.message,
+        },
+      })
     case 'CAPITAL_GUESS_RESOLVE_SUCCEEDED':
       return normalizeState({
         ...state,
@@ -450,6 +468,21 @@ export function dailySessionReducer(
           errorMessage: null,
         },
       })
+    case 'CAPITAL_PLACEMENT_SUBMIT_FAILED':
+      return normalizeState({
+        ...state,
+        bonusRounds: {
+          ...state.bonusRounds,
+          capitalPlace: {
+            ...state.bonusRounds.capitalPlace,
+            status: state.bonusRounds.capitalPlace.draftPoint ? 'draft' : 'available',
+          },
+        },
+        ui: {
+          ...state.ui,
+          errorMessage: action.message,
+        },
+      })
     case 'CAPITAL_PLACEMENT_RESOLVE_SUCCEEDED':
       return normalizeState({
         ...state,
@@ -491,6 +524,21 @@ export function dailySessionReducer(
         ui: {
           ...state.ui,
           errorMessage: null,
+        },
+      })
+    case 'FLAG_SUBMIT_FAILED':
+      return normalizeState({
+        ...state,
+        bonusRounds: {
+          ...state.bonusRounds,
+          flag: {
+            ...state.bonusRounds.flag,
+            status: state.bonusRounds.flag.draftAnswerIso2 ? 'draft' : 'available',
+          },
+        },
+        ui: {
+          ...state.ui,
+          errorMessage: action.message,
         },
       })
     case 'FLAG_RESOLVE_SUCCEEDED':

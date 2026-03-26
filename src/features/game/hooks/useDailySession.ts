@@ -340,7 +340,7 @@ export function useDailySession({
         dispatch({ type: 'CAPITAL_GUESS_RESOLVE_SUCCEEDED', payload: result })
       } catch (error) {
         dispatch({
-          type: 'SET_ERROR',
+          type: 'CAPITAL_GUESS_SUBMIT_FAILED',
           message: getUserSafeSubmitErrorMessage(error),
         })
       }
@@ -363,7 +363,7 @@ export function useDailySession({
         dispatch({ type: 'CAPITAL_GUESS_RESOLVE_SUCCEEDED', payload: result })
       } catch (error) {
         dispatch({
-          type: 'SET_ERROR',
+          type: 'CAPITAL_GUESS_SUBMIT_FAILED',
           message: getUserSafeSubmitErrorMessage(error),
         })
       }
@@ -403,7 +403,7 @@ export function useDailySession({
         await refreshSessionFromServer()
       } catch (error) {
         dispatch({
-          type: 'SET_ERROR',
+          type: 'CAPITAL_PLACEMENT_SUBMIT_FAILED',
           message: getUserSafeSubmitErrorMessage(error),
         })
       }
@@ -427,7 +427,7 @@ export function useDailySession({
         await refreshSessionFromServer()
       } catch (error) {
         dispatch({
-          type: 'SET_ERROR',
+          type: 'CAPITAL_PLACEMENT_SUBMIT_FAILED',
           message: getUserSafeSubmitErrorMessage(error),
         })
       }
@@ -461,7 +461,7 @@ export function useDailySession({
         dispatch({ type: 'FLAG_RESOLVE_SUCCEEDED', payload: result })
       } catch (error) {
         dispatch({
-          type: 'SET_ERROR',
+          type: 'FLAG_SUBMIT_FAILED',
           message: getUserSafeSubmitErrorMessage(error),
         })
       }
@@ -484,7 +484,7 @@ export function useDailySession({
         dispatch({ type: 'FLAG_RESOLVE_SUCCEEDED', payload: result })
       } catch (error) {
         dispatch({
-          type: 'SET_ERROR',
+          type: 'FLAG_SUBMIT_FAILED',
           message: getUserSafeSubmitErrorMessage(error),
         })
       }
