@@ -59,6 +59,7 @@ export function GameScreen({
 }: GameScreenProps) {
   const { t } = useTranslation()
   const [activeStep, setActiveStep] = useState<DailyStep>('daily-round')
+  const [showBonusRecap, setShowBonusRecap] = useState(false)
   const [celebrationBurstId, setCelebrationBurstId] = useState<number | null>(
     null,
   )
@@ -135,6 +136,12 @@ export function GameScreen({
     const timeoutId = globalThis.setTimeout(preloadCurrentMode, 250)
     return () => globalThis.clearTimeout(timeoutId)
   }, [viewMode])
+
+  useEffect(() => {
+    if (session.phase !== 'revealed-bonus-complete') {
+      setShowBonusRecap(false)
+    }
+  }, [dayKey, session.phase])
 
   useEffect(() => {
     if (!hasGuessedToday) {
@@ -491,6 +498,14 @@ export function GameScreen({
                     round={session.bonusRounds.capitalPlace}
                     onSubmit={submitCapitalPlacement}
                     onSkip={skipCapitalPlacement}
+                    resolvedActionLabel={
+                      suggestedStep === 'flag' ? '↑ Jump to step 4 ↑' : undefined
+                    }
+                    onResolvedAction={
+                      suggestedStep === 'flag'
+                        ? () => focusStep('flag', 'panel')
+                        : null
+                    }
                   />
                   {suggestedStep === 'flag' && suggestedStepLabel
                     ? renderNextStepReadyCue(t, suggestedStepLabel)
@@ -506,10 +521,20 @@ export function GameScreen({
                     onDraftChange={setFlagDraft}
                     onSubmit={submitFlagAnswer}
                     onSkip={skipFlag}
+                    resolvedActionLabel={
+                      !showBonusRecap && session.phase === 'revealed-bonus-complete'
+                        ? t('Recap the results')
+                        : undefined
+                    }
+                    onResolvedAction={
+                      !showBonusRecap && session.phase === 'revealed-bonus-complete'
+                        ? () => setShowBonusRecap(true)
+                        : null
+                    }
                   />
                 </div>
               ) : null}
-              <BonusResultsSummary session={session} />
+              {showBonusRecap ? <BonusResultsSummary session={session} /> : null}
             </>
           ) : null}
 

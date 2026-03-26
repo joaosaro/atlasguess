@@ -168,6 +168,7 @@ describe('GameShell action states', () => {
     mockSession.isSubmittingGuess = false
     mockSession.isSessionLoading = false
     mockSession.challengeErrorMessage = null
+    mockSession.session.phase = 'ready-main'
     mockSession.session.mainRound.status = 'ready'
     mockSession.session.mainRound.selectedPoint = null
     mockSession.session.mainRound.confirmedPoint = null
@@ -507,6 +508,65 @@ describe('GameShell action states', () => {
         element?.textContent === 'Click Flag in the step bar to continue.',
       ),
     ).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Submit placement' })).toBeNull()
+    expect(screen.getByRole('button', { name: '↑ Jump to step 4 ↑' })).toBeTruthy()
+  })
+
+  it('shows only the recap CTA after the final round completes and hides it after click', () => {
+    mockSession.hasGuessedToday = true
+    mockSession.session.phase = 'revealed-bonus-complete'
+    mockSession.session.mainRound.status = 'revealed'
+    mockSession.feedback = {
+      inside: true,
+      distanceKm: 0,
+      direction: 'On target',
+      targetPoint: { lat: 38.72, lng: -9.13 },
+      targetGeometry: {
+        type: 'Polygon',
+        coordinates: [[[-10, 37], [-8, 37], [-8, 40], [-10, 40], [-10, 37]]],
+      },
+    }
+    mockSession.session.mainRound.feedback = mockSession.feedback
+    mockSession.session.bonusRounds.capitalGuess.status = 'answered'
+    mockSession.session.bonusRounds.capitalGuess.answer = 'Lisbon'
+    mockSession.session.bonusRounds.capitalGuess.correctAnswer = 'Lisbon'
+    mockSession.session.bonusRounds.capitalGuess.isCorrect = true
+    mockSession.session.bonusRounds.capitalPlace.status = 'answered'
+    mockSession.session.bonusRounds.capitalPlace.actualPoint = {
+      lat: 38.7223,
+      lng: -9.1393,
+    }
+    mockSession.session.bonusRounds.capitalPlace.distanceKm = 12.2
+    mockSession.session.bonusRounds.capitalPlace.accuracyPercent = 88
+    mockSession.session.bonusRounds.flag.status = 'answered'
+    mockSession.session.bonusRounds.flag.options = [
+      'PT',
+      'ES',
+      'FR',
+      'IT',
+      'AD',
+      'MC',
+      'SM',
+      'VA',
+    ]
+    mockSession.session.bonusRounds.flag.answerIso2 = 'PT'
+    mockSession.session.bonusRounds.flag.correctAnswerIso2 = 'PT'
+    mockSession.session.bonusRounds.flag.isCorrect = true
+
+    render(<GameShell />)
+
+    fireEvent.click(screen.getByRole('tab', { name: /4\.\s*flag/i }))
+
+    expect(
+      screen.getByRole('button', { name: 'Recap the results' }),
+    ).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Skip bonus' })).toBeNull()
+    expect(screen.queryByText('All four results')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Recap the results' }))
+
+    expect(screen.queryByRole('button', { name: 'Recap the results' })).toBeNull()
+    expect(screen.getByText('All four results')).toBeTruthy()
   })
 
   it('fires confetti once when step 1 becomes correct', () => {

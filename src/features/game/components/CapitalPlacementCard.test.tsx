@@ -1,0 +1,33 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { CapitalPlacementCard } from './CapitalPlacementCard'
+
+describe('CapitalPlacementCard', () => {
+  it('replaces submit with a resolved CTA when the round is complete', () => {
+    const onResolvedAction = vi.fn()
+
+    render(
+      <CapitalPlacementCard
+        countryName="Portugal"
+        round={{
+          status: 'answered',
+          draftPoint: null,
+          guessPoint: { lat: 38.72, lng: -9.13 },
+          actualPoint: { lat: 38.7223, lng: -9.1393 },
+          distanceKm: 1.1,
+          accuracyPercent: 98,
+        }}
+        onSubmit={vi.fn()}
+        onSkip={vi.fn()}
+        resolvedActionLabel="↑ Jump to step 4 ↑"
+        onResolvedAction={onResolvedAction}
+      />,
+    )
+
+    expect(screen.queryByRole('button', { name: 'Submit placement' })).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: '↑ Jump to step 4 ↑' }))
+
+    expect(onResolvedAction).toHaveBeenCalledTimes(1)
+  })
+})

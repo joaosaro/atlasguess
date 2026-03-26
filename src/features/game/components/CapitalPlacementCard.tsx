@@ -10,6 +10,8 @@ interface CapitalPlacementCardProps {
   round: CapitalPlacementRoundState
   onSubmit: () => void
   onSkip: () => void
+  resolvedActionLabel?: string
+  onResolvedAction?: (() => void) | null
 }
 
 export function CapitalPlacementCard({
@@ -17,9 +19,12 @@ export function CapitalPlacementCard({
   round,
   onSubmit,
   onSkip,
+  resolvedActionLabel,
+  onResolvedAction,
 }: CapitalPlacementCardProps) {
   const { t } = useTranslation()
   const isInteractive = round.status === 'available' || round.status === 'draft'
+  const isResolved = round.status === 'answered' || round.status === 'skipped'
   const accuracyLabel =
     round.accuracyPercent === null || round.accuracyPercent === undefined
       ? null
@@ -87,23 +92,31 @@ export function CapitalPlacementCard({
       ) : null}
 
       <div className="bonus-card-actions">
-        <Button
-          variant="secondary"
-          className="cta-button cta-button-secondary"
-          onClick={onSkip}
-          disabled={!isInteractive}
-        >
-          {t('Skip bonus')}
-        </Button>
-        <Button
-          className="cta-button"
-          onClick={onSubmit}
-          disabled={!isInteractive || !round.draftPoint}
-        >
-          {round.status === 'submitting'
-            ? t('Submitting...')
-            : t('Submit placement')}
-        </Button>
+        {isResolved && resolvedActionLabel && onResolvedAction ? (
+          <Button className="cta-button" onClick={onResolvedAction}>
+            {resolvedActionLabel}
+          </Button>
+        ) : (
+          <>
+            <Button
+              variant="secondary"
+              className="cta-button cta-button-secondary"
+              onClick={onSkip}
+              disabled={!isInteractive}
+            >
+              {t('Skip bonus')}
+            </Button>
+            <Button
+              className="cta-button"
+              onClick={onSubmit}
+              disabled={!isInteractive || !round.draftPoint}
+            >
+              {round.status === 'submitting'
+                ? t('Submitting...')
+                : t('Submit placement')}
+            </Button>
+          </>
+        )}
       </div>
     </Card>
   )

@@ -11,6 +11,8 @@ interface FlagChallengeCardProps {
   onDraftChange: (answerIso2: string) => void
   onSubmit: () => void
   onSkip: () => void
+  resolvedActionLabel?: string
+  onResolvedAction?: (() => void) | null
 }
 
 export function FlagChallengeCard({
@@ -19,6 +21,8 @@ export function FlagChallengeCard({
   onDraftChange,
   onSubmit,
   onSkip,
+  resolvedActionLabel,
+  onResolvedAction,
 }: FlagChallengeCardProps) {
   const { t } = useTranslation()
   const isInteractive = round.status === 'available' || round.status === 'draft'
@@ -151,23 +155,31 @@ export function FlagChallengeCard({
       ) : null}
 
       <div className="bonus-card-actions">
-        <Button
-          variant="secondary"
-          className="cta-button cta-button-secondary"
-          onClick={onSkip}
-          disabled={!isInteractive}
-        >
-          {t('Skip bonus')}
-        </Button>
-        <Button
-          className="cta-button"
-          onClick={onSubmit}
-          disabled={!isInteractive || !round.draftAnswerIso2}
-        >
-          {round.status === 'submitting'
-            ? t('Submitting...')
-            : t('Submit answer')}
-        </Button>
+        {isResolved && resolvedActionLabel && onResolvedAction ? (
+          <Button className="cta-button" onClick={onResolvedAction}>
+            {resolvedActionLabel}
+          </Button>
+        ) : (
+          <>
+            <Button
+              variant="secondary"
+              className="cta-button cta-button-secondary"
+              onClick={onSkip}
+              disabled={!isInteractive}
+            >
+              {t('Skip bonus')}
+            </Button>
+            <Button
+              className="cta-button"
+              onClick={onSubmit}
+              disabled={!isInteractive || !round.draftAnswerIso2}
+            >
+              {round.status === 'submitting'
+                ? t('Submitting...')
+                : t('Submit answer')}
+            </Button>
+          </>
+        )}
       </div>
     </Card>
   )
