@@ -287,7 +287,7 @@ describe('GameShell action states', () => {
     expect(screen.getByRole('button', { name: '↓ Capital challenge ↓' })).toBeTruthy()
   })
 
-  it('advances to the flag step when the session promotes step 4 after capital placement', () => {
+  it('keeps step 3 active when the session unlocks step 4 after capital placement', () => {
     mockSession.mainSelectedPoint = { lat: 38.72, lng: -9.13 }
     mockSession.pointForPanel = mockSession.mainSelectedPoint
     mockSession.hasGuessedToday = true
@@ -360,12 +360,15 @@ describe('GameShell action states', () => {
     rerender(<GameShell />)
 
     expect(
-      screen.getByRole('tab', { name: /4\.\s*flag/i }).getAttribute('aria-selected'),
+      screen.getByRole('tab', { name: /3\.\s*place it/i }).getAttribute('aria-selected'),
     ).toBe('true')
     expect(
-      screen.getByRole('heading', {
-        name: 'Which flag belongs to Portugal?',
-      }),
+      screen.getByRole('tab', { name: /4\.\s*flag/i }).getAttribute('aria-selected'),
+    ).toBe('false')
+    expect(
+      screen.getByText((_, element) =>
+        element?.textContent === 'Click Flag in the step bar to continue.',
+      ),
     ).toBeTruthy()
   })
 

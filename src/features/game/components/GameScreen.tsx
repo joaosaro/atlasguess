@@ -286,6 +286,10 @@ export function GameScreen({
         return current
       }
 
+      if (current === 'capital-place' && nextSuggestedStep === 'flag') {
+        return current
+      }
+
       if (getStepStatus(session, current) === 'current') {
         return current
       }
