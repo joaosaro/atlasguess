@@ -1,6 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { vi } from 'vitest'
-import type { DailySessionState, GuessFeedback, MapPoint, ViewMode } from '../types'
+import type {
+  DailySessionState,
+  GuessFeedback,
+  MapPoint,
+  ViewMode,
+} from '../types'
 import { GameShell } from './GameShell'
 
 const mockDevOverride = vi.hoisted(() => ({
@@ -116,7 +121,9 @@ describe('GameShell action states', () => {
       writable: true,
       value: vi.fn().mockImplementation((query: string) => ({
         matches:
-          query === '(prefers-reduced-motion: reduce)' ? reducedMotionMatches : false,
+          query === '(prefers-reduced-motion: reduce)'
+            ? reducedMotionMatches
+            : false,
         media: query,
         onchange: null,
         addListener: vi.fn(),
@@ -126,34 +133,36 @@ describe('GameShell action states', () => {
         dispatchEvent: vi.fn(),
       })),
     })
-    mockUseDailySession.mockImplementation((options: { resetNonce?: number }) => ({
-      dayKey: '2026-03-20',
-      session: mockSession.session,
-      feedback: mockSession.feedback,
-      mainSelectedPoint: mockSession.mainSelectedPoint,
-      pointForPanel: mockSession.pointForPanel,
-      hasGuessedToday: mockSession.hasGuessedToday,
-      isSubmittingGuess: mockSession.isSubmittingGuess,
-      isSessionLoading: mockSession.isSessionLoading,
-      challengeErrorMessage: mockSession.challengeErrorMessage,
-      targetCountry: 'Portugal',
-      targetCountryIso2: 'PT',
-      errorMessage: null,
-      setMainSelectedPoint: vi.fn(),
-      handleConfirmGuess: vi.fn(),
-      handleResetGuess: vi.fn(),
-      setCapitalGuessDraft: vi.fn(),
-      submitCapitalGuess: vi.fn(),
-      skipCapitalGuess: vi.fn(),
-      setCapitalPlacementDraft: vi.fn(),
-      resetCapitalPlacementDraft: vi.fn(),
-      submitCapitalPlacement: vi.fn(),
-      skipCapitalPlacement: vi.fn(),
-      setFlagDraft: vi.fn(),
-      submitFlagAnswer: vi.fn(),
-      skipFlag: vi.fn(),
-      resetNonce: options.resetNonce,
-    }))
+    mockUseDailySession.mockImplementation(
+      (options: { resetNonce?: number }) => ({
+        dayKey: '2026-03-20',
+        session: mockSession.session,
+        feedback: mockSession.feedback,
+        mainSelectedPoint: mockSession.mainSelectedPoint,
+        pointForPanel: mockSession.pointForPanel,
+        hasGuessedToday: mockSession.hasGuessedToday,
+        isSubmittingGuess: mockSession.isSubmittingGuess,
+        isSessionLoading: mockSession.isSessionLoading,
+        challengeErrorMessage: mockSession.challengeErrorMessage,
+        targetCountry: 'Portugal',
+        targetCountryIso2: 'PT',
+        errorMessage: null,
+        setMainSelectedPoint: vi.fn(),
+        handleConfirmGuess: vi.fn(),
+        handleResetGuess: vi.fn(),
+        setCapitalGuessDraft: vi.fn(),
+        submitCapitalGuess: vi.fn(),
+        skipCapitalGuess: vi.fn(),
+        setCapitalPlacementDraft: vi.fn(),
+        resetCapitalPlacementDraft: vi.fn(),
+        submitCapitalPlacement: vi.fn(),
+        skipCapitalPlacement: vi.fn(),
+        setFlagDraft: vi.fn(),
+        submitFlagAnswer: vi.fn(),
+        skipFlag: vi.fn(),
+        resetNonce: options.resetNonce,
+      }),
+    )
     mockUseDailySession.mockClear()
     mockUseRequiredStorage.mockReset()
     mockUseRequiredStorage.mockReturnValue({
@@ -268,24 +277,35 @@ describe('GameShell action states', () => {
     }
     mockSession.session.mainRound.feedback = mockSession.feedback
     mockSession.session.bonusRounds.capitalGuess.status = 'available'
-    mockSession.session.bonusRounds.capitalGuess.options = ['Lisbon', 'Porto', 'Madrid']
+    mockSession.session.bonusRounds.capitalGuess.options = [
+      'Lisbon',
+      'Porto',
+      'Madrid',
+    ]
     mockSession.session.ui.activeStep = 'capital-guess'
 
     render(<GameShell />)
 
     expect(screen.getByRole('tablist')).not.toBe(null)
-    expect(screen.getByRole('tab', { name: /1\.\s*country/i }).getAttribute('aria-selected')).toBe(
-      'true',
-    )
-    expect(screen.getByRole('tab', { name: /2\.\s*capital/i }).getAttribute('aria-selected')).toBe(
-      'false',
-    )
     expect(
-      screen.getByText((_, element) =>
-        element?.textContent === 'Click Capital in the step bar to continue.',
+      screen
+        .getByRole('tab', { name: /1\.\s*country/i })
+        .getAttribute('aria-selected'),
+    ).toBe('true')
+    expect(
+      screen
+        .getByRole('tab', { name: /2\.\s*capital/i })
+        .getAttribute('aria-selected'),
+    ).toBe('false')
+    expect(
+      screen.getByText(
+        (_, element) =>
+          element?.textContent === 'Click Capital in the step bar to continue.',
       ),
     ).toBeTruthy()
-    expect(screen.getByRole('button', { name: '↓ Capital challenge ↓' })).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: '↓ Capital challenge ↓' }),
+    ).toBeTruthy()
   })
 
   it('keeps step 3 active when the session unlocks step 4 after capital placement', () => {
@@ -361,14 +381,19 @@ describe('GameShell action states', () => {
     rerender(<GameShell />)
 
     expect(
-      screen.getByRole('tab', { name: /3\.\s*place it/i }).getAttribute('aria-selected'),
+      screen
+        .getByRole('tab', { name: /3\.\s*place it/i })
+        .getAttribute('aria-selected'),
     ).toBe('true')
     expect(
-      screen.getByRole('tab', { name: /4\.\s*flag/i }).getAttribute('aria-selected'),
+      screen
+        .getByRole('tab', { name: /4\.\s*flag/i })
+        .getAttribute('aria-selected'),
     ).toBe('false')
     expect(
-      screen.getByText((_, element) =>
-        element?.textContent === 'Click Flag in the step bar to continue.',
+      screen.getByText(
+        (_, element) =>
+          element?.textContent === 'Click Flag in the step bar to continue.',
       ),
     ).toBeTruthy()
   })
@@ -398,15 +423,23 @@ describe('GameShell action states', () => {
     }
     mockSession.session.mainRound.feedback = mockSession.feedback
     mockSession.session.bonusRounds.capitalGuess.status = 'available'
-    mockSession.session.bonusRounds.capitalGuess.options = ['Lisbon', 'Porto', 'Madrid']
+    mockSession.session.bonusRounds.capitalGuess.options = [
+      'Lisbon',
+      'Porto',
+      'Madrid',
+    ]
 
     render(<GameShell />)
 
-    fireEvent.click(screen.getByRole('button', { name: '↓ Capital challenge ↓' }))
-
-    expect(screen.getByRole('tab', { name: /2\.\s*capital/i }).getAttribute('aria-selected')).toBe(
-      'true',
+    fireEvent.click(
+      screen.getByRole('button', { name: '↓ Capital challenge ↓' }),
     )
+
+    expect(
+      screen
+        .getByRole('tab', { name: /2\.\s*capital/i })
+        .getAttribute('aria-selected'),
+    ).toBe('true')
     expect(scrollIntoView).toHaveBeenCalled()
   })
 
@@ -433,7 +466,11 @@ describe('GameShell action states', () => {
     }
     mockSession.session.mainRound.feedback = mockSession.feedback
     mockSession.session.bonusRounds.capitalGuess.status = 'answered'
-    mockSession.session.bonusRounds.capitalGuess.options = ['Lisbon', 'Porto', 'Madrid']
+    mockSession.session.bonusRounds.capitalGuess.options = [
+      'Lisbon',
+      'Porto',
+      'Madrid',
+    ]
     mockSession.session.bonusRounds.capitalGuess.answer = 'Lisbon'
     mockSession.session.bonusRounds.capitalGuess.isCorrect = true
     mockSession.session.bonusRounds.capitalGuess.correctAnswer = 'Lisbon'
@@ -448,10 +485,71 @@ describe('GameShell action states', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '↑ Jump to step 3 ↑' }))
 
-    expect(screen.getByRole('tab', { name: /3\.\s*place it/i }).getAttribute('aria-selected')).toBe(
-      'true',
-    )
+    expect(
+      screen
+        .getByRole('tab', { name: /3\.\s*place it/i })
+        .getAttribute('aria-selected'),
+    ).toBe('true')
     expect(scrollIntoView).toHaveBeenCalled()
+  })
+
+  it('keeps step 2 active when step 3 unlocks after the capital answer resolves', () => {
+    mockSession.hasGuessedToday = true
+    mockSession.session.mainRound.status = 'revealed'
+    mockSession.feedback = {
+      inside: true,
+      distanceKm: 0,
+      direction: 'On target',
+      targetPoint: { lat: 38.72, lng: -9.13 },
+      targetGeometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [-10, 37],
+            [-8, 37],
+            [-8, 40],
+            [-10, 40],
+            [-10, 37],
+          ],
+        ],
+      },
+    }
+    mockSession.session.mainRound.feedback = mockSession.feedback
+    mockSession.session.bonusRounds.capitalGuess.status = 'available'
+    mockSession.session.bonusRounds.capitalGuess.options = [
+      'Lisbon',
+      'Porto',
+      'Madrid',
+    ]
+    mockSession.session.bonusRounds.capitalPlace.status = 'locked'
+    mockSession.session.ui.activeStep = 'capital-guess'
+
+    const { rerender } = render(<GameShell />)
+
+    fireEvent.click(screen.getByRole('tab', { name: /2\.\s*capital/i }))
+
+    mockSession.session.bonusRounds.capitalGuess.status = 'answered'
+    mockSession.session.bonusRounds.capitalGuess.answer = 'Lisbon'
+    mockSession.session.bonusRounds.capitalGuess.correctAnswer = 'Lisbon'
+    mockSession.session.bonusRounds.capitalGuess.isCorrect = true
+    mockSession.session.bonusRounds.capitalPlace.status = 'available'
+    mockSession.session.ui.activeStep = 'capital-place'
+
+    rerender(<GameShell />)
+
+    expect(
+      screen
+        .getByRole('tab', { name: /2\.\s*capital/i })
+        .getAttribute('aria-selected'),
+    ).toBe('true')
+    expect(
+      screen
+        .getByRole('tab', { name: /3\.\s*place it/i })
+        .getAttribute('aria-selected'),
+    ).toBe('false')
+    expect(
+      screen.getByRole('button', { name: '↑ Jump to step 3 ↑' }),
+    ).toBeTruthy()
   })
 
   it('shows the next-step cue from step 3 when the flag round unlocks', () => {
@@ -504,12 +602,15 @@ describe('GameShell action states', () => {
     fireEvent.click(screen.getByRole('tab', { name: /3\.\s*place it/i }))
 
     expect(
-      screen.getByText((_, element) =>
-        element?.textContent === 'Click Flag in the step bar to continue.',
+      screen.getByText(
+        (_, element) =>
+          element?.textContent === 'Click Flag in the step bar to continue.',
       ),
     ).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Submit placement' })).toBeNull()
-    expect(screen.getByRole('button', { name: '↑ Jump to step 4 ↑' })).toBeTruthy()
+    expect(
+      screen.queryByRole('button', { name: 'Submit placement' }),
+    ).toBeNull()
+    expect(screen.getByRole('button', { name: 'Jump to step 4' })).toBeTruthy()
   })
 
   it('shows only the recap CTA after the final round completes and hides it after click', () => {
@@ -523,7 +624,15 @@ describe('GameShell action states', () => {
       targetPoint: { lat: 38.72, lng: -9.13 },
       targetGeometry: {
         type: 'Polygon',
-        coordinates: [[[-10, 37], [-8, 37], [-8, 40], [-10, 40], [-10, 37]]],
+        coordinates: [
+          [
+            [-10, 37],
+            [-8, 37],
+            [-8, 40],
+            [-10, 40],
+            [-10, 37],
+          ],
+        ],
       },
     }
     mockSession.session.mainRound.feedback = mockSession.feedback
@@ -553,7 +662,7 @@ describe('GameShell action states', () => {
     mockSession.session.bonusRounds.flag.correctAnswerIso2 = 'PT'
     mockSession.session.bonusRounds.flag.isCorrect = true
 
-    render(<GameShell />)
+    const { container } = render(<GameShell />)
 
     fireEvent.click(screen.getByRole('tab', { name: /4\.\s*flag/i }))
 
@@ -565,8 +674,16 @@ describe('GameShell action states', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Recap the results' }))
 
-    expect(screen.queryByRole('button', { name: 'Recap the results' })).toBeNull()
+    expect(
+      screen.queryByRole('button', { name: 'Recap the results' }),
+    ).toBeNull()
     expect(screen.getByText('All four results')).toBeTruthy()
+    expect(
+      screen.queryByRole('heading', {
+        name: 'Which flag belongs to Portugal?',
+      }),
+    ).toBeNull()
+    expect(container.querySelector('#play-stage')).toBeNull()
   })
 
   it('fires confetti once when step 1 becomes correct', () => {
@@ -583,12 +700,24 @@ describe('GameShell action states', () => {
       targetPoint: { lat: 38.72, lng: -9.13 },
       targetGeometry: {
         type: 'Polygon',
-        coordinates: [[[-10, 37], [-8, 37], [-8, 40], [-10, 40], [-10, 37]]],
+        coordinates: [
+          [
+            [-10, 37],
+            [-8, 37],
+            [-8, 40],
+            [-10, 40],
+            [-10, 37],
+          ],
+        ],
       },
     }
     mockSession.session.mainRound.feedback = mockSession.feedback
     mockSession.session.bonusRounds.capitalGuess.status = 'available'
-    mockSession.session.bonusRounds.capitalGuess.options = ['Lisbon', 'Porto', 'Madrid']
+    mockSession.session.bonusRounds.capitalGuess.options = [
+      'Lisbon',
+      'Porto',
+      'Madrid',
+    ]
 
     act(() => {
       rerender(<GameShell />)
@@ -620,7 +749,15 @@ describe('GameShell action states', () => {
       targetPoint: { lat: 38.72, lng: -9.13 },
       targetGeometry: {
         type: 'Polygon',
-        coordinates: [[[-10, 37], [-8, 37], [-8, 40], [-10, 40], [-10, 37]]],
+        coordinates: [
+          [
+            [-10, 37],
+            [-8, 37],
+            [-8, 40],
+            [-10, 40],
+            [-10, 37],
+          ],
+        ],
       },
     }
     mockSession.session.mainRound.feedback = mockSession.feedback
@@ -642,7 +779,15 @@ describe('GameShell action states', () => {
       targetPoint: { lat: 38.72, lng: -9.13 },
       targetGeometry: {
         type: 'Polygon',
-        coordinates: [[[-10, 37], [-8, 37], [-8, 40], [-10, 40], [-10, 37]]],
+        coordinates: [
+          [
+            [-10, 37],
+            [-8, 37],
+            [-8, 40],
+            [-10, 40],
+            [-10, 37],
+          ],
+        ],
       },
     }
     mockSession.session.mainRound.feedback = mockSession.feedback
@@ -676,7 +821,15 @@ describe('GameShell action states', () => {
       targetPoint: { lat: 38.72, lng: -9.13 },
       targetGeometry: {
         type: 'Polygon',
-        coordinates: [[[-10, 37], [-8, 37], [-8, 40], [-10, 40], [-10, 37]]],
+        coordinates: [
+          [
+            [-10, 37],
+            [-8, 37],
+            [-8, 40],
+            [-10, 40],
+            [-10, 37],
+          ],
+        ],
       },
     }
     mockSession.session.mainRound.feedback = mockSession.feedback
@@ -711,7 +864,15 @@ describe('GameShell action states', () => {
       targetPoint: { lat: 38.72, lng: -9.13 },
       targetGeometry: {
         type: 'Polygon',
-        coordinates: [[[-10, 37], [-8, 37], [-8, 40], [-10, 40], [-10, 37]]],
+        coordinates: [
+          [
+            [-10, 37],
+            [-8, 37],
+            [-8, 40],
+            [-10, 40],
+            [-10, 37],
+          ],
+        ],
       },
     }
     mockSession.session.mainRound.feedback = mockSession.feedback

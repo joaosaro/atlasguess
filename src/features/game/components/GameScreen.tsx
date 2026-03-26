@@ -289,15 +289,7 @@ export function GameScreen({
         return current
       }
 
-      if (current === 'daily-round') {
-        return current
-      }
-
-      if (current === 'capital-place' && nextSuggestedStep === 'flag') {
-        return current
-      }
-
-      if (getStepStatus(session, current) === 'current') {
+      if (getStepStatus(session, current) !== 'locked') {
         return current
       }
 
@@ -365,93 +357,95 @@ export function GameScreen({
             onDecline={declinePreferenceStorage}
           />
         ) : null}
-        <div className="play-stage" id="play-stage">
-          {showCapitalPlacementViewport ? (
-            <InteractionViewport
-              mode="map"
-              disabled={
-                session.bonusRounds.capitalPlace.status === 'answered' ||
-                session.bonusRounds.capitalPlace.status === 'skipped' ||
-                session.bonusRounds.capitalPlace.status === 'locked'
-              }
-              hasSelection={
-                session.bonusRounds.capitalPlace.draftPoint !== null
-              }
-              isSubmittingGuess={
-                session.bonusRounds.capitalPlace.status === 'submitting'
-              }
-              ariaLabel="Capital placement map"
-              surfaceLabelOverride="Capital map"
-              statusLabelOverride={
-                session.bonusRounds.capitalPlace.status === 'locked'
-                  ? 'Unlocks after capital challenge'
-                  : undefined
-              }
-              lockedLabel="Placement locked"
-              lockedActionLabel="Back to Country"
-              submitLabel="Submit placement"
-              submittingLabel="Submitting..."
-              resetLabel="Clear point"
-              onConfirmGuess={submitCapitalPlacement}
-              onResetGuess={resetCapitalPlacementDraft}
-              onLockedAction={() => focusStep('daily-round', 'map')}
-            >
-              <RendererSwitcher
-                viewMode="map"
+        {!showBonusRecap ? (
+          <div className="play-stage" id="play-stage">
+            {showCapitalPlacementViewport ? (
+              <InteractionViewport
+                mode="map"
                 disabled={
                   session.bonusRounds.capitalPlace.status === 'answered' ||
                   session.bonusRounds.capitalPlace.status === 'skipped' ||
                   session.bonusRounds.capitalPlace.status === 'locked'
                 }
-                selectedPoint={
-                  session.bonusRounds.capitalPlace.guessPoint ??
-                  session.bonusRounds.capitalPlace.draftPoint
+                hasSelection={
+                  session.bonusRounds.capitalPlace.draftPoint !== null
                 }
-                revealPoint={session.bonusRounds.capitalPlace.actualPoint}
-                distanceKm={session.bonusRounds.capitalPlace.distanceKm}
-                revealGeometry={feedback?.targetGeometry ?? null}
-                isCorrectGuess={false}
-                targetCountry={targetCountry}
-                onGuess={setCapitalPlacementDraft}
-              />
-            </InteractionViewport>
-          ) : (
-            <InteractionViewport
-              mode={viewMode}
-              disabled={isMainViewportLocked}
-              hideActions={activeStep !== 'daily-round' && hasGuessedToday}
-              hasSelection={mainSelectedPoint !== null}
-              isSubmittingGuess={isSubmittingGuess}
-              lockedActionLabel={lockedActionLabel}
-              onConfirmGuess={handleConfirmGuess}
-              onResetGuess={handleResetGuess}
-              onLockedAction={
-                suggestedStep
-                  ? () =>
-                      focusStep(
-                        suggestedStep,
-                        suggestedStep === 'capital-guess' ? 'panel' : 'map',
-                      )
-                  : null
-              }
-            >
-              <RendererSwitcher
-                viewMode={viewMode}
+                isSubmittingGuess={
+                  session.bonusRounds.capitalPlace.status === 'submitting'
+                }
+                ariaLabel="Capital placement map"
+                surfaceLabelOverride="Capital map"
+                statusLabelOverride={
+                  session.bonusRounds.capitalPlace.status === 'locked'
+                    ? 'Unlocks after capital challenge'
+                    : undefined
+                }
+                lockedLabel="Placement locked"
+                lockedActionLabel="Back to Country"
+                submitLabel="Submit placement"
+                submittingLabel="Submitting..."
+                resetLabel="Clear point"
+                onConfirmGuess={submitCapitalPlacement}
+                onResetGuess={resetCapitalPlacementDraft}
+                onLockedAction={() => focusStep('daily-round', 'map')}
+              >
+                <RendererSwitcher
+                  viewMode="map"
+                  disabled={
+                    session.bonusRounds.capitalPlace.status === 'answered' ||
+                    session.bonusRounds.capitalPlace.status === 'skipped' ||
+                    session.bonusRounds.capitalPlace.status === 'locked'
+                  }
+                  selectedPoint={
+                    session.bonusRounds.capitalPlace.guessPoint ??
+                    session.bonusRounds.capitalPlace.draftPoint
+                  }
+                  revealPoint={session.bonusRounds.capitalPlace.actualPoint}
+                  distanceKm={session.bonusRounds.capitalPlace.distanceKm}
+                  revealGeometry={feedback?.targetGeometry ?? null}
+                  isCorrectGuess={false}
+                  targetCountry={targetCountry}
+                  onGuess={setCapitalPlacementDraft}
+                />
+              </InteractionViewport>
+            ) : (
+              <InteractionViewport
+                mode={viewMode}
                 disabled={isMainViewportLocked}
-                selectedPoint={mainSelectedPoint}
-                revealPoint={feedback?.targetPoint ?? null}
-                distanceKm={feedback?.distanceKm ?? null}
-                revealGeometry={feedback?.targetGeometry ?? null}
-                isCorrectGuess={feedback?.inside ?? false}
-                targetCountry={targetCountry}
-                onGuess={setMainSelectedPoint}
-              />
-            </InteractionViewport>
-          )}
-        </div>
+                hideActions={activeStep !== 'daily-round' && hasGuessedToday}
+                hasSelection={mainSelectedPoint !== null}
+                isSubmittingGuess={isSubmittingGuess}
+                lockedActionLabel={lockedActionLabel}
+                onConfirmGuess={handleConfirmGuess}
+                onResetGuess={handleResetGuess}
+                onLockedAction={
+                  suggestedStep
+                    ? () =>
+                        focusStep(
+                          suggestedStep,
+                          suggestedStep === 'capital-guess' ? 'panel' : 'map',
+                        )
+                    : null
+                }
+              >
+                <RendererSwitcher
+                  viewMode={viewMode}
+                  disabled={isMainViewportLocked}
+                  selectedPoint={mainSelectedPoint}
+                  revealPoint={feedback?.targetPoint ?? null}
+                  distanceKm={feedback?.distanceKm ?? null}
+                  revealGeometry={feedback?.targetGeometry ?? null}
+                  isCorrectGuess={feedback?.inside ?? false}
+                  targetCountry={targetCountry}
+                  onGuess={setMainSelectedPoint}
+                />
+              </InteractionViewport>
+            )}
+          </div>
+        ) : null}
 
         <div className="info-stack">
-          {activeStep === 'daily-round' ? (
+          {!showBonusRecap && activeStep === 'daily-round' ? (
             <div id={getStepPanelId('daily-round')}>
               <MainRoundSummary
                 dayKey={dayKey}
@@ -466,7 +460,8 @@ export function GameScreen({
 
           {hasGuessedToday ? (
             <>
-              {activeStep === 'capital-guess' &&
+              {!showBonusRecap &&
+              activeStep === 'capital-guess' &&
               (session.bonusRounds.capitalGuess.status !== 'locked' ||
                 session.bonusRounds.capitalGuess.correctAnswer) ? (
                 <div id={getStepPanelId('capital-guess')}>
@@ -489,7 +484,8 @@ export function GameScreen({
                   />
                 </div>
               ) : null}
-              {activeStep === 'capital-place' &&
+              {!showBonusRecap &&
+              activeStep === 'capital-place' &&
               (session.bonusRounds.capitalPlace.status !== 'locked' ||
                 session.bonusRounds.capitalPlace.actualPoint) ? (
                 <div id={getStepPanelId('capital-place')}>
@@ -499,7 +495,7 @@ export function GameScreen({
                     onSubmit={submitCapitalPlacement}
                     onSkip={skipCapitalPlacement}
                     resolvedActionLabel={
-                      suggestedStep === 'flag' ? '↑ Jump to step 4 ↑' : undefined
+                      suggestedStep === 'flag' ? t('Jump to step 4') : undefined
                     }
                     onResolvedAction={
                       suggestedStep === 'flag'
@@ -512,7 +508,8 @@ export function GameScreen({
                     : null}
                 </div>
               ) : null}
-              {activeStep === 'flag' &&
+              {!showBonusRecap &&
+              activeStep === 'flag' &&
               session.bonusRounds.flag.status !== 'locked' ? (
                 <div id={getStepPanelId('flag')}>
                   <FlagChallengeCard
@@ -522,19 +519,23 @@ export function GameScreen({
                     onSubmit={submitFlagAnswer}
                     onSkip={skipFlag}
                     resolvedActionLabel={
-                      !showBonusRecap && session.phase === 'revealed-bonus-complete'
+                      !showBonusRecap &&
+                      session.phase === 'revealed-bonus-complete'
                         ? t('Recap the results')
                         : undefined
                     }
                     onResolvedAction={
-                      !showBonusRecap && session.phase === 'revealed-bonus-complete'
+                      !showBonusRecap &&
+                      session.phase === 'revealed-bonus-complete'
                         ? () => setShowBonusRecap(true)
                         : null
                     }
                   />
                 </div>
               ) : null}
-              {showBonusRecap ? <BonusResultsSummary session={session} /> : null}
+              {showBonusRecap ? (
+                <BonusResultsSummary session={session} />
+              ) : null}
             </>
           ) : null}
 
