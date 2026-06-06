@@ -10,96 +10,97 @@ import {
   getMainPointForPanel,
 } from '../lib/dailySessionSelectors'
 import {
-  clearStoredBonusDrafts,
-  clearStoredDailyGuess,
-  getStoredBonusDrafts,
-  getStoredDailyGuess,
-  setStoredBonusDrafts,
-  setStoredDailyGuess,
-} from '../lib/localStorage'
+  clearLegacyStorageKeys,
+  getStoredDailySession,
+  setStoredDailySession,
+} from '../lib/localDailySession'
 import { getUserSafeSubmitErrorMessage } from '../lib/submitErrors'
 import {
   getDailySessionServerFn,
-  skipFlagServerFn,
   skipCapitalGuessServerFn,
   skipCapitalPlacementServerFn,
-  submitFlagServerFn,
+  skipFlagServerFn,
   submitCapitalGuessServerFn,
   submitCapitalPlacementServerFn,
+  submitFlagServerFn,
   submitGuessServerFn,
 } from '../server/functions'
 import type { MapPoint, ViewMode } from '../types'
 import { useCurrentDayKey } from './useCurrentDayKey'
 
 interface UseDailySessionOptions {
-  clientUserId: string
   viewMode: ViewMode
   persist?: boolean
   overrideIso2?: string | null
   resetNonce?: number
 }
 
+type DailySessionAction = Parameters<typeof dailySessionReducer>[1]
+
+const STORAGE_ERROR_MESSAGE =
+  'Progress could not be saved in this browser. Reload recovery is unavailable.'
+
 export function useDailySession({
-  clientUserId,
   viewMode,
   persist = true,
   overrideIso2,
   resetNonce = 0,
 }: UseDailySessionOptions) {
   const dayKey = useCurrentDayKey()
-  const [sessionState, dispatch] = useReducer(
+  const [sessionState, baseDispatch] = useReducer(
     dailySessionReducer,
     dayKey,
     createInitialDailySessionState,
   )
+  const sessionStateRef = useRef(sessionState)
   const [isSessionLoading, setIsSessionLoading] = useState(true)
   const [challengeErrorMessage, setChallengeErrorMessage] = useState<
     string | null
   >(null)
   const isCancelledRef = useRef(false)
 
-  async function refreshSessionFromServer() {
-    const payload = await getDailySessionServerFn({
-      data: {
-        clientUserId,
-        dayKey,
-        overrideIso2,
-      },
-    })
+  useEffect(() => {
+    sessionStateRef.current = sessionState
+  }, [sessionState])
 
-    dispatch({
-      type: 'BOOTSTRAP_SESSION',
-      payload,
-    })
+  function dispatch(action: DailySessionAction, shouldPersist = true) {
+    const nextState = dailySessionReducer(sessionStateRef.current, action)
+    sessionStateRef.current = nextState
+    baseDispatch(action)
+
+    if (
+      persist &&
+      shouldPersist &&
+      nextState.phase !== 'booting' &&
+      !setStoredDailySession(nextState)
+    ) {
+      const errorAction: DailySessionAction = {
+        type: 'SET_ERROR',
+        message: STORAGE_ERROR_MESSAGE,
+      }
+      sessionStateRef.current = dailySessionReducer(nextState, errorAction)
+      baseDispatch(errorAction)
+    }
+
+    return nextState
   }
 
   useEffect(() => {
-    dispatch({ type: 'DAYKEY_CHANGED', dayKey })
-  }, [dayKey, overrideIso2, resetNonce])
-
-  useEffect(() => {
-    if (!clientUserId) {
-      return
-    }
-
     isCancelledRef.current = false
     const isCancelled = () => isCancelledRef.current
 
-    void (async () => {
-      const storedGuess = persist
-        ? getStoredDailyGuess(dayKey, clientUserId)
-        : null
-      const storedBonusDrafts = persist
-        ? getStoredBonusDrafts(dayKey, clientUserId)
-        : null
+    clearLegacyStorageKeys()
+    const resetState = createInitialDailySessionState(dayKey)
+    sessionStateRef.current = resetState
+    baseDispatch({ type: 'DAYKEY_CHANGED', dayKey })
 
+    void (async () => {
       try {
         setIsSessionLoading(true)
         setChallengeErrorMessage(null)
 
         const payload = await getDailySessionServerFn({
           data: {
-            clientUserId,
             dayKey,
             overrideIso2,
           },
@@ -109,95 +110,53 @@ export function useDailySession({
           return
         }
 
-        const storedResolvedMainRound =
-          storedGuess?.status === 'resolved'
-            ? {
-                confirmedPoint: storedGuess.confirmedPoint,
-                feedback: storedGuess.feedback,
-              }
-            : null
-
-        dispatch({
+        const storedSession = persist
+          ? getStoredDailySession(dayKey, payload.challenge.targetCountryIso2)
+          : null
+        const bootstrapped = dispatch({
           type: 'BOOTSTRAP_SESSION',
           payload,
-          drafts: storedBonusDrafts
-            ? {
-                capitalGuessDraft: storedBonusDrafts.capitalGuessDraft,
-                capitalPlacementDraft: storedBonusDrafts.capitalPlacementDraft,
-                flagDraft: storedBonusDrafts.flagDraft,
-              }
-            : null,
-          storedResolvedMainRound:
-            payload.mainRound.hasGuessed || !storedResolvedMainRound
-              ? null
-              : storedResolvedMainRound,
+          storedSession,
         })
 
-        if (storedGuess?.status === 'pending') {
-          dispatch({
-            type: 'MAIN_CONFIRM_STARTED',
-            point: storedGuess.confirmedPoint,
-          })
-
-          const recoveredFeedback = await submitGuessServerFn({
-            data: {
-              dayKey,
-              clientUserId,
-              lat: storedGuess.confirmedPoint.lat,
-              lng: storedGuess.confirmedPoint.lng,
-              viewMode,
-              overrideIso2,
-            },
-          })
-
-          dispatch({
-            type: 'MAIN_SUBMIT_SUCCEEDED',
-            point: storedGuess.confirmedPoint,
-            feedback: recoveredFeedback,
-          })
-
-          const refreshedPayload = await getDailySessionServerFn({
-            data: {
-              clientUserId,
-              dayKey,
-              overrideIso2,
-            },
-          })
-
-          if (!isCancelled()) {
-            dispatch({
-              type: 'BOOTSTRAP_SESSION',
-              payload: refreshedPayload,
-            })
-          }
-
-          if (persist) {
-            setStoredDailyGuess({
-              status: 'resolved',
-              clientUserId,
-              dayKey,
-              confirmedPoint: storedGuess.confirmedPoint,
-              feedback: recoveredFeedback,
-            })
-          }
-        } else if (
-          persist &&
-          payload.mainRound.hasGuessed &&
-          payload.mainRound.confirmedPoint &&
-          payload.mainRound.feedback
+        if (
+          bootstrapped.mainRound.status === 'submitting' &&
+          bootstrapped.mainRound.confirmedPoint
         ) {
-          setStoredDailyGuess({
-            status: 'resolved',
-            clientUserId,
-            dayKey,
-            confirmedPoint: payload.mainRound.confirmedPoint,
-            feedback: payload.mainRound.feedback,
-          })
+          const point = bootstrapped.mainRound.confirmedPoint
+
+          try {
+            const recoveredFeedback = await submitGuessServerFn({
+              data: {
+                dayKey,
+                lat: point.lat,
+                lng: point.lng,
+                viewMode,
+                overrideIso2,
+              },
+            })
+
+            if (!isCancelled()) {
+              dispatch({
+                type: 'MAIN_SUBMIT_SUCCEEDED',
+                point,
+                feedback: recoveredFeedback,
+              })
+            }
+          } catch (error) {
+            if (!isCancelled()) {
+              dispatch({
+                type: 'MAIN_SUBMIT_FAILED',
+                point,
+                message: getUserSafeSubmitErrorMessage(error),
+              })
+            }
+          }
         }
       } catch {
         if (!isCancelled()) {
           setChallengeErrorMessage(
-            'The daily session could not be restored. Reload and try again in a moment.',
+            'The daily session could not be loaded. Reload and try again in a moment.',
           )
         }
       } finally {
@@ -210,39 +169,7 @@ export function useDailySession({
     return () => {
       isCancelledRef.current = true
     }
-  }, [clientUserId, dayKey, overrideIso2, persist, resetNonce, viewMode])
-
-  useEffect(() => {
-    if (!persist || !clientUserId) {
-      return
-    }
-
-    const capitalGuessDraft =
-      sessionState.bonusRounds.capitalGuess.status === 'draft'
-        ? sessionState.bonusRounds.capitalGuess.draftAnswer
-        : null
-    const capitalPlacementDraft =
-      sessionState.bonusRounds.capitalPlace.status === 'draft'
-        ? sessionState.bonusRounds.capitalPlace.draftPoint
-        : null
-    const flagDraft =
-      sessionState.bonusRounds.flag.status === 'draft'
-        ? sessionState.bonusRounds.flag.draftAnswerIso2
-        : null
-
-    if (!capitalGuessDraft && !capitalPlacementDraft && !flagDraft) {
-      clearStoredBonusDrafts()
-      return
-    }
-
-    setStoredBonusDrafts({
-      clientUserId,
-      dayKey,
-      capitalGuessDraft: capitalGuessDraft ?? null,
-      capitalPlacementDraft: capitalPlacementDraft ?? null,
-      flagDraft: flagDraft ?? null,
-    })
-  }, [clientUserId, dayKey, persist, sessionState.bonusRounds])
+  }, [dayKey, overrideIso2, persist, resetNonce, viewMode])
 
   function setMainSelectedPoint(point: MapPoint) {
     dispatch({ type: 'MAIN_POINT_SELECTED', point })
@@ -253,33 +180,25 @@ export function useDailySession({
   }
 
   function handleConfirmGuess() {
-    if (sessionState.mainRound.status !== 'ready') {
+    const currentState = sessionStateRef.current
+
+    if (currentState.mainRound.status !== 'ready') {
       return
     }
 
-    const point = sessionState.mainRound.selectedPoint
+    const point = currentState.mainRound.selectedPoint
 
-    if (!point || !clientUserId) {
+    if (!point) {
       return
     }
 
     void (async () => {
       dispatch({ type: 'MAIN_CONFIRM_STARTED', point })
 
-      if (persist) {
-        setStoredDailyGuess({
-          status: 'pending',
-          clientUserId,
-          dayKey,
-          confirmedPoint: point,
-        })
-      }
-
       try {
         const feedback = await submitGuessServerFn({
           data: {
             dayKey,
-            clientUserId,
             lat: point.lat,
             lng: point.lng,
             viewMode,
@@ -288,27 +207,12 @@ export function useDailySession({
         })
 
         dispatch({ type: 'MAIN_SUBMIT_SUCCEEDED', point, feedback })
-
-        await refreshSessionFromServer()
-
-        if (persist) {
-          setStoredDailyGuess({
-            status: 'resolved',
-            clientUserId,
-            dayKey,
-            confirmedPoint: point,
-            feedback,
-          })
-        }
       } catch (error) {
         dispatch({
           type: 'MAIN_SUBMIT_FAILED',
           point,
           message: getUserSafeSubmitErrorMessage(error),
         })
-        if (persist) {
-          clearStoredDailyGuess()
-        }
       }
     })()
   }
@@ -318,7 +222,8 @@ export function useDailySession({
   }
 
   function submitCapitalGuess() {
-    const answerText = sessionState.bonusRounds.capitalGuess.draftAnswer
+    const answerText =
+      sessionStateRef.current.bonusRounds.capitalGuess.draftAnswer
 
     if (!answerText) {
       return
@@ -331,7 +236,6 @@ export function useDailySession({
         const result = await submitCapitalGuessServerFn({
           data: {
             dayKey,
-            clientUserId,
             answerText,
             overrideIso2,
           },
@@ -355,7 +259,6 @@ export function useDailySession({
         const result = await skipCapitalGuessServerFn({
           data: {
             dayKey,
-            clientUserId,
             overrideIso2,
           },
         })
@@ -379,7 +282,7 @@ export function useDailySession({
   }
 
   function submitCapitalPlacement() {
-    const point = sessionState.bonusRounds.capitalPlace.draftPoint
+    const point = sessionStateRef.current.bonusRounds.capitalPlace.draftPoint
 
     if (!point) {
       return
@@ -392,15 +295,16 @@ export function useDailySession({
         const result = await submitCapitalPlacementServerFn({
           data: {
             dayKey,
-            clientUserId,
             lat: point.lat,
             lng: point.lng,
             overrideIso2,
           },
         })
 
-        dispatch({ type: 'CAPITAL_PLACEMENT_RESOLVE_SUCCEEDED', payload: result })
-        await refreshSessionFromServer()
+        dispatch({
+          type: 'CAPITAL_PLACEMENT_RESOLVE_SUCCEEDED',
+          payload: result,
+        })
       } catch (error) {
         dispatch({
           type: 'CAPITAL_PLACEMENT_SUBMIT_FAILED',
@@ -418,13 +322,14 @@ export function useDailySession({
         const result = await skipCapitalPlacementServerFn({
           data: {
             dayKey,
-            clientUserId,
             overrideIso2,
           },
         })
 
-        dispatch({ type: 'CAPITAL_PLACEMENT_RESOLVE_SUCCEEDED', payload: result })
-        await refreshSessionFromServer()
+        dispatch({
+          type: 'CAPITAL_PLACEMENT_RESOLVE_SUCCEEDED',
+          payload: result,
+        })
       } catch (error) {
         dispatch({
           type: 'CAPITAL_PLACEMENT_SUBMIT_FAILED',
@@ -439,7 +344,7 @@ export function useDailySession({
   }
 
   function submitFlagAnswer() {
-    const answerIso2 = sessionState.bonusRounds.flag.draftAnswerIso2
+    const answerIso2 = sessionStateRef.current.bonusRounds.flag.draftAnswerIso2
 
     if (!answerIso2) {
       return
@@ -452,7 +357,6 @@ export function useDailySession({
         const result = await submitFlagServerFn({
           data: {
             dayKey,
-            clientUserId,
             answerIso2,
             overrideIso2,
           },
@@ -476,7 +380,6 @@ export function useDailySession({
         const result = await skipFlagServerFn({
           data: {
             dayKey,
-            clientUserId,
             overrideIso2,
           },
         })

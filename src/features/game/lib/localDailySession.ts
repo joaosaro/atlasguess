@@ -88,9 +88,7 @@ function isGeometry(value: unknown): value is CountryGeometry {
     return isPolygon(value.coordinates)
   }
 
-  return (
-    value.type === 'MultiPolygon' && value.coordinates.every(isPolygon)
-  )
+  return value.type === 'MultiPolygon' && value.coordinates.every(isPolygon)
 }
 
 function isFeedback(value: unknown): boolean {
@@ -159,8 +157,12 @@ function hasValidCapitalGuess(value: unknown): boolean {
     return false
   }
 
-  if (value.status === 'draft' || value.status === 'submitting') {
+  if (value.status === 'draft') {
     return typeof value.draftAnswer === 'string'
+  }
+
+  if (value.status === 'submitting') {
+    return true
   }
 
   if (value.status === 'answered') {
@@ -195,8 +197,12 @@ function hasValidCapitalPlace(value: unknown): boolean {
     return false
   }
 
-  if (value.status === 'draft' || value.status === 'submitting') {
+  if (value.status === 'draft') {
     return isPoint(value.draftPoint)
+  }
+
+  if (value.status === 'submitting') {
+    return true
   }
 
   if (value.status === 'answered') {
@@ -232,8 +238,12 @@ function hasValidFlag(value: unknown): boolean {
     return false
   }
 
-  if (value.status === 'draft' || value.status === 'submitting') {
+  if (value.status === 'draft') {
     return typeof value.draftAnswerIso2 === 'string'
+  }
+
+  if (value.status === 'submitting') {
+    return true
   }
 
   if (value.status === 'answered') {

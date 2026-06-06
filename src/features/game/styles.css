@@ -123,33 +123,9 @@
   font-weight: 600;
 }
 
-.preference-consent-card,
-.required-storage-card,
-.preference-consent-copy,
-.preference-consent-actions {
-  display: grid;
-}
-
-.preference-consent-card,
 .required-storage-card {
+  display: grid;
   gap: 0.9rem;
-}
-
-.preference-consent-copy {
-  gap: 0.45rem;
-}
-
-.preference-consent-title {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: #171812;
-}
-
-.preference-consent-actions {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.6rem;
 }
 
 .step-nav-card {
@@ -1091,10 +1067,6 @@
 }
 
 @media (max-width: 760px) {
-  .preference-consent-actions {
-    grid-template-columns: 1fr;
-  }
-
   .step-nav-list {
     justify-content: flex-start;
   }

@@ -3,18 +3,8 @@ import { skipFlag } from './skipFlag'
 import { submitFlag } from './submitFlag'
 
 const mocks = vi.hoisted(() => ({
-  getPersistedBonusRoundResult: vi.fn(),
-  persistBonusRoundResult: vi.fn(),
   getFlagOptions: vi.fn(),
   getDailyChallenge: vi.fn(),
-  getGuessStatus: vi.fn(),
-}))
-
-vi.mock('./bonusRoundPersistence', () => ({
-  getPersistedBonusRoundResult: (...args: unknown[]) =>
-    mocks.getPersistedBonusRoundResult(...args),
-  persistBonusRoundResult: (...args: unknown[]) =>
-    mocks.persistBonusRoundResult(...args),
 }))
 
 vi.mock('./flagOptionsCatalog', () => ({
@@ -25,73 +15,24 @@ vi.mock('./getDailyChallenge', () => ({
   getDailyChallenge: (...args: unknown[]) => mocks.getDailyChallenge(...args),
 }))
 
-vi.mock('./getGuessStatus', () => ({
-  getGuessStatus: (...args: unknown[]) => mocks.getGuessStatus(...args),
-}))
-
-describe('flag round terminal restore', () => {
+describe('stateless flag evaluation', () => {
   beforeEach(() => {
-    mocks.getPersistedBonusRoundResult.mockReset()
-    mocks.persistBonusRoundResult.mockReset()
     mocks.getFlagOptions.mockReset()
     mocks.getDailyChallenge.mockReset()
-    mocks.getGuessStatus.mockReset()
-
     mocks.getDailyChallenge.mockResolvedValue({
       targetCountryIso2: 'PT',
       targetCountryName: 'Portugal',
     })
-    mocks.getGuessStatus.mockResolvedValue({
-      hasGuessed: true,
-      confirmedPoint: { lat: 38.72, lng: -9.13 },
-      feedback: { inside: true },
-    })
-    mocks.getFlagOptions.mockResolvedValue([
-      'PT',
-      'ES',
-      'IT',
-      'FR',
-      'AD',
-      'MC',
-      'SM',
-      'VA',
-    ])
+    mocks.getFlagOptions.mockResolvedValue(['PT', 'ES', 'FR'])
   })
 
-  it('submitFlag returns an existing answered record without re-persisting', async () => {
-    mocks.getPersistedBonusRoundResult
-      .mockResolvedValueOnce({
-        dayKey: '2026-03-25',
-        clientUserId: '550e8400-e29b-41d4-a716-446655440000',
-        roundType: 'capital_place',
-        status: 'answered',
-        answerText: null,
-        guessPoint: { lat: 38.72, lng: -9.13 },
-        actualPoint: { lat: 38.72, lng: -9.13 },
-        distanceKm: 0,
-        accuracyPercent: 100,
-        isCorrect: null,
-      })
-      .mockResolvedValueOnce({
-        dayKey: '2026-03-25',
-        clientUserId: '550e8400-e29b-41d4-a716-446655440000',
-        roundType: 'flag',
-        status: 'answered',
-        answerText: 'ES',
-        guessPoint: null,
-        actualPoint: null,
-        distanceKm: null,
-        accuracyPercent: null,
-        isCorrect: false,
-      })
-
-    const result = await submitFlag({
-      dayKey: '2026-03-25',
-      clientUserId: '550e8400-e29b-41d4-a716-446655440000',
-      answerIso2: 'PT',
-    })
-
-    expect(result).toEqual({
+  it('evaluates an offered flag without prior server-side state', async () => {
+    await expect(
+      submitFlag({
+        dayKey: '2026-06-06',
+        answerIso2: 'ES',
+      }),
+    ).resolves.toEqual({
       status: 'answered',
       result: {
         answerIso2: 'ES',
@@ -99,50 +40,16 @@ describe('flag round terminal restore', () => {
         isCorrect: false,
       },
     })
-    expect(mocks.persistBonusRoundResult).not.toHaveBeenCalled()
-    expect(mocks.getFlagOptions).not.toHaveBeenCalled()
   })
 
-  it('skipFlag returns an existing terminal record without overwriting it', async () => {
-    mocks.getPersistedBonusRoundResult
-      .mockResolvedValueOnce({
-        dayKey: '2026-03-25',
-        clientUserId: '550e8400-e29b-41d4-a716-446655440000',
-        roundType: 'capital_place',
-        status: 'skipped',
-        answerText: null,
-        guessPoint: null,
-        actualPoint: { lat: 38.72, lng: -9.13 },
-        distanceKm: null,
-        accuracyPercent: null,
-        isCorrect: null,
-      })
-      .mockResolvedValueOnce({
-        dayKey: '2026-03-25',
-        clientUserId: '550e8400-e29b-41d4-a716-446655440000',
-        roundType: 'flag',
-        status: 'answered',
-        answerText: 'ES',
-        guessPoint: null,
-        actualPoint: null,
-        distanceKm: null,
-        accuracyPercent: null,
-        isCorrect: false,
-      })
-
-    const result = await skipFlag({
-      dayKey: '2026-03-25',
-      clientUserId: '550e8400-e29b-41d4-a716-446655440000',
-    })
-
-    expect(result).toEqual({
-      status: 'answered',
+  it('returns the canonical flag when skipped', async () => {
+    await expect(skipFlag({ dayKey: '2026-06-06' })).resolves.toEqual({
+      status: 'skipped',
       result: {
-        answerIso2: 'ES',
+        answerIso2: null,
         correctAnswerIso2: 'PT',
-        isCorrect: false,
+        isCorrect: null,
       },
     })
-    expect(mocks.persistBonusRoundResult).not.toHaveBeenCalled()
   })
 })

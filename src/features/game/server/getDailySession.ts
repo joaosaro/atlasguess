@@ -15,10 +15,7 @@ export async function getDailySession(
   const capitalGuessOptions = capitalRecord
     ? await getCapitalGuessOptions(challenge.targetCountryIso2, dayKey)
     : []
-  const flagOptions = await getFlagOptions(
-    challenge.targetCountryIso2,
-    dayKey,
-  )
+  const flagOptions = await getFlagOptions(challenge.targetCountryIso2, dayKey)
 
   return {
     dayKey,

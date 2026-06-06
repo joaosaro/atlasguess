@@ -74,10 +74,6 @@ const mockSession = vi.hoisted(() => ({
 const mockUseDailySession = vi.hoisted(() => vi.fn())
 const mockUseRequiredStorage = vi.hoisted(() => vi.fn())
 
-vi.mock('../hooks/useClientUserId', () => ({
-  useClientUserId: () => 'client-id',
-}))
-
 vi.mock('../hooks/useViewPreference', () => ({
   useViewPreference: () => ({
     viewMode: 'map' as ViewMode,
@@ -228,6 +224,11 @@ describe('GameShell action states', () => {
       screen.getByRole('heading', {
         name: 'AtlasGuess requires browser storage to play',
       }),
+    ).toBeTruthy()
+    expect(
+      screen.getByText(
+        /save today's progress and restore your current session/i,
+      ),
     ).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Lock my guess' })).toBe(null)
   })

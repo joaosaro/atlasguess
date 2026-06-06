@@ -1,10 +1,14 @@
 # AtlasGuess
 
-AtlasGuess is a daily geography game built with TanStack Start, React, TypeScript, Supabase, Leaflet, `react-globe.gl`, and pure CSS.
+AtlasGuess is a daily geography game built with TanStack Start, React,
+TypeScript, Leaflet, `react-globe.gl`, and pure CSS.
 
-## Local development
+## Local Development
+
+Node.js 24 is required. The repository includes `.nvmrc` and `.node-version`.
 
 ```bash
+nvm use
 npm install
 npm run dev
 npm run build
@@ -13,17 +17,10 @@ npm run lint
 npm run typecheck
 ```
 
-## Environment
+No database credentials or application secrets are required.
 
-The server-side Supabase integration expects:
-
-```bash
-SUPABASE_URL=
-SUPABASE_SECRET_KEY=
-```
-
-`SUPABASE_SERVICE_ROLE_KEY` is also supported as a fallback when `SUPABASE_SECRET_KEY` is not set.
-`data/daily-country-schedule.json` ships with a default future schedule window sized to the current country catalog (one entry per country/day). Update entries directly when curating upcoming days.
+`data/daily-country-schedule.json` ships with a future schedule window. Update
+entries directly when curating upcoming `dayKey -> ISO2` assignments.
 
 ## Architecture
 
@@ -37,41 +34,36 @@ src/
       lib/
       server/
       types.ts
-  server/
-    geo/
-    supabase/
-supabase/
-  migrations/
 ```
 
 - Route files stay thin and compose feature entrypoints.
 - Gameplay UI and state live under `src/features/game`.
-- Server-only integrations remain outside the client bundle.
+- TanStack Start server functions generate deterministic content and evaluate
+  answers without retaining player state.
+- Country geometry and canonical answers remain outside the client bundle.
 - Pure CSS only. No Tailwind or component framework.
 
-## Runtime model
+## Runtime Model
 
-- The current browser is client-authoritative for whether it has already guessed today.
-- `localStorage` stores the stable browser id, the preferred view mode, and the local daily guess state.
-- Supabase stores submitted guesses and anonymized country-level analytics fields such as `ip_country`.
-- Daily rollover happens at local midnight in the player’s local time zone.
+- The current browser is authoritative for daily progress.
+- `atlasguess:dailySession:v2` restores the complete current local-day session.
+- View mode and locale preferences are also stored in `localStorage`.
+- The application does not generate or transmit a stable player identifier.
+- Gameplay evaluation requests are processed transiently and are not written to
+  an AtlasGuess database.
+- Daily rollover happens at local midnight in the player's local time zone.
+- Clearing browser storage or changing devices permits another attempt.
 
-## Privacy and data handling
-
-- No authentication in MVP.
-- No raw IP storage.
-- `ip_country` is derived server-side from Vercel headers and stored only as anonymized country metadata.
-- The MVP does not rely on cookies for gameplay state; the browser stores local game state in `localStorage`.
-
-## Deployment notes
+## Deployment
 
 - Vercel is the intended deployment target.
-- Supabase service credentials must remain server-only.
-- Apply the SQL migrations in `supabase/migrations/` before expecting production persistence to work.
+- Use the Node.js 24 runtime.
+- No Supabase project, SQL migrations, or database environment variables are
+  required.
+- Keep the Natural Earth data and daily schedule bundled with the server build.
 
-## Related docs
+## Related Docs
 
 - `docs/current-architecture.md`
-- `docs/architecture-refactor-plan.md`
-- `docs/post-redesign-plan.md`
 - `docs/release-readiness.md`
+- `docs/superpowers/specs/2026-06-06-stateless-local-session-design.md`

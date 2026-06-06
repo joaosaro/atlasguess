@@ -31,15 +31,6 @@ function renderLocaleHarness() {
 describe('useLocalePreference', () => {
   beforeEach(() => {
     window.localStorage.clear()
-    window.localStorage.setItem(
-      STORAGE_KEYS.consentPreferences,
-      JSON.stringify({
-        preferences: null,
-        analytics: null,
-        marketing: null,
-        updatedAt: new Date(0).toISOString(),
-      }),
-    )
     Object.defineProperty(window.navigator, 'language', {
       configurable: true,
       value: 'en-US',

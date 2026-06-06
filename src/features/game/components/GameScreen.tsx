@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher'
-import { useClientUserId } from '../hooks/useClientUserId'
 import { useDailySession } from '../hooks/useDailySession'
 import { useViewPreference } from '../hooks/useViewPreference'
 import { loadGlobeModule, loadLeafletModule } from '../lib/rendererModules'
@@ -15,7 +14,6 @@ import { FlagChallengeCard } from './FlagChallengeCard'
 import { GamePrompt } from './GamePrompt'
 import { InteractionViewport } from './InteractionViewport'
 import { MainRoundSummary } from './MainRoundSummary'
-import { PreferenceConsentPrompt } from './PreferenceConsentPrompt'
 import { RendererSwitcher } from './RendererSwitcher'
 import { ViewToggle } from './ViewToggle'
 
@@ -69,14 +67,7 @@ export function GameScreen({
   const [pendingScrollTarget, setPendingScrollTarget] = useState<
     'panel' | 'map' | null
   >(null)
-  const clientUserId = useClientUserId({ persist, resetNonce })
-  const {
-    viewMode,
-    setViewMode,
-    needsPreferenceConsent,
-    acceptPreferenceStorage,
-    declinePreferenceStorage,
-  } = useViewPreference({ persist })
+  const { viewMode, setViewMode } = useViewPreference({ persist })
   const {
     dayKey,
     session,
@@ -104,7 +95,6 @@ export function GameScreen({
     submitFlagAnswer,
     skipFlag,
   } = useDailySession({
-    clientUserId,
     viewMode,
     persist,
     overrideIso2,
@@ -351,12 +341,6 @@ export function GameScreen({
       />
 
       <section className="play-layout">
-        {needsPreferenceConsent ? (
-          <PreferenceConsentPrompt
-            onAccept={acceptPreferenceStorage}
-            onDecline={declinePreferenceStorage}
-          />
-        ) : null}
         {!showBonusRecap ? (
           <div className="play-stage" id="play-stage">
             {showCapitalPlacementViewport ? (
@@ -519,13 +503,11 @@ export function GameScreen({
                     onSubmit={submitFlagAnswer}
                     onSkip={skipFlag}
                     resolvedActionLabel={
-                      !showBonusRecap &&
                       session.phase === 'revealed-bonus-complete'
                         ? t('Recap the results')
                         : undefined
                     }
                     onResolvedAction={
-                      !showBonusRecap &&
                       session.phase === 'revealed-bonus-complete'
                         ? () => setShowBonusRecap(true)
                         : null

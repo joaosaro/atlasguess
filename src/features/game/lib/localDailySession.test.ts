@@ -115,6 +115,38 @@ describe('local daily session storage', () => {
     expect(setStoredDailySession(createStoredState())).toBe(false)
   })
 
+  it('round trips bonus skip submissions without draft answers', () => {
+    const state = createStoredState()
+    state.bonusRounds.capitalGuess = {
+      status: 'submitting',
+      options: ['Lisbon', 'Madrid'],
+      draftAnswer: null,
+      answer: null,
+      isCorrect: null,
+      correctAnswer: null,
+    }
+    state.bonusRounds.capitalPlace = {
+      status: 'locked',
+      draftPoint: null,
+      guessPoint: null,
+      actualPoint: null,
+      distanceKm: null,
+      accuracyPercent: null,
+    }
+    state.bonusRounds.flag = {
+      status: 'locked',
+      options: ['PT', 'ES'],
+      draftAnswerIso2: null,
+      answerIso2: null,
+      correctAnswerIso2: null,
+      isCorrect: null,
+    }
+    state.ui.activeStep = 'capital-guess'
+
+    expect(setStoredDailySession(state)).toBe(true)
+    expect(getStoredDailySession('2026-06-06', 'PT')).toEqual(state)
+  })
+
   it('removes legacy gameplay and consent keys without clearing preferences', () => {
     window.localStorage.setItem('atlasguess:clientUserId', 'legacy-user')
     window.localStorage.setItem('atlasguess:dailyGuess', 'legacy-guess')

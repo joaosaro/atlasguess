@@ -78,7 +78,7 @@ describe('dailySessionReducer', () => {
     const state = dailySessionReducer(
       createInitialDailySessionState('2026-03-20'),
       {
-      type: 'BOOTSTRAP_SESSION',
+        type: 'BOOTSTRAP_SESSION',
         payload: bootstrapPayload,
         storedSession,
       },

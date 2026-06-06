@@ -23,7 +23,10 @@ type DailySessionAction =
   | { type: 'CAPITAL_GUESS_DRAFT_SELECTED'; answer: string }
   | { type: 'CAPITAL_GUESS_SUBMIT_STARTED' }
   | { type: 'CAPITAL_GUESS_SUBMIT_FAILED'; message: string | null }
-  | { type: 'CAPITAL_GUESS_RESOLVE_SUCCEEDED'; payload: CapitalGuessMutationResult }
+  | {
+      type: 'CAPITAL_GUESS_RESOLVE_SUCCEEDED'
+      payload: CapitalGuessMutationResult
+    }
   | { type: 'CAPITAL_PLACEMENT_DRAFT_SELECTED'; point: MapPoint }
   | { type: 'CAPITAL_PLACEMENT_DRAFT_RESET' }
   | { type: 'CAPITAL_PLACEMENT_SUBMIT_STARTED' }
@@ -85,7 +88,9 @@ function createEmptyState(dayKey: string): DailySessionState {
   }
 }
 
-export function createInitialDailySessionState(dayKey: string): DailySessionState {
+export function createInitialDailySessionState(
+  dayKey: string,
+): DailySessionState {
   return createEmptyState(dayKey)
 }
 
@@ -121,7 +126,8 @@ function normalizeState(state: DailySessionState): DailySessionState {
   }
 
   if (capitalGuess.status === 'locked') {
-    capitalGuess.status = capitalGuess.options.length > 0 ? 'available' : 'locked'
+    capitalGuess.status =
+      capitalGuess.options.length > 0 ? 'available' : 'locked'
   }
 
   if (
@@ -135,19 +141,13 @@ function normalizeState(state: DailySessionState): DailySessionState {
     capitalPlace.status = 'locked'
   }
 
-  if (
-    capitalGuess.status === 'answered' ||
-    capitalGuess.status === 'skipped'
-  ) {
+  if (capitalGuess.status === 'answered' || capitalGuess.status === 'skipped') {
     if (capitalPlace.status === 'locked') {
       capitalPlace.status = 'available'
     }
   }
 
-  if (
-    capitalPlace.status === 'answered' ||
-    capitalPlace.status === 'skipped'
-  ) {
+  if (capitalPlace.status === 'answered' || capitalPlace.status === 'skipped') {
     if (flag.status === 'locked') {
       flag.status = flag.options.length > 0 ? 'available' : 'locked'
     }
@@ -162,10 +162,7 @@ function normalizeState(state: DailySessionState): DailySessionState {
     capitalGuess.status = 'draft'
   }
 
-  if (
-    capitalPlace.status === 'available' &&
-    capitalPlace.draftPoint !== null
-  ) {
+  if (capitalPlace.status === 'available' && capitalPlace.draftPoint !== null) {
     capitalPlace.status = 'draft'
   }
 
@@ -252,9 +249,7 @@ function buildStateFromPayload(
 
   if (restored.bonusRounds.flag.status === 'submitting') {
     restored.bonusRounds.flag.status =
-      restored.bonusRounds.flag.draftAnswerIso2 === null
-        ? 'available'
-        : 'draft'
+      restored.bonusRounds.flag.draftAnswerIso2 === null ? 'available' : 'draft'
   }
 
   return normalizeState(restored)
@@ -368,7 +363,9 @@ export function dailySessionReducer(
           ...state.bonusRounds,
           capitalGuess: {
             ...state.bonusRounds.capitalGuess,
-            status: state.bonusRounds.capitalGuess.draftAnswer ? 'draft' : 'available',
+            status: state.bonusRounds.capitalGuess.draftAnswer
+              ? 'draft'
+              : 'available',
           },
         },
         ui: {
@@ -437,7 +434,9 @@ export function dailySessionReducer(
           ...state.bonusRounds,
           capitalPlace: {
             ...state.bonusRounds.capitalPlace,
-            status: state.bonusRounds.capitalPlace.draftPoint ? 'draft' : 'available',
+            status: state.bonusRounds.capitalPlace.draftPoint
+              ? 'draft'
+              : 'available',
           },
         },
         ui: {
@@ -495,7 +494,9 @@ export function dailySessionReducer(
           ...state.bonusRounds,
           flag: {
             ...state.bonusRounds.flag,
-            status: state.bonusRounds.flag.draftAnswerIso2 ? 'draft' : 'available',
+            status: state.bonusRounds.flag.draftAnswerIso2
+              ? 'draft'
+              : 'available',
           },
         },
         ui: {

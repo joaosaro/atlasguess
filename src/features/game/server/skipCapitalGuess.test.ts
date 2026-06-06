@@ -1,19 +1,9 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { skipCapitalGuess } from './skipCapitalGuess'
 
 const mocks = vi.hoisted(() => ({
-  getPersistedBonusRoundResult: vi.fn(),
-  persistBonusRoundResult: vi.fn(),
   getCapitalRecordByCountryIso2: vi.fn(),
   getDailyChallenge: vi.fn(),
-  getGuessStatus: vi.fn(),
-}))
-
-vi.mock('./bonusRoundPersistence', () => ({
-  getPersistedBonusRoundResult: (...args: unknown[]) =>
-    mocks.getPersistedBonusRoundResult(...args),
-  persistBonusRoundResult: (...args: unknown[]) =>
-    mocks.persistBonusRoundResult(...args),
 }))
 
 vi.mock('./capitalCatalog', () => ({
@@ -25,18 +15,8 @@ vi.mock('./getDailyChallenge', () => ({
   getDailyChallenge: (...args: unknown[]) => mocks.getDailyChallenge(...args),
 }))
 
-vi.mock('./getGuessStatus', () => ({
-  getGuessStatus: (...args: unknown[]) => mocks.getGuessStatus(...args),
-}))
-
 describe('skipCapitalGuess', () => {
   beforeEach(() => {
-    mocks.getPersistedBonusRoundResult.mockReset()
-    mocks.persistBonusRoundResult.mockReset()
-    mocks.getCapitalRecordByCountryIso2.mockReset()
-    mocks.getDailyChallenge.mockReset()
-    mocks.getGuessStatus.mockReset()
-
     mocks.getCapitalRecordByCountryIso2.mockReturnValue({
       capitalName: 'Lisbon',
       capitalLat: 38.7223,
@@ -46,64 +26,10 @@ describe('skipCapitalGuess', () => {
       targetCountryIso2: 'PT',
       targetCountryName: 'Portugal',
     })
-    mocks.getGuessStatus.mockResolvedValue({
-      hasGuessed: true,
-      confirmedPoint: { lat: 38.72, lng: -9.13 },
-      feedback: { inside: true },
-    })
   })
 
-  it('returns canonical answered status when a terminal record already exists', async () => {
-    mocks.getPersistedBonusRoundResult.mockResolvedValueOnce({
-      dayKey: '2026-03-20',
-      clientUserId: '550e8400-e29b-41d4-a716-446655440000',
-      roundType: 'capital_guess',
-      status: 'answered',
-      answerText: 'Porto',
-      guessPoint: null,
-      actualPoint: null,
-      distanceKm: null,
-      accuracyPercent: null,
-      isCorrect: false,
-    })
-
-    const result = await skipCapitalGuess({
-      dayKey: '2026-03-20',
-      clientUserId: '550e8400-e29b-41d4-a716-446655440000',
-    })
-
-    expect(result).toEqual({
-      status: 'answered',
-      result: {
-        answer: 'Porto',
-        isCorrect: false,
-        correctAnswer: 'Lisbon',
-      },
-    })
-  })
-
-  it('returns skipped status after persisting a skip record', async () => {
-    mocks.getPersistedBonusRoundResult
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce({
-        dayKey: '2026-03-20',
-        clientUserId: '550e8400-e29b-41d4-a716-446655440000',
-        roundType: 'capital_guess',
-        status: 'skipped',
-        answerText: null,
-        guessPoint: null,
-        actualPoint: null,
-        distanceKm: null,
-        accuracyPercent: null,
-        isCorrect: null,
-      })
-
-    const result = await skipCapitalGuess({
-      dayKey: '2026-03-20',
-      clientUserId: '550e8400-e29b-41d4-a716-446655440000',
-    })
-
-    expect(result).toEqual({
+  it('returns the canonical capital without retaining a skip record', async () => {
+    await expect(skipCapitalGuess({ dayKey: '2026-06-06' })).resolves.toEqual({
       status: 'skipped',
       result: {
         answer: null,
