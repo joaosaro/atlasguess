@@ -1,9 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import {
-  LegalPageLayout,
-  LegalSection,
-} from '../components/LegalPageLayout'
+import { LegalPageLayout, LegalSection } from '../components/LegalPageLayout'
 import { buildCanonicalLink, buildSocialMetadata } from '../lib/metadata'
 import { SITE_NAME } from '../lib/siteConfig'
 import { useLocalizedPageMetadata } from '../lib/useLocalizedPageMetadata'
@@ -46,7 +43,7 @@ function Terms() {
       <LegalSection title="Daily gameplay rules">
         <p className="panel-copy">
           {t(
-            'AtlasGuess is built around one primary country guess per day key and client identifier. Once a daily result is submitted, it is locked for that day. Follow-up bonus rounds, if offered, do not change the main daily result.',
+            'AtlasGuess is built around one primary country guess per local day. Once a result is submitted, it is locked in the current browser for that day. Clearing browser storage or changing devices resets that local lock. Follow-up bonus rounds do not change the main daily result.',
           )}
         </p>
       </LegalSection>
@@ -54,7 +51,7 @@ function Terms() {
       <LegalSection title="Fair use and abuse restrictions">
         <p className="panel-copy">
           {t(
-            'You may not use bots, scraping, automation, reverse-engineered request flows, or other abusive methods to interfere with gameplay, bypass one-guess-per-day limits, harm the service, or distort product analytics. AtlasGuess may limit, reject, or block abusive traffic to protect the game and its infrastructure.',
+            'You may not use bots, scraping, automation, reverse-engineered request flows, or other abusive methods to interfere with or harm the service. AtlasGuess may limit, reject, or block abusive traffic to protect the game and its infrastructure.',
           )}
         </p>
       </LegalSection>
