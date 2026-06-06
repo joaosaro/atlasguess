@@ -1,4 +1,8 @@
-import type { DailySessionPayload, GuessFeedback } from '../types'
+import type {
+  DailySessionPayload,
+  DailySessionState,
+  GuessFeedback,
+} from '../types'
 import {
   createInitialDailySessionState,
   dailySessionReducer,
@@ -23,72 +27,87 @@ const feedback: GuessFeedback = {
   },
 }
 
-const revealedPayload: DailySessionPayload = {
+const bootstrapPayload: DailySessionPayload = {
   dayKey: '2026-03-20',
   challenge: {
     targetCountryIso2: 'ES',
     targetCountryName: 'Spain',
   },
-  mainRound: {
-    hasGuessed: true,
-    confirmedPoint: { lat: 38.72, lng: -9.13 },
-    feedback,
-  },
   bonusRounds: {
     capitalGuess: {
-      status: 'available',
       options: ['Madrid', 'Barcelona', 'Seville', 'Lisbon', 'Paris'],
-      result: null,
-    },
-    capitalPlace: {
-      status: 'locked',
-      result: null,
     },
     flag: {
-      status: 'locked',
       options: ['ES', 'PT', 'IT', 'FR', 'AD', 'MC', 'SM', 'VA'],
-      result: null,
     },
   },
 }
 
-describe('dailySessionReducer', () => {
-  it('keeps capital placement locked when capital guess is only a draft', () => {
-    const state = dailySessionReducer(createInitialDailySessionState('2026-03-20'), {
+function createRevealedState(): DailySessionState {
+  let state = dailySessionReducer(
+    createInitialDailySessionState('2026-03-20'),
+    {
       type: 'BOOTSTRAP_SESSION',
-      payload: revealedPayload,
-      drafts: {
-        capitalGuessDraft: 'Madrid',
-        capitalPlacementDraft: null,
-        flagDraft: null,
-      },
+      payload: bootstrapPayload,
+      storedSession: null,
+    },
+  )
+
+  state = dailySessionReducer(state, {
+    type: 'MAIN_CONFIRM_STARTED',
+    point: { lat: 38.72, lng: -9.13 },
+  })
+
+  return dailySessionReducer(state, {
+    type: 'MAIN_SUBMIT_SUCCEEDED',
+    point: { lat: 38.72, lng: -9.13 },
+    feedback,
+  })
+}
+
+describe('dailySessionReducer', () => {
+  it('restores local progression and refreshes deterministic options', () => {
+    let storedSession = createRevealedState()
+    storedSession = dailySessionReducer(storedSession, {
+      type: 'CAPITAL_GUESS_DRAFT_SELECTED',
+      answer: 'Madrid',
     })
+    storedSession.bonusRounds.capitalGuess.options = ['stale']
+    storedSession.bonusRounds.flag.options = ['stale']
+
+    const state = dailySessionReducer(
+      createInitialDailySessionState('2026-03-20'),
+      {
+      type: 'BOOTSTRAP_SESSION',
+        payload: bootstrapPayload,
+        storedSession,
+      },
+    )
 
     expect(state.bonusRounds.capitalGuess.status).toBe('draft')
+    expect(state.bonusRounds.capitalGuess.options).toEqual(
+      bootstrapPayload.bonusRounds.capitalGuess.options,
+    )
+    expect(state.bonusRounds.flag.options).toEqual(
+      bootstrapPayload.bonusRounds.flag.options,
+    )
     expect(state.bonusRounds.capitalPlace.status).toBe('locked')
     expect(state.bonusRounds.flag.status).toBe('locked')
     expect(state.ui.activeStep).toBe('capital-guess')
   })
 
   it('unlocks flag after capital placement resolves but keeps the active step on place it', () => {
-    let state = dailySessionReducer(createInitialDailySessionState('2026-03-20'), {
-      type: 'BOOTSTRAP_SESSION',
+    let state = createRevealedState()
+    state = dailySessionReducer(state, {
+      type: 'CAPITAL_GUESS_RESOLVE_SUCCEEDED',
       payload: {
-        ...revealedPayload,
-        bonusRounds: {
-          ...revealedPayload.bonusRounds,
-          capitalGuess: {
-            status: 'answered',
-            options: ['Madrid', 'Barcelona', 'Seville', 'Lisbon', 'Paris'],
-            result: {
-              answer: 'Madrid',
-              isCorrect: true,
-              correctAnswer: 'Madrid',
-            },
-          },
+        status: 'answered',
+        result: {
+          answer: 'Madrid',
+          isCorrect: true,
+          correctAnswer: 'Madrid',
         },
       },
-      drafts: null,
     })
 
     expect(state.bonusRounds.capitalPlace.status).toBe('available')
@@ -111,11 +130,7 @@ describe('dailySessionReducer', () => {
   })
 
   it('resets previous bonus progression on day rollover', () => {
-    let state = dailySessionReducer(createInitialDailySessionState('2026-03-20'), {
-      type: 'BOOTSTRAP_SESSION',
-      payload: revealedPayload,
-      drafts: null,
-    })
+    let state = createRevealedState()
 
     state = dailySessionReducer(state, {
       type: 'CAPITAL_GUESS_RESOLVE_SUCCEEDED',
@@ -143,38 +158,29 @@ describe('dailySessionReducer', () => {
   })
 
   it('restores the flag step from submitting to draft when submission fails', () => {
-    let state = dailySessionReducer(createInitialDailySessionState('2026-03-20'), {
-      type: 'BOOTSTRAP_SESSION',
+    let state = createRevealedState()
+    state = dailySessionReducer(state, {
+      type: 'CAPITAL_GUESS_RESOLVE_SUCCEEDED',
       payload: {
-        ...revealedPayload,
-        bonusRounds: {
-          ...revealedPayload.bonusRounds,
-          capitalGuess: {
-            status: 'answered',
-            options: ['Madrid', 'Barcelona', 'Seville', 'Lisbon', 'Paris'],
-            result: {
-              answer: 'Madrid',
-              isCorrect: true,
-              correctAnswer: 'Madrid',
-            },
-          },
-          capitalPlace: {
-            status: 'answered',
-            result: {
-              guessPoint: { lat: 40.4, lng: -3.7 },
-              actualPoint: { lat: 40.4, lng: -3.7 },
-              distanceKm: 0,
-              accuracyPercent: 100,
-            },
-          },
-          flag: {
-            status: 'available',
-            options: ['ES', 'PT', 'IT', 'FR', 'AD', 'MC', 'SM', 'VA'],
-            result: null,
-          },
+        status: 'answered',
+        result: {
+          answer: 'Madrid',
+          isCorrect: true,
+          correctAnswer: 'Madrid',
         },
       },
-      drafts: null,
+    })
+    state = dailySessionReducer(state, {
+      type: 'CAPITAL_PLACEMENT_RESOLVE_SUCCEEDED',
+      payload: {
+        status: 'answered',
+        result: {
+          guessPoint: { lat: 40.4, lng: -3.7 },
+          actualPoint: { lat: 40.4, lng: -3.7 },
+          distanceKm: 0,
+          accuracyPercent: 100,
+        },
+      },
     })
 
     state = dailySessionReducer(state, {
