@@ -91,25 +91,12 @@ export interface DailySessionPayload {
     targetCountryIso2: string
     targetCountryName: string
   }
-  mainRound: {
-    hasGuessed: boolean
-    confirmedPoint: MapPoint | null
-    feedback: GuessFeedback | null
-  }
   bonusRounds: {
     capitalGuess: {
-      status: 'locked' | 'available' | 'answered' | 'skipped'
-      options: string[] | null
-      result: CapitalGuessResult | null
-    }
-    capitalPlace: {
-      status: 'locked' | 'available' | 'answered' | 'skipped'
-      result: CapitalPlacementResult | null
+      options: string[]
     }
     flag: {
-      status: 'locked' | 'available' | 'answered' | 'skipped'
-      options: string[] | null
-      result: FlagResult | null
+      options: string[]
     }
   }
 }

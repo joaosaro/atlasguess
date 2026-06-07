@@ -5,14 +5,17 @@ export function RequiredStorageNotice() {
   const { t } = useTranslation()
 
   return (
-    <Card className="required-storage-card" aria-labelledby="required-storage-title">
+    <Card
+      className="required-storage-card"
+      aria-labelledby="required-storage-title"
+    >
       <p className="panel-kicker">{t('Storage Required')}</p>
       <h2 id="required-storage-title" className="panel-heading">
         {t('AtlasGuess requires browser storage to play')}
       </h2>
       <p className="panel-copy">
         {t(
-          'This game needs essential local browser storage to generate a stable player identifier, enforce one guess per day, and restore your current session after a reload.',
+          "This game needs local browser storage to save today's progress and restore your current session after a reload. That progress stays on this device.",
         )}
       </p>
       <p className="panel-copy">

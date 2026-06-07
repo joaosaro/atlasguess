@@ -41,7 +41,7 @@ describe('CapitalPlacementCard', () => {
         }}
         onSubmit={vi.fn()}
         onSkip={vi.fn()}
-        resolvedActionLabel="Jump to step 4"
+        resolvedActionLabel="Continue to Flag"
         onResolvedAction={onResolvedAction}
       />,
     )
@@ -50,7 +50,7 @@ describe('CapitalPlacementCard', () => {
       screen.queryByRole('button', { name: 'Submit placement' }),
     ).toBeNull()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Jump to step 4' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to Flag' }))
 
     expect(onResolvedAction).toHaveBeenCalledTimes(1)
   })

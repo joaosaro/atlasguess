@@ -223,12 +223,16 @@ const pl = {
   'All four results': 'Wszystkie cztery wyniki',
   'Choose one flag, then submit.':
     'Wybierz jedną flagę, a potem wyślij odpowiedź.',
+  'Continue to Capital': 'Przejdź do Stolicy',
+  'Continue to Flag': 'Przejdź do Flagi',
+  'Continue to Place It': 'Przejdź do Lokalizacji',
   'Correct flag': 'Poprawna flaga',
   'Correct. You picked the right flag.': 'Dobrze. Wybrano poprawną flagę.',
   Flag: 'Flaga',
   'Flag challenge': 'Wyzwanie z flagą',
   'Which flag belongs to {{country}}?': 'Która flaga należy do {{country}}?',
   'Your selection': 'Twój wybór',
+  'View results': 'Zobacz wyniki',
 } satisfies Record<string, string>
 
 export default pl

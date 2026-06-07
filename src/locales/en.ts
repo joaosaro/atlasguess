@@ -46,8 +46,13 @@ const en = {
   'Capital challenge': 'Capital challenge',
   'Cartographic daily challenge': 'Cartographic daily challenge',
   'Challenge day': 'Challenge day',
-  'Choose one capital, then submit.': 'Choose one capital, then submit.',
-  'Choose one flag, then submit.': 'Choose one flag, then submit.',
+  'Choose one capital, then submit.':
+    'Choose one capital, then submit.',
+  'Choose one flag, then submit.':
+    'Choose one flag, then submit.',
+  'Continue to Capital': 'Continue to Capital',
+  'Continue to Flag': 'Continue to Flag',
+  'Continue to Place It': 'Continue to Place It',
   Close: 'Close',
   'Click {{step}} in the step bar to continue.':
     'Click {{step}} in the step bar to continue.',
@@ -181,8 +186,11 @@ const en = {
   'Use the contact address above for privacy requests, accessibility issues, abuse reports, or support questions related to the current MVP. Because AtlasGuess does not use accounts, requests should include as much detail as possible about the browser or day involved.':
     'Use the contact address above for privacy requests, accessibility issues, abuse reports, or support questions related to the current MVP. Because AtlasGuess does not use accounts, requests should include as much detail as possible about the browser or day involved.',
   Verdict: 'Verdict',
-  'What is the capital of {{country}}?': 'What is the capital of {{country}}?',
-  'Which flag belongs to {{country}}?': 'Which flag belongs to {{country}}?',
+  'View results': 'View results',
+  'What is the capital of {{country}}?':
+    'What is the capital of {{country}}?',
+  'Which flag belongs to {{country}}?':
+    'Which flag belongs to {{country}}?',
   'Where is {{country}}?': 'Where is {{country}}?',
   Wrong: 'Wrong',
   'Your selection': 'Your selection',

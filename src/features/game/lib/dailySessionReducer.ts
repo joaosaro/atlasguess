@@ -8,22 +8,12 @@ import type {
   MapPoint,
 } from '../types'
 
-interface StoredResolvedMainRound {
-  confirmedPoint: MapPoint
-  feedback: GuessFeedback
-}
-
 type DailySessionAction =
   | { type: 'DAYKEY_CHANGED'; dayKey: string }
   | {
       type: 'BOOTSTRAP_SESSION'
       payload: DailySessionPayload
-      drafts?: {
-        capitalGuessDraft: string | null
-        capitalPlacementDraft: MapPoint | null
-        flagDraft: string | null
-      } | null
-      storedResolvedMainRound?: StoredResolvedMainRound | null
+      storedSession?: DailySessionState | null
     }
   | { type: 'MAIN_POINT_SELECTED'; point: MapPoint }
   | { type: 'MAIN_POINT_RESET' }
@@ -33,7 +23,10 @@ type DailySessionAction =
   | { type: 'CAPITAL_GUESS_DRAFT_SELECTED'; answer: string }
   | { type: 'CAPITAL_GUESS_SUBMIT_STARTED' }
   | { type: 'CAPITAL_GUESS_SUBMIT_FAILED'; message: string | null }
-  | { type: 'CAPITAL_GUESS_RESOLVE_SUCCEEDED'; payload: CapitalGuessMutationResult }
+  | {
+      type: 'CAPITAL_GUESS_RESOLVE_SUCCEEDED'
+      payload: CapitalGuessMutationResult
+    }
   | { type: 'CAPITAL_PLACEMENT_DRAFT_SELECTED'; point: MapPoint }
   | { type: 'CAPITAL_PLACEMENT_DRAFT_RESET' }
   | { type: 'CAPITAL_PLACEMENT_SUBMIT_STARTED' }
@@ -95,7 +88,9 @@ function createEmptyState(dayKey: string): DailySessionState {
   }
 }
 
-export function createInitialDailySessionState(dayKey: string): DailySessionState {
+export function createInitialDailySessionState(
+  dayKey: string,
+): DailySessionState {
   return createEmptyState(dayKey)
 }
 
@@ -131,7 +126,8 @@ function normalizeState(state: DailySessionState): DailySessionState {
   }
 
   if (capitalGuess.status === 'locked') {
-    capitalGuess.status = capitalGuess.options.length > 0 ? 'available' : 'locked'
+    capitalGuess.status =
+      capitalGuess.options.length > 0 ? 'available' : 'locked'
   }
 
   if (
@@ -145,19 +141,13 @@ function normalizeState(state: DailySessionState): DailySessionState {
     capitalPlace.status = 'locked'
   }
 
-  if (
-    capitalGuess.status === 'answered' ||
-    capitalGuess.status === 'skipped'
-  ) {
+  if (capitalGuess.status === 'answered' || capitalGuess.status === 'skipped') {
     if (capitalPlace.status === 'locked') {
       capitalPlace.status = 'available'
     }
   }
 
-  if (
-    capitalPlace.status === 'answered' ||
-    capitalPlace.status === 'skipped'
-  ) {
+  if (capitalPlace.status === 'answered' || capitalPlace.status === 'skipped') {
     if (flag.status === 'locked') {
       flag.status = flag.options.length > 0 ? 'available' : 'locked'
     }
@@ -172,10 +162,7 @@ function normalizeState(state: DailySessionState): DailySessionState {
     capitalGuess.status = 'draft'
   }
 
-  if (
-    capitalPlace.status === 'available' &&
-    capitalPlace.draftPoint !== null
-  ) {
+  if (capitalPlace.status === 'available' && capitalPlace.draftPoint !== null) {
     capitalPlace.status = 'draft'
   }
 
@@ -219,79 +206,53 @@ function normalizeState(state: DailySessionState): DailySessionState {
 
 function buildStateFromPayload(
   payload: DailySessionPayload,
-  drafts?: {
-    capitalGuessDraft: string | null
-    capitalPlacementDraft: MapPoint | null
-    flagDraft: string | null
-  } | null,
-  storedResolvedMainRound?: StoredResolvedMainRound | null,
+  storedSession?: DailySessionState | null,
 ): DailySessionState {
-  const resolvedMainRound =
-    payload.mainRound.hasGuessed &&
-    payload.mainRound.confirmedPoint &&
-    payload.mainRound.feedback
-      ? {
-          confirmedPoint: payload.mainRound.confirmedPoint,
-          feedback: payload.mainRound.feedback,
-        }
-      : storedResolvedMainRound
+  const canRestore =
+    storedSession?.dayKey === payload.dayKey &&
+    storedSession.challenge.targetCountryIso2 ===
+      payload.challenge.targetCountryIso2
+  const restored = canRestore
+    ? {
+        ...storedSession,
+        challenge: { ...storedSession.challenge },
+        mainRound: { ...storedSession.mainRound },
+        bonusRounds: {
+          capitalGuess: { ...storedSession.bonusRounds.capitalGuess },
+          capitalPlace: { ...storedSession.bonusRounds.capitalPlace },
+          flag: { ...storedSession.bonusRounds.flag },
+        },
+        ui: { ...storedSession.ui, errorMessage: null },
+      }
+    : createEmptyState(payload.dayKey)
 
-  return normalizeState({
-    dayKey: payload.dayKey,
-    phase: 'booting',
-    challenge: {
-      targetCountryIso2: payload.challenge.targetCountryIso2,
-      targetCountryName: payload.challenge.targetCountryName,
-    },
-    mainRound: {
-      status: resolvedMainRound ? 'revealed' : 'ready',
-      selectedPoint: resolvedMainRound?.confirmedPoint ?? null,
-      confirmedPoint: resolvedMainRound?.confirmedPoint ?? null,
-      feedback: resolvedMainRound?.feedback ?? null,
-    },
-    bonusRounds: {
-      capitalGuess: {
-        status: payload.bonusRounds.capitalGuess.status,
-        options: payload.bonusRounds.capitalGuess.options ?? [],
-        draftAnswer:
-          payload.bonusRounds.capitalGuess.status === 'available'
-            ? drafts?.capitalGuessDraft ?? null
-            : null,
-        answer: payload.bonusRounds.capitalGuess.result?.answer ?? null,
-        isCorrect: payload.bonusRounds.capitalGuess.result?.isCorrect ?? null,
-        correctAnswer:
-          payload.bonusRounds.capitalGuess.result?.correctAnswer ?? null,
-      },
-      capitalPlace: {
-        status: payload.bonusRounds.capitalPlace.status,
-        draftPoint:
-          payload.bonusRounds.capitalPlace.status === 'available'
-            ? drafts?.capitalPlacementDraft ?? null
-            : null,
-        guessPoint: payload.bonusRounds.capitalPlace.result?.guessPoint ?? null,
-        actualPoint: payload.bonusRounds.capitalPlace.result?.actualPoint ?? null,
-        distanceKm: payload.bonusRounds.capitalPlace.result?.distanceKm ?? null,
-        accuracyPercent:
-          payload.bonusRounds.capitalPlace.result?.accuracyPercent ?? null,
-      },
-      flag: {
-        status: payload.bonusRounds.flag.status,
-        options: payload.bonusRounds.flag.options ?? [],
-        draftAnswerIso2:
-          payload.bonusRounds.flag.status === 'available'
-            ? drafts?.flagDraft ?? null
-            : null,
-        answerIso2: payload.bonusRounds.flag.result?.answerIso2 ?? null,
-        correctAnswerIso2:
-          payload.bonusRounds.flag.result?.correctAnswerIso2 ?? null,
-        isCorrect: payload.bonusRounds.flag.result?.isCorrect ?? null,
-      },
-    },
-    ui: {
-      activeStep: 'daily-round',
-      errorMessage: null,
-    },
-  })
+  restored.dayKey = payload.dayKey
+  restored.challenge = { ...payload.challenge }
+  restored.bonusRounds.capitalGuess.options = [
+    ...payload.bonusRounds.capitalGuess.options,
+  ]
+  restored.bonusRounds.flag.options = [...payload.bonusRounds.flag.options]
+
+  if (restored.bonusRounds.capitalGuess.status === 'submitting') {
+    restored.bonusRounds.capitalGuess.status =
+      restored.bonusRounds.capitalGuess.draftAnswer === null
+        ? 'available'
+        : 'draft'
+  }
+
+  if (restored.bonusRounds.capitalPlace.status === 'submitting') {
+    restored.bonusRounds.capitalPlace.status =
+      restored.bonusRounds.capitalPlace.draftPoint === null
+        ? 'available'
+        : 'draft'
+  }
+
+  if (restored.bonusRounds.flag.status === 'submitting') {
+    restored.bonusRounds.flag.status =
+      restored.bonusRounds.flag.draftAnswerIso2 === null ? 'available' : 'draft'
+  }
+
+  return normalizeState(restored)
 }
 
 export function dailySessionReducer(
@@ -302,11 +263,7 @@ export function dailySessionReducer(
     case 'DAYKEY_CHANGED':
       return createInitialDailySessionState(action.dayKey)
     case 'BOOTSTRAP_SESSION':
-      return buildStateFromPayload(
-        action.payload,
-        action.drafts,
-        action.storedResolvedMainRound,
-      )
+      return buildStateFromPayload(action.payload, action.storedSession)
     case 'MAIN_POINT_SELECTED':
       if (state.mainRound.status !== 'ready') {
         return state
@@ -406,7 +363,9 @@ export function dailySessionReducer(
           ...state.bonusRounds,
           capitalGuess: {
             ...state.bonusRounds.capitalGuess,
-            status: state.bonusRounds.capitalGuess.draftAnswer ? 'draft' : 'available',
+            status: state.bonusRounds.capitalGuess.draftAnswer
+              ? 'draft'
+              : 'available',
           },
         },
         ui: {
@@ -475,7 +434,9 @@ export function dailySessionReducer(
           ...state.bonusRounds,
           capitalPlace: {
             ...state.bonusRounds.capitalPlace,
-            status: state.bonusRounds.capitalPlace.draftPoint ? 'draft' : 'available',
+            status: state.bonusRounds.capitalPlace.draftPoint
+              ? 'draft'
+              : 'available',
           },
         },
         ui: {
@@ -533,7 +494,9 @@ export function dailySessionReducer(
           ...state.bonusRounds,
           flag: {
             ...state.bonusRounds.flag,
-            status: state.bonusRounds.flag.draftAnswerIso2 ? 'draft' : 'available',
+            status: state.bonusRounds.flag.draftAnswerIso2
+              ? 'draft'
+              : 'available',
           },
         },
         ui: {

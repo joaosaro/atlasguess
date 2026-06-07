@@ -20,6 +20,7 @@ export default [
       'prettier.config.js',
       '.output/**',
       '.worktrees/**',
+      'scripts/**/*.js',
     ],
   },
 ]

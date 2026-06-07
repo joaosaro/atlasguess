@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import {
   SITE_CONTACT_EMAIL,
   SITE_LEGAL_UPDATED_AT,
-  SITE_NAME,
   SITE_OPERATOR_NAME,
 } from '../lib/siteConfig'
 import { LanguageSwitcher } from './LanguageSwitcher'
@@ -57,8 +56,7 @@ export function LegalPageLayout({
           </h2>
           <p className="panel-copy">
             {t(
-              'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and optional language preference, and it stores gameplay results server-side so one daily guess can be enforced.',
-              { siteName: SITE_NAME },
+              "AtlasGuess keeps today's game progress and preferences in local browser storage. Gameplay requests are evaluated without retaining player records or analytics events in an application database.",
             )}
           </p>
         </Card>

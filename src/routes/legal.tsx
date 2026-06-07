@@ -1,9 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import {
-  LegalPageLayout,
-  LegalSection,
-} from '../components/LegalPageLayout'
+import { LegalPageLayout, LegalSection } from '../components/LegalPageLayout'
 import { buildCanonicalLink, buildSocialMetadata } from '../lib/metadata'
 import {
   SITE_CONTACT_EMAIL,
@@ -55,7 +52,7 @@ function Legal() {
       <LegalSection title="Privacy and support requests">
         <p className="panel-copy">
           {t(
-            'Use the contact address above for privacy requests, accessibility issues, abuse reports, or support questions related to the current MVP. Because AtlasGuess does not use accounts, requests should include as much detail as possible about the browser or day involved.',
+            'Use the contact address above for privacy questions, accessibility issues, abuse reports, or support questions. AtlasGuess does not use accounts or retain player records.',
           )}
         </p>
       </LegalSection>

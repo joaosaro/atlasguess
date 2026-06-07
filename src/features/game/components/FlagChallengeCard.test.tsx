@@ -95,14 +95,12 @@ describe('FlagChallengeCard', () => {
         onDraftChange={vi.fn()}
         onSubmit={vi.fn()}
         onSkip={vi.fn()}
-        resolvedActionLabel="Recap the results"
+        resolvedActionLabel="View results"
         onResolvedAction={vi.fn()}
       />,
     )
 
-    expect(
-      screen.getByRole('button', { name: 'Recap the results' }),
-    ).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'View results' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Skip bonus' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Submit answer' })).toBeNull()
   })

@@ -10,12 +10,14 @@ import {
 } from '../lib/siteConfig'
 import { useLocalizedPageMetadata } from '../lib/useLocalizedPageMetadata'
 
+const privacyDescription =
+  'How AtlasGuess keeps daily progress in your browser and evaluates gameplay without retaining player records.'
+
 export const Route = createFileRoute('/privacy')({
   head: () => ({
     meta: buildSocialMetadata({
       title: 'Privacy | AtlasGuess',
-      description:
-        'How AtlasGuess stores browser identifiers, gameplay state, and server-side results for the daily geography game.',
+      description: privacyDescription,
       path: '/privacy',
     }),
     links: [buildCanonicalLink('/privacy')],
@@ -27,8 +29,7 @@ function Privacy() {
   const { t } = useTranslation()
   useLocalizedPageMetadata({
     title: 'Privacy | AtlasGuess',
-    description:
-      'How AtlasGuess stores browser identifiers, gameplay state, and server-side results for the daily geography game.',
+    description: privacyDescription,
     path: '/privacy',
   })
 
@@ -36,7 +37,7 @@ function Privacy() {
     <LegalPageLayout
       kicker="Privacy"
       title="Privacy Policy"
-      intro="This page explains what AtlasGuess stores, what it sends to the server, and how the MVP handles privacy requests. The goal is to keep data collection minimal while still running one daily guess per player."
+      intro="AtlasGuess keeps current-day progress and preferences in your browser. The application does not create player accounts, retain gameplay records, or collect product analytics."
     >
       <LegalSection title="Controller and contact">
         <p className="panel-copy">
@@ -54,56 +55,29 @@ function Privacy() {
         </p>
       </LegalSection>
 
-      <LegalSection title="What AtlasGuess stores in your browser">
+      <LegalSection title="Browser storage">
         <p className="panel-copy">
           {t(
-            'AtlasGuess stores a small set of values in localStorage: a stable client identifier, your current-day guess restore state, local bonus-round drafts, and a consent record for optional remembered preferences. These keys are used to keep the daily session stable on reload and to restore the same browser to the correct day state.',
-          )}
-        </p>
-        <p className="panel-copy">
-          {t(
-            'The gameplay-critical storage used to enforce one guess per day is required for the service to work. If browser storage is disabled, AtlasGuess cannot provide the daily game.',
+            'AtlasGuess automatically stores the current local-day session, view preference, and language preference in localStorage. This information stays in the current browser and is used to restore the game after a reload.',
           )}
         </p>
         <ul className="legal-list">
           <li>
-            <code>atlasguess:clientUserId</code>:{' '}
-            {t('stable browser identifier generated on first visit')}
-          </li>
-          <li>
-            <code>atlasguess:consentPreferences</code>:{' '}
-            {t(
-              'records whether this device has enabled optional remembered preferences',
-            )}
-          </li>
-          <li>
-            <code>atlasguess:dailyGuess</code>:{' '}
-            {t('current-day country guess state and result restore data')}
-          </li>
-          <li>
-            <code>atlasguess:bonusDrafts</code>:{' '}
-            {t('current-day draft answers for bonus challenges')}
+            <code>atlasguess:dailySession:v2</code>:{' '}
+            {t('current-day drafts, answers, and evaluated results')}
           </li>
         </ul>
-      </LegalSection>
-
-      <LegalSection title="What AtlasGuess sends or stores server-side">
         <p className="panel-copy">
           {t(
-            'When you play, AtlasGuess stores the gameplay data needed to validate one guess per day and restore results. This can include your stable client identifier, the day key, submitted coordinates, correctness, distance, direction, bonus-round results, and operational timestamps.',
-          )}
-        </p>
-        <p className="panel-copy">
-          {t(
-            'AtlasGuess also derives an ip_country value from Vercel geolocation headers. This is stored as country-level metadata only for analytics and abuse monitoring. AtlasGuess does not intentionally store raw IP addresses as product analytics data.',
+            'The daily session is replaced when a new local day starts. View and language preferences remain until you change them or clear browser storage.',
           )}
         </p>
       </LegalSection>
 
-      <LegalSection title="Purposes and legal bases">
+      <LegalSection title="Gameplay requests">
         <p className="panel-copy">
           {t(
-            "AtlasGuess processes this data to run the daily game, enforce the one-guess-per-day rule, restore your result, prevent abuse, and understand country-level usage patterns. For users in the European Union, these activities are generally carried out on the basis of providing the requested service and the operator's legitimate interests in operating and defending the game.",
+            'When you submit an answer, AtlasGuess sends the day key and the selected answer or coordinates to a stateless server function. The function returns the evaluated result. AtlasGuess does not write the submission, a stable player identifier, IP-country metadata, or an analytics event to an application database.',
           )}
         </p>
         <p className="panel-copy">
@@ -113,34 +87,26 @@ function Privacy() {
         </p>
       </LegalSection>
 
-      <LegalSection title="Processors and transfers">
+      <LegalSection title="Daily lock">
         <p className="panel-copy">
           {t(
-            'AtlasGuess uses Vercel for hosting and request handling and Supabase for database infrastructure. Depending on deployment configuration, data may be processed outside your home country. If data is transferred outside the EEA, AtlasGuess expects its providers to rely on their standard transfer mechanisms and contractual commitments.',
+            'The one-guess-per-day lock applies only to the current browser storage. Clearing storage, using private browsing, or changing devices resets local progress and can permit another attempt.',
           )}
         </p>
       </LegalSection>
 
-      <LegalSection title="Retention">
+      <LegalSection title="Sales, advertising, and analytics">
         <p className="panel-copy">
           {t(
-            'Browser storage remains until you clear it or replace it through normal gameplay. Server-side gameplay records and abuse-monitoring data are retained for product operations, debugging, and aggregate analytics, then reviewed as the product matures. Retention windows may change if the infrastructure or compliance posture changes.',
+            'AtlasGuess does not sell personal data, use targeted advertising, or collect product analytics. If this changes, this policy and any required controls will be updated before those features launch.',
           )}
         </p>
       </LegalSection>
 
-      <LegalSection title="Sales, sharing, and advertising">
+      <LegalSection title="Your choices and rights">
         <p className="panel-copy">
           {t(
-            'AtlasGuess does not sell personal data and does not use targeted advertising in the MVP. If that changes, this page and any required opt-out mechanisms will be updated before launch of those features.',
-          )}
-        </p>
-      </LegalSection>
-
-      <LegalSection title="Your rights">
-        <p className="panel-copy">
-          {t(
-            'Depending on your location, you may have rights to request access, deletion, objection, or more information about how your data is used. Because AtlasGuess does not use accounts, some requests can only be handled to the extent the service can reliably identify the relevant browser-level record. Requests can be sent to',
+            'You can remove AtlasGuess browser data at any time through your browser settings. Because AtlasGuess does not retain player records, there is no account or gameplay history for the operator to retrieve or delete. Privacy questions can be sent to',
           )}{' '}
           <a href={`mailto:${SITE_CONTACT_EMAIL}`}>{SITE_CONTACT_EMAIL}</a>.
         </p>

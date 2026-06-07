@@ -129,7 +129,11 @@ const fr = {
   'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and optional language preference, and it stores gameplay results server-side so one daily guess can be enforced.':
     'AtlasGuess est conçu pour fonctionner avec un minimum de données. Le jeu utilise le stockage local du navigateur pour un identifiant client stable et une préférence de langue facultative, et il stocke les résultats de jeu côté serveur afin qu’une seule tentative par jour puisse être appliquée.',
   'All four results': 'Les quatre résultats',
-  'Choose one flag, then submit.': 'Choisissez un drapeau, puis validez.',
+  'Choose one flag, then submit.':
+    'Choisissez un drapeau, puis validez.',
+  'Continue to Capital': 'Continuer vers Capitale',
+  'Continue to Flag': 'Continuer vers Drapeau',
+  'Continue to Place It': 'Continuer vers Placement',
   'Correct flag': 'Bon drapeau',
   'Correct. You picked the right flag.':
     'Correct. Vous avez choisi le bon drapeau.',
@@ -138,6 +142,7 @@ const fr = {
   'Which flag belongs to {{country}}?':
     'Quel drapeau appartient à {{country}} ?',
   'Your selection': 'Votre sélection',
+  'View results': 'Voir les résultats',
 } satisfies Record<string, string>
 
 export default fr

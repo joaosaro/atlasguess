@@ -223,7 +223,11 @@ const cs = {
   'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and optional language preference, and it stores gameplay results server-side so one daily guess can be enforced.':
     'AtlasGuess je navržen tak, aby fungoval s minimem dat. Hra používá místní úložiště prohlížeče pro stabilní identifikátor klienta a volitelnou jazykovou předvolbu a ukládá výsledky hry na serveru, aby bylo možné vynutit jedno tipování denně.',
   'All four results': 'Všechny čtyři výsledky',
-  'Choose one flag, then submit.': 'Vyberte jednu vlajku a odešlete odpověď.',
+  'Choose one flag, then submit.':
+    'Vyberte jednu vlajku a odešlete odpověď.',
+  'Continue to Capital': 'Pokračovat na Hlavní město',
+  'Continue to Flag': 'Pokračovat na Vlajku',
+  'Continue to Place It': 'Pokračovat na Umístění',
   'Correct flag': 'Správná vlajka',
   'Correct. You picked the right flag.':
     'Správně. Vybrali jste správnou vlajku.',
@@ -231,6 +235,7 @@ const cs = {
   'Flag challenge': 'Vlajková výzva',
   'Which flag belongs to {{country}}?': 'Která vlajka patří k {{country}}?',
   'Your selection': 'Váš výběr',
+  'View results': 'Zobrazit výsledky',
 } satisfies Record<string, string>
 
 export default cs

@@ -2,7 +2,7 @@
 
 Last updated: 2026-06-07
 
-## Per-Commit Quality Check
+## Per-Commit Checks
 
 Run this list on every commit that touches gameplay, session state, persistence, or map/globe interaction.
 
@@ -42,27 +42,22 @@ Run this list on every commit that touches gameplay, session state, persistence,
 
 ## Deploy Checklist
 
-- Apply all SQL migrations in `supabase/migrations/`.
-- Confirm the `guesses_one_per_day` unique constraint exists on `public.guesses(day_key, client_user_id)`.
-- Confirm the direction check constraint allows `On target`.
-- Set `SUPABASE_URL`.
-- Set either `SUPABASE_SECRET_KEY` or `SUPABASE_SERVICE_ROLE_KEY`.
-- If using curated/pre-randomized days, update `data/daily-country-schedule.json` with upcoming `dayKey -> ISO2` entries.
-- Ensure the schedule keeps a future window at least as long as the country catalog size.
-- Keep Supabase service credentials server-only.
-- Verify Vercel deployment exposes geolocation headers so `ip_country` can be derived server-side.
-- Verify `/privacy`, `/terms`, and `/legal` render in production.
-- Verify the footer exposes links to the legal routes from the main game shell.
-- Verify the published legal pages match the current localStorage keys and server-side data flow.
-- Verify public operator contact details are correct before launch.
-- Verify map and data attribution text remains visible and accurate.
-- Never share preview `_vercel_jwt` cookies; rotate access if a token is exposed.
+- Select Node.js 24 in the deployment environment.
+- Do not configure Supabase or database environment variables.
+- Update `data/daily-country-schedule.json` when curating future targets.
+- Keep a schedule window at least as long as the country catalog size.
+- Verify `/privacy`, `/terms`, `/legal`, and `/about` render in production.
+- Verify map and data attribution remains visible and accurate.
+- Verify public operator contact details.
+- Run `npm test`.
 - Run `npm run lint`.
 - Run `npm run typecheck`.
-- Run `npm run test`.
+- Run `npm run build`.
+- Run `npm run format`.
 
 ## Release Notes
 
-- The browser remains client-authoritative for whether it has already guessed today.
-- Supabase persistence is still expected to succeed in production for analytics and recovery.
-- The daily round rolls over at local midnight in the player’s local time zone.
+- Progress is stored only in the current browser.
+- Gameplay requests are evaluated transiently with no AtlasGuess database.
+- The daily lock is device-local and can be reset by clearing storage.
+- The daily session rolls over at local midnight.

@@ -127,7 +127,11 @@ const es = {
   'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and optional language preference, and it stores gameplay results server-side so one daily guess can be enforced.':
     'AtlasGuess está diseñado para funcionar con datos mínimos. El juego usa almacenamiento local del navegador para un identificador estable del cliente y una preferencia opcional de idioma, y guarda resultados de juego en el servidor para poder imponer un intento por día.',
   'All four results': 'Los cuatro resultados',
-  'Choose one flag, then submit.': 'Elige una bandera y envíala.',
+  'Choose one flag, then submit.':
+    'Elige una bandera y envíala.',
+  'Continue to Capital': 'Continuar a Capital',
+  'Continue to Flag': 'Continuar a Bandera',
+  'Continue to Place It': 'Continuar a Ubicar',
   'Correct flag': 'Bandera correcta',
   'Correct. You picked the right flag.':
     'Correcto. Elegiste la bandera correcta.',
@@ -135,6 +139,7 @@ const es = {
   'Flag challenge': 'Desafío de banderas',
   'Which flag belongs to {{country}}?': '¿Qué bandera pertenece a {{country}}?',
   'Your selection': 'Tu selección',
+  'View results': 'Ver resultados',
 } satisfies Record<string, string>
 
 export default es
