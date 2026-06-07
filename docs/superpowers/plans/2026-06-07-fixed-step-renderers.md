@@ -26,6 +26,7 @@
 - Modify `src/routes/index.tsx`, `src/routes/about.tsx`, `src/routes/privacy.tsx`, and `src/components/LegalPageLayout.tsx`: remove public claims that renderer choice is a preference.
 - Modify `README.md`, `docs/current-architecture.md`, and `docs/release-readiness.md`: align technical documentation with fixed step renderers.
 - Modify locale catalogs under `src/locales/`: add translations for the new active renderer-specific copy.
+- Modify `vitest.config.ts`: exclude ignored linked-worktree directories from root test discovery.
 
 ### Task 1: Lock Renderer Behavior With Failing Tests
 
@@ -360,8 +361,23 @@ Expected: PASS.
 - Modify: `README.md`
 - Modify: `docs/current-architecture.md`
 - Modify: `docs/release-readiness.md`
+- Modify: `vitest.config.ts`
 
-- [ ] **Step 1: Update technical documentation**
+- [ ] **Step 1: Exclude linked worktrees from root test discovery**
+
+Add the ignored worktree directory to Vitest's exclusions while preserving
+Vitest's defaults:
+
+```ts
+import { configDefaults, defineConfig } from 'vitest/config'
+
+test: {
+  exclude: [...configDefaults.exclude, '.worktrees/**'],
+  // existing test settings
+}
+```
+
+- [ ] **Step 2: Update technical documentation**
 
 Document these current invariants:
 
@@ -376,7 +392,7 @@ Leaflet readiness must guard the first live click.
 Remove release checks for a player-controlled Globe/Map toggle and replace them
 with checks that Country and Place It use their assigned renderers.
 
-- [ ] **Step 2: Scan for stale active references**
+- [ ] **Step 3: Scan for stale active references**
 
 Run:
 
@@ -388,7 +404,7 @@ Expected: no active code, product copy, or current documentation matches.
 Legacy strings may remain only in locale catalogs if required for historical
 translation compatibility; remove them when unreferenced.
 
-- [ ] **Step 3: Run formatting and static checks**
+- [ ] **Step 4: Run formatting and static checks**
 
 Run:
 
@@ -400,7 +416,7 @@ npm run lint
 
 Expected: all commands exit 0.
 
-- [ ] **Step 4: Run the complete test suite**
+- [ ] **Step 5: Run the complete test suite**
 
 Run:
 
@@ -410,7 +426,7 @@ npm test
 
 Expected: all Vitest suites pass with 0 failures.
 
-- [ ] **Step 5: Run the production build**
+- [ ] **Step 6: Run the production build**
 
 Run:
 
@@ -420,7 +436,7 @@ npm run build
 
 Expected: Vite production build exits 0.
 
-- [ ] **Step 6: Review the final diff**
+- [ ] **Step 7: Review the final diff**
 
 Run:
 
