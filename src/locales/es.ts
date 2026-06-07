@@ -30,7 +30,7 @@ const es = {
   'AtlasGuess also derives an ip_country value from Vercel geolocation headers. This is stored as country-level metadata only for analytics and abuse monitoring. AtlasGuess does not intentionally store raw IP addresses as product analytics data.':
     'AtlasGuess también obtiene un valor `ip_country` a partir de las cabeceras de geolocalización de Vercel. Esto se almacena únicamente como metadatos a nivel de país para analítica y control de abusos. AtlasGuess no almacena de forma intencionada direcciones IP sin procesar como datos de analítica del producto.',
   'Purposes and legal bases': 'Finalidades y bases legales',
-  'AtlasGuess processes this data to run the daily game, enforce the one-guess-per-day rule, restore your result, prevent abuse, and understand country-level usage patterns. For users in the European Union, these activities are generally carried out on the basis of providing the requested service and the operator\'s legitimate interests in operating and defending the game.':
+  "AtlasGuess processes this data to run the daily game, enforce the one-guess-per-day rule, restore your result, prevent abuse, and understand country-level usage patterns. For users in the European Union, these activities are generally carried out on the basis of providing the requested service and the operator's legitimate interests in operating and defending the game.":
     'AtlasGuess procesa estos datos para ejecutar el juego diario, aplicar la regla de un intento por día, restaurar tu resultado, prevenir abusos y comprender patrones de uso por país. Para los usuarios de la Unión Europea, estas actividades suelen realizarse sobre la base de prestar el servicio solicitado y de los intereses legítimos del operador para operar y proteger el juego.',
   'Optional remembered preferences, such as language, are stored only after the device has opted into preference storage.':
     'Las preferencias opcionales recordadas, como el idioma, solo se almacenan después de que el dispositivo haya aceptado el almacenamiento de preferencias.',
@@ -63,7 +63,7 @@ const es = {
   'Daily Geography Game': 'Juego diario de geografía',
   "Today's Question": 'Pregunta de hoy',
   'Where is {{country}}?': '¿Dónde está {{country}}?',
-  'Today\'s round is unavailable': 'La ronda de hoy no está disponible',
+  "Today's round is unavailable": 'La ronda de hoy no está disponible',
   'Your guess is locked. Come back after your next local midnight reset.':
     'Tu intento está bloqueado. Vuelve después del próximo reinicio local de medianoche.',
   'Place one pin on the map, then lock in your only guess for today.':
@@ -100,7 +100,7 @@ const es = {
   'Availability and disclaimers': 'Disponibilidad y exenciones',
   'AtlasGuess is provided on an as-is and as-available basis. The service may change, be interrupted, or be withdrawn without notice. The operator does not guarantee uninterrupted availability, bug-free operation, or permanent preservation of gameplay history.':
     'AtlasGuess se ofrece tal cual y según disponibilidad. El servicio puede cambiar, interrumpirse o retirarse sin previo aviso. El operador no garantiza disponibilidad ininterrumpida, funcionamiento sin errores ni preservación permanente del historial de juego.',
-  'Liability': 'Responsabilidad',
+  Liability: 'Responsabilidad',
   'To the extent permitted by law, the operator is not liable for indirect or consequential damages arising from use of the service. Nothing in these terms excludes liability that cannot be excluded under applicable law.':
     'En la medida en que lo permita la ley, el operador no es responsable de daños indirectos o consecuentes derivados del uso del servicio. Nada de estos términos excluye una responsabilidad que no pueda excluirse conforme a la ley aplicable.',
   'Operator details, contact information, and attribution notes for AtlasGuess.':
@@ -127,15 +127,13 @@ const es = {
   'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and optional language preference, and it stores gameplay results server-side so one daily guess can be enforced.':
     'AtlasGuess está diseñado para funcionar con datos mínimos. El juego usa almacenamiento local del navegador para un identificador estable del cliente y una preferencia opcional de idioma, y guarda resultados de juego en el servidor para poder imponer un intento por día.',
   'All four results': 'Los cuatro resultados',
-  'Choose one flag, then submit.':
-    'Elige una bandera y envíala.',
+  'Choose one flag, then submit.': 'Elige una bandera y envíala.',
   'Correct flag': 'Bandera correcta',
   'Correct. You picked the right flag.':
     'Correcto. Elegiste la bandera correcta.',
   Flag: 'Bandera',
   'Flag challenge': 'Desafío de banderas',
-  'Which flag belongs to {{country}}?':
-    '¿Qué bandera pertenece a {{country}}?',
+  'Which flag belongs to {{country}}?': '¿Qué bandera pertenece a {{country}}?',
   'Your selection': 'Tu selección',
 } satisfies Record<string, string>
 

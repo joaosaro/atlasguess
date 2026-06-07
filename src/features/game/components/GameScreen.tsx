@@ -69,8 +69,9 @@ export function GameScreen({
     'panel' | 'map' | null
   >(null)
   const clientUserId = useClientUserId({ persist, resetNonce })
-  const { needsPreferenceConsent, setCategoryConsent } =
-    useConsentPreferences({ persist })
+  const { needsPreferenceConsent, setCategoryConsent } = useConsentPreferences({
+    persist,
+  })
   const {
     dayKey,
     session,
@@ -504,13 +505,11 @@ export function GameScreen({
                     onSubmit={submitFlagAnswer}
                     onSkip={skipFlag}
                     resolvedActionLabel={
-                      !showBonusRecap &&
                       session.phase === 'revealed-bonus-complete'
                         ? t('Recap the results')
                         : undefined
                     }
                     onResolvedAction={
-                      !showBonusRecap &&
                       session.phase === 'revealed-bonus-complete'
                         ? () => setShowBonusRecap(true)
                         : null

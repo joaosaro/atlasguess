@@ -1,6 +1,6 @@
 # AtlasGuess Release Readiness
 
-Last updated: 2026-03-26
+Last updated: 2026-06-07
 
 ## Per-Commit Quality Check
 
@@ -10,8 +10,8 @@ Run this list on every commit that touches gameplay, session state, persistence,
 - Step progression remains valid: `daily-round -> capital-guess -> capital-place -> flag`, with no premature unlocks and no skipped lock states.
 - Resolved bonus rounds stay resolved after reload. Existing terminal records must restore without being overwritten.
 - `dayKey` behavior remains local-time based and stable around midnight. Any change to day logic must keep rollover tests passing.
-- View switching between `Globe` and `Map` must preserve the current session state and selected point where applicable.
-- Local storage regressions are checked: `client_user_id`, daily guess restore, bonus drafts, and view preference still read/write only when expected.
+- Renderer assignments remain fixed: Country uses Leaflet and Place It uses the globe.
+- Local storage regressions are checked: `client_user_id`, daily guess restore, bonus drafts, locale, and consent still read/write only when expected.
 - Map interaction still respects the first-click guardrail. If map flow changes, keep [`MapView.test.tsx`](/Users/joaosaro/git/atlasguess/src/features/game/components/MapView.test.tsx) passing or replace it with equivalent regression coverage.
 - Flag challenge behavior is still stable: submit is disabled without a selection, resolved state remains visible, and submit/skip never leaves step 4 pending.
 - Any server mutation change keeps input validation, one-result-per-round semantics, and existing restore behavior intact.
@@ -20,18 +20,18 @@ Run this list on every commit that touches gameplay, session state, persistence,
 ## Manual Smoke Tests
 
 1. Load the home route with an empty `localStorage`.
-   Expected: the daily question loads, the default view renders, and the confirm action stays disabled until a pin is placed.
+   Expected: the daily question and Leaflet map load, and the confirm action stays disabled until a pin is placed.
 
-2. Place a pin in `Map` mode and verify the action dock enables `Lock my guess`.
+2. Place a pin on the Country map and verify the action dock enables `Lock my guess`.
    Expected: the pin appears, the summary panel shows the placed coordinates, and the reset action clears the pin.
 
-3. Switch to `Globe` mode before confirming.
-   Expected: the globe loads, view switching preserves the selected pin state, and the action dock remains enabled.
-
-4. Confirm a guess in either mode.
+3. Confirm the Country guess.
    Expected: the round locks, feedback appears in the summary panel, and the viewport no longer accepts input.
 
-5. Reload after the guess is confirmed.
+4. Complete or skip Capital, then open Place It.
+   Expected: the 3D globe loads, accepts one capital-placement point, and never shows a Globe/Map selector.
+
+5. Reload after the Country guess is confirmed.
    Expected: the same day restores as locked with the same feedback and placed pin.
 
 6. Force a temporary failure in daily challenge loading or guess submission.

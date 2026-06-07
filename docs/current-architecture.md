@@ -1,6 +1,6 @@
 # AtlasGuess Current Architecture
 
-Last updated: 2026-03-20
+Last updated: 2026-06-07
 
 ## Overview
 
@@ -38,7 +38,7 @@ src/
 ## Route Layer
 
 - [src/routes/index.tsx](/Users/joaosaro/git/atlasguess/src/routes/index.tsx#L1) renders the game feature entrypoint.
-- [src/routes/__root.tsx](/Users/joaosaro/git/atlasguess/src/routes/__root.tsx#L1) owns the document shell, metadata, stylesheet link, and devtools gating.
+- [src/routes/\_\_root.tsx](/Users/joaosaro/git/atlasguess/src/routes/__root.tsx#L1) owns the document shell, metadata, stylesheet link, and devtools gating.
 - [src/features/game/index.ts](/Users/joaosaro/git/atlasguess/src/features/game/index.ts#L1) is the feature entrypoint.
 
 Route files do not own gameplay logic.
@@ -48,10 +48,12 @@ Route files do not own gameplay logic.
 ### Components
 
 - [GameShell.tsx](/Users/joaosaro/git/atlasguess/src/features/game/components/GameShell.tsx#L1)
-  - top-level gameplay screen orchestrator and composition root
-  - wires feature hooks into the rendered layout
-  - owns prompt rendering, renderer selection, and dev override surface
-  - chooses between globe and map renderers
+  - top-level storage gate and game composition root
+  - owns the footer and dev override surface
+- [GameScreen.tsx](/Users/joaosaro/git/atlasguess/src/features/game/components/GameScreen.tsx#L1)
+  - wires feature hooks into the rendered game layout
+  - owns prompt rendering and step navigation
+  - assigns Leaflet to Country and the globe to Place It
 - [InteractionViewport.tsx](/Users/joaosaro/git/atlasguess/src/features/game/components/InteractionViewport.tsx#L1)
   - shared interaction surface
   - owns viewport chrome and shared action controls
@@ -61,18 +63,16 @@ Route files do not own gameplay logic.
 - [GlobeView.tsx](/Users/joaosaro/git/atlasguess/src/features/game/components/GlobeView.tsx#L1)
   - thin 3D renderer component
   - delegates globe loading and viewport behavior to `useGlobeViewport`
-- [GuessSummaryPanel.tsx](/Users/joaosaro/git/atlasguess/src/features/game/components/GuessSummaryPanel.tsx#L1)
-  - player-facing round summary and feedback panel
-- [ViewToggle.tsx](/Users/joaosaro/git/atlasguess/src/features/game/components/ViewToggle.tsx#L1)
-  - view selection control for globe vs map
+- [MainRoundSummary.tsx](/Users/joaosaro/git/atlasguess/src/features/game/components/MainRoundSummary.tsx#L1)
+  - player-facing main-round summary and feedback panel
 
 ### Hooks
 
 - [useClientUserId.ts](/Users/joaosaro/git/atlasguess/src/features/game/hooks/useClientUserId.ts#L1)
   - restores or creates the stable local client identifier
-- [useViewPreference.ts](/Users/joaosaro/git/atlasguess/src/features/game/hooks/useViewPreference.ts#L1)
-  - restores and persists the preferred surface mode
-- [useGameSession.ts](/Users/joaosaro/git/atlasguess/src/features/game/hooks/useGameSession.ts#L1)
+- [useConsentPreferences.ts](/Users/joaosaro/git/atlasguess/src/features/game/hooks/useConsentPreferences.ts#L1)
+  - restores and updates optional preference consent
+- [useDailySession.ts](/Users/joaosaro/git/atlasguess/src/features/game/hooks/useDailySession.ts#L1)
   - primary gameplay orchestration hook
   - owns daily challenge loading, guess confirmation flow, restore flow, and local persistence wiring
   - reconciles client cache and server state during startup
@@ -86,9 +86,9 @@ Route files do not own gameplay logic.
 ### Feature Library
 
 - [dayKey.ts](/Users/joaosaro/git/atlasguess/src/features/game/lib/dayKey.ts#L1)
-  - computes the local `dayKey` with a 04:00 rollover
+  - computes the local `dayKey` with a local-midnight rollover
 - [localStorage.ts](/Users/joaosaro/git/atlasguess/src/features/game/lib/localStorage.ts#L1)
-  - encapsulates view mode, client ID, and daily guess storage
+  - encapsulates client ID, daily guess, bonus drafts, locale, and consent storage
 - [presentation.ts](/Users/joaosaro/git/atlasguess/src/features/game/lib/presentation.ts#L1)
   - builds structured presentation models for viewport actions, summary content, and status pills
 
@@ -103,13 +103,16 @@ Route files do not own gameplay logic.
 
 ### 2D Map
 
-`GameShell` passes renderer props into `MapView`.
+The Country step passes renderer props into `MapView`. Country submissions use
+`viewMode: "map"` for server analytics compatibility.
 
 `MapView`:
+
 - renders only the container element
 - calls `useLeafletMap`
 
 `useLeafletMap`:
+
 - dynamically imports Leaflet
 - creates the map once
 - syncs selected point, reveal point, reveal line, and reveal geometry
@@ -117,13 +120,15 @@ Route files do not own gameplay logic.
 
 ### 3D Globe
 
-`GameShell` passes renderer props into `GlobeView`.
+The Place It step passes capital-placement props into `GlobeView`.
 
 `GlobeView`:
+
 - derives display data for points, arcs, and polygons
 - renders the globe component returned by `useGlobeViewport`
 
 `useGlobeViewport`:
+
 - dynamically imports `react-globe.gl`
 - tracks viewport size with `ResizeObserver`
 - applies adaptive altitude
@@ -132,6 +137,7 @@ Route files do not own gameplay logic.
 ## Gameplay State Flow
 
 Primary state owner:
+
 - [useGameSession.ts](/Users/joaosaro/git/atlasguess/src/features/game/hooks/useGameSession.ts#L1)
 
 Flow:
@@ -207,15 +213,18 @@ Current limitation:
 ## Styling Architecture
 
 Global stylesheet entry:
+
 - [src/styles.css](/Users/joaosaro/git/atlasguess/src/styles.css#L1)
 
 Imports:
+
 - [src/styles/tokens.css](/Users/joaosaro/git/atlasguess/src/styles/tokens.css#L1)
 - [src/styles/base.css](/Users/joaosaro/git/atlasguess/src/styles/base.css#L1)
 - [src/styles/app-shell.css](/Users/joaosaro/git/atlasguess/src/styles/app-shell.css#L1)
 - [src/features/game/styles.css](/Users/joaosaro/git/atlasguess/src/features/game/styles.css#L1)
 
 Ownership:
+
 - tokens: design variables
 - base: resets and document-level behavior
 - app shell: global frame/header structure
@@ -224,17 +233,21 @@ Ownership:
 ## Testing Architecture
 
 Vitest config:
+
 - [vitest.config.ts](/Users/joaosaro/git/atlasguess/vitest.config.ts#L1)
 
 Current regression coverage:
+
 - [dayKey.test.ts](/Users/joaosaro/git/atlasguess/src/features/game/lib/dayKey.test.ts#L1)
   - local rollover behavior
 - [getDailyChallenge.test.ts](/Users/joaosaro/git/atlasguess/src/features/game/server/getDailyChallenge.test.ts#L1)
   - deterministic challenge selection and dev override behavior
 - [guessFeedback.test.ts](/Users/joaosaro/git/atlasguess/src/features/game/server/guessFeedback.test.ts#L1)
   - inside/outside feedback behavior
-- [useViewPreference.test.tsx](/Users/joaosaro/git/atlasguess/src/features/game/hooks/useViewPreference.test.tsx#L1)
-  - localStorage restore/persist for view preference
+- [localStorage.test.ts](/Users/joaosaro/git/atlasguess/src/features/game/lib/localStorage.test.ts#L1)
+  - verifies that renderer preference storage is retired
+- [MapView.test.tsx](/Users/joaosaro/git/atlasguess/src/features/game/components/MapView.test.tsx#L1)
+  - verifies the Leaflet readiness guard and first live click
 - [GameShell.test.tsx](/Users/joaosaro/git/atlasguess/src/features/game/components/GameShell.test.tsx#L1)
   - action-state transitions for no pin, pin ready, and locked states
 
@@ -243,8 +256,8 @@ Current regression coverage:
 - `react-globe.gl` still produces a large client chunk during build.
 - `package-lock.json` still contains stale historical Tailwind references even though the source app no longer uses Tailwind.
 - Dev mode intentionally avoids DB writes for guesses.
-- `useGameSession` remains a relatively dense orchestration hook and is still one of the main complexity centers in the frontend.
-- `GameShell` is slimmer than earlier revisions, but it is still more than a pure composition component.
+- `useDailySession` remains a relatively dense orchestration hook and is still one of the main complexity centers in the frontend.
+- `GameScreen` remains the primary gameplay composition component.
 
 ## Current Verification
 

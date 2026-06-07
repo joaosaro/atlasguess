@@ -31,6 +31,7 @@
 ### Task 1: Lock Renderer Behavior With Failing Tests
 
 **Files:**
+
 - Modify: `src/features/game/components/GameShell.test.tsx`
 
 - [ ] **Step 1: Replace the view-preference mock with consent and renderer-loader mocks**
@@ -121,6 +122,7 @@ Expected: FAIL because the renderer toggle still exists, Place It still uses
 ### Task 2: Implement Fixed Step Renderers
 
 **Files:**
+
 - Modify: `src/features/game/components/GameScreen.tsx`
 - Delete: `src/features/game/components/ViewToggle.tsx`
 - Delete: `src/features/game/hooks/useViewPreference.ts`
@@ -134,8 +136,9 @@ In `GameScreen`, import `useConsentPreferences`, remove `useViewPreference` and
 `ViewToggle`, then use:
 
 ```tsx
-const { needsPreferenceConsent, setCategoryConsent } =
-  useConsentPreferences({ persist })
+const { needsPreferenceConsent, setCategoryConsent } = useConsentPreferences({
+  persist,
+})
 ```
 
 Wire the prompt with:
@@ -251,6 +254,7 @@ regression.
 ### Task 3: Remove View-Mode Storage And Update Active Copy
 
 **Files:**
+
 - Create: `src/features/game/lib/localStorage.test.ts`
 - Modify: `src/features/game/lib/localStorage.ts`
 - Modify: `src/features/game/components/GamePrompt.tsx`
@@ -358,6 +362,7 @@ Expected: PASS.
 ### Task 4: Align Technical Documentation And Verify The Whole Change
 
 **Files:**
+
 - Modify: `README.md`
 - Modify: `docs/current-architecture.md`
 - Modify: `docs/release-readiness.md`

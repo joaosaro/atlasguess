@@ -30,9 +30,7 @@ export function PreferenceConsentPrompt({
         </p>
       </div>
       <div className="preference-consent-actions">
-        <Button onClick={onAccept}>
-          {t('Yes, remember preferences')}
-        </Button>
+        <Button onClick={onAccept}>{t('Yes, remember preferences')}</Button>
         <Button variant="secondary" onClick={onDecline}>
           {t('No, session only')}
         </Button>

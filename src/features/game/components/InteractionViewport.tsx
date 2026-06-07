@@ -43,15 +43,16 @@ export function InteractionViewport({
 }: InteractionViewportProps) {
   const { t } = useTranslation()
   const surfaceLabel =
-    surfaceLabelOverride ??
-    (mode === 'globe' ? t('Globe') : t('Map'))
+    surfaceLabelOverride ?? (mode === 'globe' ? t('Globe') : t('Map'))
   const statusLabel =
     statusLabelOverride ??
     (disabled
       ? t('Guess locked')
       : hasSelection
         ? t('Current pin')
-        : t('Place one pin on the map, then lock in your only guess for today.'))
+        : t(
+            'Place one pin on the map, then lock in your only guess for today.',
+          ))
 
   return (
     <section
@@ -64,7 +65,10 @@ export function InteractionViewport({
       <p className="interaction-overlay-right">{statusLabel}</p>
       {children}
       {hideActions ? null : (
-        <section className="viewport-action-shell" aria-label={t('Guess actions')}>
+        <section
+          className="viewport-action-shell"
+          aria-label={t('Guess actions')}
+        >
           {disabled ? (
             lockedActionLabel && onLockedAction ? (
               <Button className="cta-button" onClick={onLockedAction}>

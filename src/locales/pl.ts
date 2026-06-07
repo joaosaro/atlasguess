@@ -30,7 +30,7 @@ const pl = {
   'AtlasGuess also derives an ip_country value from Vercel geolocation headers. This is stored as country-level metadata only for analytics and abuse monitoring. AtlasGuess does not intentionally store raw IP addresses as product analytics data.':
     'AtlasGuess wyprowadza także wartość `ip_country` z nagłówków geolokalizacji Vercel. Jest ona przechowywana wyłącznie jako metadane na poziomie kraju do analityki i monitorowania nadużyć. AtlasGuess nie przechowuje celowo surowych adresów IP jako danych analityki produktu.',
   'Purposes and legal bases': 'Cele i podstawy prawne',
-  'AtlasGuess processes this data to run the daily game, enforce the one-guess-per-day rule, restore your result, prevent abuse, and understand country-level usage patterns. For users in the European Union, these activities are generally carried out on the basis of providing the requested service and the operator\'s legitimate interests in operating and defending the game.':
+  "AtlasGuess processes this data to run the daily game, enforce the one-guess-per-day rule, restore your result, prevent abuse, and understand country-level usage patterns. For users in the European Union, these activities are generally carried out on the basis of providing the requested service and the operator's legitimate interests in operating and defending the game.":
     'AtlasGuess przetwarza te dane, aby uruchamiać codzienną grę, egzekwować zasadę jednego strzału dziennie, przywracać Twój wynik, zapobiegać nadużyciom i rozumieć wzorce użycia na poziomie krajów. W przypadku użytkowników z Unii Europejskiej działania te są zasadniczo prowadzone na podstawie świadczenia żądanej usługi oraz uzasadnionych interesów operatora związanych z prowadzeniem i ochroną gry.',
   'Optional remembered preferences, such as language, are stored only after the device has opted into preference storage.':
     'Opcjonalnie zapamiętywane preferencje, takie jak język, są przechowywane dopiero po wyrażeniu przez urządzenie zgody na przechowywanie preferencji.',
@@ -69,13 +69,13 @@ const pl = {
   'Cartographic daily challenge': 'Codzienne wyzwanie kartograficzne',
   "Today's Question": 'Dzisiejsze pytanie',
   'Where is {{country}}?': 'Gdzie leży {{country}}?',
-  'Today\'s round is unavailable': 'Dzisiejsza runda jest niedostępna',
+  "Today's round is unavailable": 'Dzisiejsza runda jest niedostępna',
   'Your guess is locked. Come back after your next local midnight reset.':
     'Twój strzał jest zablokowany. Wróć po następnym lokalnym resecie o północy.',
   'Place one pin on the map, then lock in your only guess for today.':
     'Umieść jeden znacznik na mapie i potwierdź swój jedyny dzisiejszy strzał.',
   Preferences: 'Preferencje',
-  'Remember this device\'s preferences?':
+  "Remember this device's preferences?":
     'Zapamiętać preferencje tego urządzenia?',
   'AtlasGuess can remember optional settings like language on this device. Core gameplay storage stays separate and still works either way.':
     'AtlasGuess może zapamiętać na tym urządzeniu opcjonalne ustawienia, takie jak język. Kluczowe dane gry są przechowywane oddzielnie i działają tak czy inaczej.',
@@ -114,15 +114,12 @@ const pl = {
   'Click {{step}} in the step bar to continue.':
     'Kliknij {{step}} na pasku kroków, aby kontynuować.',
   'Capital Challenge': 'Wyzwanie ze stolicą',
-  'What is the capital of {{country}}?':
-    'Jaka jest stolica {{country}}?',
+  'What is the capital of {{country}}?': 'Jaka jest stolica {{country}}?',
   Correct: 'Dobrze',
   Incorrect: 'Źle',
   Open: 'Otwarte',
-  'Correct. You picked the right capital.':
-    'Dobrze. Wybrano poprawną stolicę.',
-  'Incorrect. You selected {{answer}}.':
-    'Niepoprawnie. Wybrano {{answer}}.',
+  'Correct. You picked the right capital.': 'Dobrze. Wybrano poprawną stolicę.',
+  'Incorrect. You selected {{answer}}.': 'Niepoprawnie. Wybrano {{answer}}.',
   'Bonus skipped.': 'Bonus pominięty.',
   'Choose one capital, then submit.':
     'Wybierz jedną stolicę, a potem wyślij odpowiedź.',
@@ -131,8 +128,7 @@ const pl = {
   'Skip bonus': 'Pomiń bonus',
   'Submit answer': 'Wyślij odpowiedź',
   'Capital Placement': 'Umieszczenie stolicy',
-  'Place the capital of {{country}}':
-    'Umieść stolicę {{country}}',
+  'Place the capital of {{country}}': 'Umieść stolicę {{country}}',
   Answered: 'Odpowiedziano',
   'Distance to capital: {{distance}} km':
     'Odległość do stolicy: {{distance}} km',
@@ -163,7 +159,6 @@ const pl = {
   'Guess locked': 'Strzał zablokowany',
   'Placement locked': 'Umieszczenie zablokowane',
   'Back to Country': 'Powrót do kraju',
-  'Map view selection': 'Wybór widoku mapy',
   'Storage Required': 'Wymagane przechowywanie',
   'AtlasGuess requires browser storage to play':
     'AtlasGuess wymaga pamięci przeglądarki do gry',
@@ -199,7 +194,7 @@ const pl = {
   'Availability and disclaimers': 'Dostępność i zastrzeżenia',
   'AtlasGuess is provided on an as-is and as-available basis. The service may change, be interrupted, or be withdrawn without notice. The operator does not guarantee uninterrupted availability, bug-free operation, or permanent preservation of gameplay history.':
     'AtlasGuess jest udostępniany w stanie takim, jaki jest, i zależnie od dostępności. Usługa może zostać zmieniona, przerwana lub wycofana bez powiadomienia. Operator nie gwarantuje nieprzerwanej dostępności, działania bez błędów ani trwałego zachowania historii rozgrywki.',
-  'Liability': 'Odpowiedzialność',
+  Liability: 'Odpowiedzialność',
   'To the extent permitted by law, the operator is not liable for indirect or consequential damages arising from use of the service. Nothing in these terms excludes liability that cannot be excluded under applicable law.':
     'W zakresie dozwolonym przez prawo operator nie ponosi odpowiedzialności za szkody pośrednie lub następcze wynikające z korzystania z usługi. Żaden zapis niniejszego regulaminu nie wyłącza odpowiedzialności, której nie można wyłączyć na mocy obowiązującego prawa.',
   'Operator details, contact information, and attribution notes for AtlasGuess.':
@@ -229,12 +224,10 @@ const pl = {
   'Choose one flag, then submit.':
     'Wybierz jedną flagę, a potem wyślij odpowiedź.',
   'Correct flag': 'Poprawna flaga',
-  'Correct. You picked the right flag.':
-    'Dobrze. Wybrano poprawną flagę.',
+  'Correct. You picked the right flag.': 'Dobrze. Wybrano poprawną flagę.',
   Flag: 'Flaga',
   'Flag challenge': 'Wyzwanie z flagą',
-  'Which flag belongs to {{country}}?':
-    'Która flaga należy do {{country}}?',
+  'Which flag belongs to {{country}}?': 'Która flaga należy do {{country}}?',
   'Your selection': 'Twój wybór',
 } satisfies Record<string, string>
 

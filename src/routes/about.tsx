@@ -1,9 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import {
-  LegalPageLayout,
-  LegalSection,
-} from '../components/LegalPageLayout'
+import { LegalPageLayout, LegalSection } from '../components/LegalPageLayout'
 import { buildCanonicalLink, buildSocialMetadata } from '../lib/metadata'
 import { useLocalizedPageMetadata } from '../lib/useLocalizedPageMetadata'
 

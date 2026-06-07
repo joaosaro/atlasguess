@@ -41,7 +41,9 @@ export function LegalPageLayout({
           <h1 className="legal-title">{t(title)}</h1>
           <p className="legal-intro">{t(intro)}</p>
           <div className="legal-meta">
-            <span>{t('Last updated {{date}}', { date: SITE_LEGAL_UPDATED_AT })}</span>
+            <span>
+              {t('Last updated {{date}}', { date: SITE_LEGAL_UPDATED_AT })}
+            </span>
             <span>{SITE_OPERATOR_NAME}</span>
             <a href={`mailto:${SITE_CONTACT_EMAIL}`}>{SITE_CONTACT_EMAIL}</a>
           </div>

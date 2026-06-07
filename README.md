@@ -52,7 +52,8 @@ supabase/
 ## Runtime model
 
 - The current browser is client-authoritative for whether it has already guessed today.
-- `localStorage` stores the stable browser id, the preferred view mode, and the local daily guess state.
+- `localStorage` stores the stable browser id, local daily game state, optional locale preference, and consent choices.
+- The Country step always uses Leaflet; the Place It step always uses `react-globe.gl`.
 - Supabase stores submitted guesses and anonymized country-level analytics fields such as `ip_country`.
 - Daily rollover happens at local midnight in the player’s local time zone.
 

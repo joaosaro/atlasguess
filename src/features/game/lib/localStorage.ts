@@ -68,7 +68,8 @@ function isStoredConsentPreferences(
   return (
     typeof value === 'object' &&
     value !== null &&
-    (consent.preferences === null || typeof consent.preferences === 'boolean') &&
+    (consent.preferences === null ||
+      typeof consent.preferences === 'boolean') &&
     (consent.analytics === null || typeof consent.analytics === 'boolean') &&
     (consent.marketing === null || typeof consent.marketing === 'boolean') &&
     typeof consent.updatedAt === 'string'

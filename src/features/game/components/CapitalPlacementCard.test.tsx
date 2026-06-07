@@ -46,7 +46,9 @@ describe('CapitalPlacementCard', () => {
       />,
     )
 
-    expect(screen.queryByRole('button', { name: 'Submit placement' })).toBeNull()
+    expect(
+      screen.queryByRole('button', { name: 'Submit placement' }),
+    ).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'Jump to step 4' }))
 
