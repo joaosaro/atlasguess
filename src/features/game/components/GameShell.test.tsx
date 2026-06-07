@@ -549,7 +549,7 @@ describe('GameShell action states', () => {
         .getByRole('tab', { name: /3\.\s*place it/i })
         .getAttribute('aria-selected'),
     ).toBe('true')
-    expect(screen.getByLabelText('Capital placement map')).toBeTruthy()
+    expect(screen.getByLabelText('Capital placement globe')).toBeTruthy()
     expect(scrollIntoView).not.toHaveBeenCalled()
   })
 

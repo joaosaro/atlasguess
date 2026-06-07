@@ -237,14 +237,6 @@ export function GameScreen({
   const canContinueToFlag =
     isCapitalPlacementResolved && getStepStatus(session, 'flag') !== 'locked'
 
-  function handlePrepareMode(mode: 'globe' | 'map') {
-    if (mode === 'globe') {
-      void loadGlobeModule()
-      return
-    }
-
-    void loadLeafletModule()
-  }
 
   function selectStep(step: DailyStep, focusPanel = false) {
     if (getStepStatus(session, step) === 'locked') {
