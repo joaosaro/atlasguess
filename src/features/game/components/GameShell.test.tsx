@@ -1,11 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { vi } from 'vitest'
-import type {
-  DailySessionState,
-  GuessFeedback,
-  MapPoint,
-  ViewMode,
-} from '../types'
+import type { DailySessionState, GuessFeedback, MapPoint } from '../types'
 import { GameShell } from './GameShell'
 
 const mockDevOverride = vi.hoisted(() => ({
@@ -73,16 +68,21 @@ const mockSession = vi.hoisted(() => ({
 
 const mockUseDailySession = vi.hoisted(() => vi.fn())
 const mockUseRequiredStorage = vi.hoisted(() => vi.fn())
+const mockConsent = vi.hoisted(() => ({
+  needsPreferenceConsent: false,
+  setCategoryConsent: vi.fn(),
+}))
+const mockRendererLoaders = vi.hoisted(() => ({
+  loadLeafletModule: vi.fn(() => Promise.resolve()),
+  loadGlobeModule: vi.fn(() => Promise.resolve()),
+}))
 
 vi.mock('../hooks/useClientUserId', () => ({
   useClientUserId: () => 'client-id',
 }))
 
-vi.mock('../hooks/useViewPreference', () => ({
-  useViewPreference: () => ({
-    viewMode: 'map' as ViewMode,
-    setViewMode: vi.fn(),
-  }),
+vi.mock('../hooks/useConsentPreferences', () => ({
+  useConsentPreferences: () => mockConsent,
 }))
 
 vi.mock('../hooks/useDevCountryOverride', () => ({
@@ -96,6 +96,8 @@ vi.mock('../hooks/useRequiredStorage', () => ({
 vi.mock('../hooks/useDailySession', () => ({
   useDailySession: mockUseDailySession,
 }))
+
+vi.mock('../lib/rendererModules', () => mockRendererLoaders)
 
 vi.mock('./MapView', () => ({
   MapView: () => <div>Map view</div>,
@@ -169,6 +171,10 @@ describe('GameShell action states', () => {
       isStorageAvailable: true,
       requiresStorage: true,
     })
+    mockConsent.needsPreferenceConsent = false
+    mockConsent.setCategoryConsent.mockReset()
+    mockRendererLoaders.loadLeafletModule.mockClear()
+    mockRendererLoaders.loadGlobeModule.mockClear()
     mockDevOverride.resetNonce = 0
     mockSession.mainSelectedPoint = null
     mockSession.pointForPanel = null
@@ -189,6 +195,9 @@ describe('GameShell action states', () => {
     mockSession.session.bonusRounds.capitalGuess.isCorrect = null
     mockSession.session.bonusRounds.capitalGuess.correctAnswer = null
     mockSession.session.bonusRounds.capitalPlace.status = 'locked'
+    mockSession.session.bonusRounds.capitalPlace.draftPoint = null
+    mockSession.session.bonusRounds.capitalPlace.guessPoint = null
+    mockSession.session.bonusRounds.capitalPlace.actualPoint = null
     mockSession.session.bonusRounds.capitalPlace.distanceKm = null
     mockSession.session.bonusRounds.capitalPlace.accuracyPercent = null
     mockSession.session.bonusRounds.flag.status = 'locked'
@@ -213,6 +222,57 @@ describe('GameShell action states', () => {
 
     expect(mockUseDailySession).toHaveBeenCalledWith(
       expect.objectContaining({ resetNonce: 3 }),
+    )
+  })
+
+  it('uses the map for Country without exposing a renderer toggle', () => {
+    render(<GameShell />)
+
+    expect(screen.getByText('Map view')).toBeTruthy()
+    expect(screen.queryByText('Globe view')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Globe' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Map' })).toBeNull()
+    expect(mockUseDailySession).toHaveBeenCalledWith(
+      expect.objectContaining({ viewMode: 'map' }),
+    )
+  })
+
+  it('uses the globe for Place It', () => {
+    mockSession.hasGuessedToday = true
+    mockSession.session.mainRound.status = 'revealed'
+    mockSession.session.bonusRounds.capitalGuess.status = 'answered'
+    mockSession.session.bonusRounds.capitalGuess.options = [
+      'Lisbon',
+      'Porto',
+      'Madrid',
+    ]
+    mockSession.session.bonusRounds.capitalGuess.answer = 'Lisbon'
+    mockSession.session.bonusRounds.capitalGuess.isCorrect = true
+    mockSession.session.bonusRounds.capitalGuess.correctAnswer = 'Lisbon'
+    mockSession.session.bonusRounds.capitalPlace.status = 'available'
+    mockSession.session.ui.activeStep = 'capital-place'
+
+    render(<GameShell />)
+
+    fireEvent.click(screen.getByRole('tab', { name: /3\.\s*place it/i }))
+
+    expect(screen.getByText('Globe view')).toBeTruthy()
+    expect(screen.queryByText('Map view')).toBeNull()
+    expect(screen.getByLabelText('Capital placement globe')).toBeTruthy()
+  })
+
+  it('keeps preference consent for remembered locale settings', () => {
+    mockConsent.needsPreferenceConsent = true
+
+    render(<GameShell />)
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Yes, remember preferences' }),
+    )
+
+    expect(mockConsent.setCategoryConsent).toHaveBeenCalledWith(
+      'preferences',
+      true,
     )
   })
 

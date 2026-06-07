@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher'
 import { useClientUserId } from '../hooks/useClientUserId'
+import { useConsentPreferences } from '../hooks/useConsentPreferences'
 import { useDailySession } from '../hooks/useDailySession'
-import { useViewPreference } from '../hooks/useViewPreference'
 import { loadGlobeModule, loadLeafletModule } from '../lib/rendererModules'
 import type { DailyStep } from '../types'
 import { BonusResultsSummary } from './BonusResultsSummary'
@@ -17,7 +17,6 @@ import { InteractionViewport } from './InteractionViewport'
 import { MainRoundSummary } from './MainRoundSummary'
 import { PreferenceConsentPrompt } from './PreferenceConsentPrompt'
 import { RendererSwitcher } from './RendererSwitcher'
-import { ViewToggle } from './ViewToggle'
 
 interface GameScreenProps {
   persist?: boolean
@@ -70,13 +69,8 @@ export function GameScreen({
     'panel' | 'map' | null
   >(null)
   const clientUserId = useClientUserId({ persist, resetNonce })
-  const {
-    viewMode,
-    setViewMode,
-    needsPreferenceConsent,
-    acceptPreferenceStorage,
-    declinePreferenceStorage,
-  } = useViewPreference({ persist })
+  const { needsPreferenceConsent, setCategoryConsent } =
+    useConsentPreferences({ persist })
   const {
     dayKey,
     session,
@@ -105,37 +99,40 @@ export function GameScreen({
     skipFlag,
   } = useDailySession({
     clientUserId,
-    viewMode,
+    viewMode: 'map',
     persist,
     overrideIso2,
     resetNonce,
   })
+  const canLoadCapitalPlacementGlobe =
+    getStepStatus(session, 'capital-place') !== 'locked'
 
   useEffect(() => {
     if (typeof window === 'undefined') {
       return
     }
 
-    const preloadCurrentMode = () => {
-      if (viewMode === 'globe') {
-        void loadGlobeModule()
-        return
-      }
-
+    const preloadMap = () => {
       void loadLeafletModule()
     }
 
     if (typeof window.requestIdleCallback === 'function') {
-      const idleId = window.requestIdleCallback(preloadCurrentMode, {
+      const idleId = window.requestIdleCallback(preloadMap, {
         timeout: 800,
       })
 
       return () => window.cancelIdleCallback(idleId)
     }
 
-    const timeoutId = globalThis.setTimeout(preloadCurrentMode, 250)
+    const timeoutId = globalThis.setTimeout(preloadMap, 250)
     return () => globalThis.clearTimeout(timeoutId)
-  }, [viewMode])
+  }, [])
+
+  useEffect(() => {
+    if (canLoadCapitalPlacementGlobe) {
+      void loadGlobeModule()
+    }
+  }, [canLoadCapitalPlacementGlobe])
 
   useEffect(() => {
     if (session.phase !== 'revealed-bonus-complete') {
@@ -227,15 +224,6 @@ export function GameScreen({
     activeStep === 'capital-guess' &&
     getStepStatus(session, 'capital-place') === 'current'
 
-  function handlePrepareMode(mode: 'globe' | 'map') {
-    if (mode === 'globe') {
-      void loadGlobeModule()
-      return
-    }
-
-    void loadLeafletModule()
-  }
-
   function focusStep(step: DailyStep, scrollTarget: 'panel' | 'map' = 'panel') {
     setActiveStep(step)
     setPendingScrollStep(step)
@@ -326,11 +314,6 @@ export function GameScreen({
         <div className="header-actions">
           <div className="header-preferences">
             <LanguageSwitcher compact />
-            <ViewToggle
-              mode={viewMode}
-              onModeChange={setViewMode}
-              onPrepareMode={handlePrepareMode}
-            />
           </div>
           {hasGuessedToday ? (
             <DailyStepNav
@@ -353,15 +336,15 @@ export function GameScreen({
       <section className="play-layout">
         {needsPreferenceConsent ? (
           <PreferenceConsentPrompt
-            onAccept={acceptPreferenceStorage}
-            onDecline={declinePreferenceStorage}
+            onAccept={() => setCategoryConsent('preferences', true)}
+            onDecline={() => setCategoryConsent('preferences', false)}
           />
         ) : null}
         {!showBonusRecap ? (
           <div className="play-stage" id="play-stage">
             {showCapitalPlacementViewport ? (
               <InteractionViewport
-                mode="map"
+                mode="globe"
                 disabled={
                   session.bonusRounds.capitalPlace.status === 'answered' ||
                   session.bonusRounds.capitalPlace.status === 'skipped' ||
@@ -373,8 +356,8 @@ export function GameScreen({
                 isSubmittingGuess={
                   session.bonusRounds.capitalPlace.status === 'submitting'
                 }
-                ariaLabel="Capital placement map"
-                surfaceLabelOverride="Capital map"
+                ariaLabel="Capital placement globe"
+                surfaceLabelOverride="Capital globe"
                 statusLabelOverride={
                   session.bonusRounds.capitalPlace.status === 'locked'
                     ? 'Unlocks after capital challenge'
@@ -390,7 +373,7 @@ export function GameScreen({
                 onLockedAction={() => focusStep('daily-round', 'map')}
               >
                 <RendererSwitcher
-                  viewMode="map"
+                  viewMode="globe"
                   disabled={
                     session.bonusRounds.capitalPlace.status === 'answered' ||
                     session.bonusRounds.capitalPlace.status === 'skipped' ||
@@ -410,7 +393,7 @@ export function GameScreen({
               </InteractionViewport>
             ) : (
               <InteractionViewport
-                mode={viewMode}
+                mode="map"
                 disabled={isMainViewportLocked}
                 hideActions={activeStep !== 'daily-round' && hasGuessedToday}
                 hasSelection={mainSelectedPoint !== null}
@@ -429,7 +412,7 @@ export function GameScreen({
                 }
               >
                 <RendererSwitcher
-                  viewMode={viewMode}
+                  viewMode="map"
                   disabled={isMainViewportLocked}
                   selectedPoint={mainSelectedPoint}
                   revealPoint={feedback?.targetPoint ?? null}
