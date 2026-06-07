@@ -232,6 +232,11 @@ describe('GameShell action states', () => {
     expect(screen.queryByText('Globe view')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Globe' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Map' })).toBeNull()
+    expect(
+      screen.getAllByText(
+        'Place one pin on the map, then lock in your only guess for today.',
+      ),
+    ).toHaveLength(2)
     expect(mockUseDailySession).toHaveBeenCalledWith(
       expect.objectContaining({ viewMode: 'map' }),
     )
@@ -265,6 +270,12 @@ describe('GameShell action states', () => {
     mockConsent.needsPreferenceConsent = true
 
     render(<GameShell />)
+
+    expect(
+      screen.getByText(
+        'AtlasGuess can remember optional settings like language on this device. Core gameplay storage stays separate and still works either way.',
+      ),
+    ).toBeTruthy()
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Yes, remember preferences' }),

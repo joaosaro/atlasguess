@@ -8,7 +8,7 @@ export const Route = createFileRoute('/')({
     meta: buildSocialMetadata({
       title: 'AtlasGuess | One Guess. One Country. Daily.',
       description:
-        'Find the daily country on the globe or map, then tackle the capital bonus round.',
+        'Find the daily country on the map, then tackle the capital bonus round.',
       path: '/',
     }),
     links: [buildCanonicalLink('/')],
@@ -20,7 +20,7 @@ function Home() {
   useLocalizedPageMetadata({
     title: 'AtlasGuess | One Guess. One Country. Daily.',
     description:
-      'Find the daily country on the globe or map, then tackle the capital bonus round.',
+      'Find the daily country on the map, then tackle the capital bonus round.',
     path: '/',
   })
 

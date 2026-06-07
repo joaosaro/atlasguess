@@ -1,8 +1,8 @@
 const da = {
   About: 'Om',
   'About AtlasGuess': 'Om AtlasGuess',
-  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, two map views, and lightweight data handling.':
-    'AtlasGuess er et dagligt geografispil bygget op omkring ét vigtigt landegæt hver dag. Produktet er bevidst lille: én daglig udfordring, to kortvisninger og let datahåndtering.',
+  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a globe-based capital step, and lightweight data handling.':
+    'AtlasGuess er et dagligt geografispil bygget op omkring ét vigtigt landegæt hver dag. Produktet er bevidst lille: én daglig udfordring, et landetrin på kortet, et hovedstadstrin på globussen og let datahåndtering.',
   'How the game works': 'Sådan fungerer spillet',
   'Each local day, AtlasGuess selects one country target for players who share the same day key. Players get one main country guess. After the result is locked, the game can reveal follow-up capital challenges without changing the main outcome.':
     'Hver lokal dag vælger AtlasGuess ét målland til spillere, der deler samme dagsnøgle. Spillere får ét hovedgæt på landet. Når resultatet er låst, kan spillet afsløre opfølgende hovedstadsudfordringer uden at ændre hovedresultatet.',
@@ -32,8 +32,8 @@ const da = {
   'Purposes and legal bases': 'Formål og retsgrundlag',
   'AtlasGuess processes this data to run the daily game, enforce the one-guess-per-day rule, restore your result, prevent abuse, and understand country-level usage patterns. For users in the European Union, these activities are generally carried out on the basis of providing the requested service and the operator\'s legitimate interests in operating and defending the game.':
     'AtlasGuess behandler disse data for at drive det daglige spil, håndhæve reglen om ét gæt om dagen, gendanne dit resultat, forhindre misbrug og forstå brugsmønstre på landeniveau. For brugere i Den Europæiske Union udføres disse aktiviteter normalt på grundlag af levering af den ønskede tjeneste og operatørens legitime interesser i at drive og beskytte spillet.',
-  'Optional remembered preferences, such as saved view mode, are stored only after the device has opted into preference storage.':
-    'Valgfrit huskede præferencer, såsom gemt visningstilstand, lagres kun, efter at enheden har tilvalgt præferencelagring.',
+  'Optional remembered preferences, such as language, are stored only after the device has opted into preference storage.':
+    'Valgfrit huskede præferencer, såsom sprog, lagres kun, efter at enheden har tilvalgt præferencelagring.',
   'Processors and transfers': 'Databehandlere og overførsler',
   'AtlasGuess uses Vercel for hosting and request handling and Supabase for database infrastructure. Depending on deployment configuration, data may be processed outside your home country. If data is transferred outside the EEA, AtlasGuess expects its providers to rely on their standard transfer mechanisms and contractual commitments.':
     'AtlasGuess bruger Vercel til hosting og håndtering af forespørgsler og Supabase til databaseinfrastruktur. Afhængigt af deploymentskonfigurationen kan data blive behandlet uden for dit hjemland. Hvis data overføres uden for EØS, forventer AtlasGuess, at dets leverandører støtter sig til deres standardmekanismer for overførsel og kontraktlige forpligtelser.',
@@ -72,13 +72,13 @@ const da = {
   'Today\'s round is unavailable': 'Dagens runde er utilgængelig',
   'Your guess is locked. Come back after your next local midnight reset.':
     'Dit gæt er låst. Kom tilbage efter din næste lokale nulstilling ved midnat.',
-  'Place one pin on the globe or map, then lock in your only guess for today.':
-    'Placer én markør på globussen eller kortet, og lås derefter dit eneste gæt for i dag.',
+  'Place one pin on the map, then lock in your only guess for today.':
+    'Placer én markør på kortet, og lås derefter dit eneste gæt for i dag.',
   Preferences: 'Præferencer',
   'Remember this device\'s preferences?':
     'Husk denne enheds præferencer?',
-  'AtlasGuess can remember optional settings like view mode on this device. Core gameplay storage stays separate and still works either way.':
-    'AtlasGuess kan huske valgfrie indstillinger som visningstilstand på denne enhed. Den centrale spilopbevaring holdes adskilt og virker uanset hvad.',
+  'AtlasGuess can remember optional settings like language on this device. Core gameplay storage stays separate and still works either way.':
+    'AtlasGuess kan huske valgfrie indstillinger som sprog på denne enhed. Den centrale spilopbevaring holdes adskilt og virker uanset hvad.',
   'Yes, remember preferences': 'Ja, husk præferencer',
   'No, session only': 'Nej, kun denne session',
   'No pin placed yet': 'Ingen markør placeret endnu',
@@ -139,8 +139,8 @@ const da = {
   'Distance to capital: {{distance}} km · {{accuracy}}% {{label}}':
     'Afstand til hovedstad: {{distance}} km · {{accuracy}}% {{label}}',
   'Selected point: {{point}}': 'Valgt punkt: {{point}}',
-  'Use the map to place one point for the capital.':
-    'Brug kortet til at placere ét punkt for hovedstaden.',
+  'Use the globe to place one point for the capital.':
+    'Brug globussen til at placere ét punkt for hovedstaden.',
   'Actual capital point: {{point}}': 'Det faktiske hovedstadspunkt: {{point}}',
   'Submit placement': 'Indsend placering',
   'Round recap': 'Rundeopsummering',
@@ -212,8 +212,6 @@ const da = {
     'tilstanden for dagens landegæt og data til gendannelse af resultat',
   'current-day draft answers for bonus challenges':
     'dagens kladdesvar til bonusudfordringer',
-  'saved globe or map preference only after optional preference storage is accepted':
-    'gemt præference for globus eller kort kun efter at valgfrie præferencer er accepteret',
   'This page collects the operator contact path and the main source attributions used by the AtlasGuess MVP.':
     'Denne side samler operatørens kontaktvej og de vigtigste kildeangivelser, som bruges i AtlasGuess MVP.',
   Operator: 'Operatør',
@@ -225,8 +223,8 @@ const da = {
   Attribution: 'Kreditering',
   'AtlasGuess uses Leaflet in map mode with tiles attributed to OpenStreetMap contributors and CARTO. Country boundary geometry is derived from Natural Earth Admin 0 data. Additional open-source libraries are credited through the project source and package metadata.':
     'AtlasGuess bruger Leaflet i korttilstand med fliser krediteret til OpenStreetMap-bidragsydere og CARTO. Landenes grænsegeometri stammer fra Natural Earth Admin 0-data. Yderligere open source-biblioteker krediteres gennem projektets kildekode og pakkemetadata.',
-  'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and view preferences, and it stores gameplay results server-side so one daily guess can be enforced.':
-    'AtlasGuess er designet til at køre med minimale data. Spillet bruger lokal browserlagring til en stabil klientidentifikator og visningspræferencer, og det gemmer spilresultater på serversiden, så ét gæt om dagen kan håndhæves.',
+  'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and optional language preference, and it stores gameplay results server-side so one daily guess can be enforced.':
+    'AtlasGuess er designet til at køre med minimale data. Spillet bruger lokal browserlagring til en stabil klientidentifikator og en valgfri sprogpræference, og det gemmer spilresultater på serversiden, så ét gæt om dagen kan håndhæves.',
   'All four results': 'Alle fire resultater',
   'Choose one flag, then submit.':
     'Vælg ét flag, og indsend derefter.',

@@ -4,20 +4,20 @@ const en = {
   'About AtlasGuess.': 'About AtlasGuess.',
   'All three results': 'All three results',
   'All four results': 'All four results',
-  'AtlasGuess can remember optional settings like view mode on this device. Core gameplay storage stays separate and still works either way.':
-    'AtlasGuess can remember optional settings like view mode on this device. Core gameplay storage stays separate and still works either way.',
+  'AtlasGuess can remember optional settings like language on this device. Core gameplay storage stays separate and still works either way.':
+    'AtlasGuess can remember optional settings like language on this device. Core gameplay storage stays separate and still works either way.',
   'AtlasGuess daily geography game preview':
     'AtlasGuess daily geography game preview',
   'AtlasGuess does not sell personal data and does not use targeted advertising in the MVP. If that changes, this page and any required opt-out mechanisms will be updated before launch of those features.':
     'AtlasGuess does not sell personal data and does not use targeted advertising in the MVP. If that changes, this page and any required opt-out mechanisms will be updated before launch of those features.',
-  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, two map views, and lightweight data handling.':
-    'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, two map views, and lightweight data handling.',
+  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a globe-based capital step, and lightweight data handling.':
+    'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a globe-based capital step, and lightweight data handling.',
   'AtlasGuess is a daily geography game. You may use the service for personal, non-commercial play, subject to these terms and any reasonable product limits applied to keep the game fair and available.':
     'AtlasGuess is a daily geography game. You may use the service for personal, non-commercial play, subject to these terms and any reasonable product limits applied to keep the game fair and available.',
   'AtlasGuess is a daily geography game with one guess per day.':
     'AtlasGuess is a daily geography game with one guess per day.',
-  'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and view preferences, and it stores gameplay results server-side so one daily guess can be enforced.':
-    'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and view preferences, and it stores gameplay results server-side so one daily guess can be enforced.',
+  'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and optional language preference, and it stores gameplay results server-side so one daily guess can be enforced.':
+    'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and optional language preference, and it stores gameplay results server-side so one daily guess can be enforced.',
   'AtlasGuess is provided on an as-is and as-available basis. The service may change, be interrupted, or be withdrawn without notice. The operator does not guarantee uninterrupted availability, bug-free operation, or permanent preservation of gameplay history.':
     'AtlasGuess is provided on an as-is and as-available basis. The service may change, be interrupted, or be withdrawn without notice. The operator does not guarantee uninterrupted availability, bug-free operation, or permanent preservation of gameplay history.',
   'AtlasGuess may limit, reject, or block abusive traffic to protect the game and its infrastructure.':
@@ -82,8 +82,10 @@ const en = {
   'Feedback': 'Feedback',
   'Flag': 'Flag',
   'Flag challenge': 'Flag challenge',
-  'Find the daily country on the globe or map, then tackle the capital bonus round.':
-    'Find the daily country on the globe or map, then tackle the capital bonus round.',
+  'Find the daily country on the map, then tackle the capital bonus round.':
+    'Find the daily country on the map, then tackle the capital bonus round.',
+  'Optional remembered preferences, such as language, are stored only after the device has opted into preference storage.':
+    'Optional remembered preferences, such as language, are stored only after the device has opted into preference storage.',
   'Globe': 'Globe',
   'Guess actions': 'Guess actions',
   'Guess locked': 'Guess locked',
@@ -131,9 +133,11 @@ const en = {
     'Outside the target. {{distance}} km {{direction}} of the country.',
   'Pending': 'Pending',
   'Place It': 'Place It',
-  'Place one pin on the globe or map, then lock in your only guess for today.':
-    'Place one pin on the globe or map, then lock in your only guess for today.',
+  'Place one pin on the map, then lock in your only guess for today.':
+    'Place one pin on the map, then lock in your only guess for today.',
   'Place the capital of {{country}}': 'Place the capital of {{country}}',
+  'Use the globe to place one point for the capital.':
+    'Use the globe to place one point for the capital.',
   'Placed pin': 'Placed pin',
   'Placement locked': 'Placement locked',
   'Play': 'Play',

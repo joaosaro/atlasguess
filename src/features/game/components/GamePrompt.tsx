@@ -69,7 +69,7 @@ export function GamePrompt({
           : hasGuessedToday
           ? t('Your guess is locked. Come back after your next local midnight reset.')
           : t(
-              'Place one pin on the globe or map, then lock in your only guess for today.',
+              'Place one pin on the map, then lock in your only guess for today.',
             )}
       </p>
     </section>

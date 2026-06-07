@@ -1,8 +1,8 @@
 const fr = {
   About: 'À propos',
   'About AtlasGuess': 'À propos d’AtlasGuess',
-  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, two map views, and lightweight data handling.':
-    'AtlasGuess est un jeu de géographie quotidien centré sur une seule tentative de pays à fort enjeu par jour. Le produit reste volontairement simple : un défi quotidien, deux vues cartographiques et une gestion légère des données.',
+  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a globe-based capital step, and lightweight data handling.':
+    'AtlasGuess est un jeu de géographie quotidien centré sur une seule tentative de pays à fort enjeu par jour. Le produit reste volontairement simple : un défi quotidien, une étape pays sur la carte, une étape capitale sur le globe et une gestion légère des données.',
   'How the game works': 'Fonctionnement du jeu',
   'Each local day, AtlasGuess selects one country target for players who share the same day key. Players get one main country guess. After the result is locked, the game can reveal follow-up capital challenges without changing the main outcome.':
     'Chaque jour local, AtlasGuess sélectionne un pays cible pour les joueurs qui partagent la même clé de jour. Les joueurs disposent d’une seule tentative principale sur le pays. Une fois le résultat verrouillé, le jeu peut révéler des défis supplémentaires sur les capitales sans modifier le résultat principal.',
@@ -32,8 +32,8 @@ const fr = {
   'Purposes and legal bases': 'Finalités et bases légales',
   'AtlasGuess processes this data to run the daily game, enforce the one-guess-per-day rule, restore your result, prevent abuse, and understand country-level usage patterns. For users in the European Union, these activities are generally carried out on the basis of providing the requested service and the operator\'s legitimate interests in operating and defending the game.':
     'AtlasGuess traite ces données pour faire fonctionner le jeu quotidien, appliquer la règle d’une seule tentative par jour, restaurer votre résultat, prévenir les abus et comprendre les habitudes d’utilisation au niveau des pays. Pour les utilisateurs de l’Union européenne, ces activités reposent généralement sur la fourniture du service demandé et sur les intérêts légitimes de l’exploitant à exploiter et protéger le jeu.',
-  'Optional remembered preferences, such as saved view mode, are stored only after the device has opted into preference storage.':
-    'Les préférences facultatives mémorisées, comme le mode d’affichage enregistré, ne sont stockées qu’après l’acceptation du stockage des préférences par l’appareil.',
+  'Optional remembered preferences, such as language, are stored only after the device has opted into preference storage.':
+    'Les préférences facultatives mémorisées, comme la langue, ne sont stockées qu’après l’acceptation du stockage des préférences par l’appareil.',
   'Processors and transfers': 'Sous-traitants et transferts',
   'AtlasGuess uses Vercel for hosting and request handling and Supabase for database infrastructure. Depending on deployment configuration, data may be processed outside your home country. If data is transferred outside the EEA, AtlasGuess expects its providers to rely on their standard transfer mechanisms and contractual commitments.':
     'AtlasGuess utilise Vercel pour l’hébergement et le traitement des requêtes, et Supabase pour l’infrastructure de base de données. Selon la configuration de déploiement, les données peuvent être traitées en dehors de votre pays de résidence. Si des données sont transférées hors de l’EEE, AtlasGuess s’attend à ce que ses prestataires s’appuient sur leurs mécanismes standards de transfert et leurs engagements contractuels.',
@@ -66,8 +66,12 @@ const fr = {
   'Today\'s round is unavailable': 'La manche du jour est indisponible',
   'Your guess is locked. Come back after your next local midnight reset.':
     'Votre tentative est verrouillée. Revenez après la prochaine réinitialisation locale de minuit.',
-  'Place one pin on the globe or map, then lock in your only guess for today.':
-    'Placez un repère sur le globe ou la carte, puis validez votre unique tentative du jour.',
+  'Place one pin on the map, then lock in your only guess for today.':
+    'Placez un repère sur la carte, puis validez votre unique tentative du jour.',
+  'AtlasGuess can remember optional settings like language on this device. Core gameplay storage stays separate and still works either way.':
+    'AtlasGuess peut mémoriser des réglages facultatifs comme la langue sur cet appareil. Le stockage essentiel au jeu reste séparé et fonctionne dans tous les cas.',
+  'Use the globe to place one point for the capital.':
+    'Utilisez le globe pour placer un point correspondant à la capitale.',
   Preferences: 'Préférences',
   'Yes, remember preferences': 'Oui, mémoriser les préférences',
   'No, session only': 'Non, session uniquement',
@@ -109,8 +113,6 @@ const fr = {
     'état de la tentative sur le pays du jour et données de restauration du résultat',
   'current-day draft answers for bonus challenges':
     'brouillons de réponses du jour pour les défis bonus',
-  'saved globe or map preference only after optional preference storage is accepted':
-    'préférence enregistrée pour le globe ou la carte uniquement après acceptation du stockage facultatif des préférences',
   'This page collects the operator contact path and the main source attributions used by the AtlasGuess MVP.':
     'Cette page rassemble le point de contact de l’exploitant et les principales attributions de sources utilisées par le MVP d’AtlasGuess.',
   Operator: 'Exploitant',
@@ -122,8 +124,8 @@ const fr = {
   Attribution: 'Attribution',
   'AtlasGuess uses Leaflet in map mode with tiles attributed to OpenStreetMap contributors and CARTO. Country boundary geometry is derived from Natural Earth Admin 0 data. Additional open-source libraries are credited through the project source and package metadata.':
     'AtlasGuess utilise Leaflet en mode carte avec des tuiles attribuées aux contributeurs OpenStreetMap et à CARTO. La géométrie des frontières des pays provient des données Natural Earth Admin 0. Les bibliothèques open source supplémentaires sont créditées dans le code source du projet et dans les métadonnées des paquets.',
-  'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and view preferences, and it stores gameplay results server-side so one daily guess can be enforced.':
-    'AtlasGuess est conçu pour fonctionner avec un minimum de données. Le jeu utilise le stockage local du navigateur pour un identifiant client stable et les préférences d’affichage, et il stocke les résultats de jeu côté serveur afin qu’une seule tentative par jour puisse être appliquée.',
+  'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and optional language preference, and it stores gameplay results server-side so one daily guess can be enforced.':
+    'AtlasGuess est conçu pour fonctionner avec un minimum de données. Le jeu utilise le stockage local du navigateur pour un identifiant client stable et une préférence de langue facultative, et il stocke les résultats de jeu côté serveur afin qu’une seule tentative par jour puisse être appliquée.',
   'All four results': 'Les quatre résultats',
   'Choose one flag, then submit.':
     'Choisissez un drapeau, puis validez.',

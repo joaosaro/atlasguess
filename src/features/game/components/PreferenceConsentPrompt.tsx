@@ -25,7 +25,7 @@ export function PreferenceConsentPrompt({
         </p>
         <p className="panel-copy">
           {t(
-            'AtlasGuess can remember optional settings like view mode on this device. Core gameplay storage stays separate and still works either way.',
+            'AtlasGuess can remember optional settings like language on this device. Core gameplay storage stays separate and still works either way.',
           )}
         </p>
       </div>

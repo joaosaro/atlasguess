@@ -55,7 +55,7 @@ export function LegalPageLayout({
           </h2>
           <p className="panel-copy">
             {t(
-              'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and view preferences, and it stores gameplay results server-side so one daily guess can be enforced.',
+              'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and optional language preference, and it stores gameplay results server-side so one daily guess can be enforced.',
               { siteName: SITE_NAME },
             )}
           </p>

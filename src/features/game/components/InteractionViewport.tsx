@@ -51,7 +51,7 @@ export function InteractionViewport({
       ? t('Guess locked')
       : hasSelection
         ? t('Current pin')
-        : t('Place one pin on the globe or map, then lock in your only guess for today.'))
+        : t('Place one pin on the map, then lock in your only guess for today.'))
 
   return (
     <section

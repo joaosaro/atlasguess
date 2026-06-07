@@ -84,12 +84,6 @@ function Privacy() {
             <code>atlasguess:bonusDrafts</code>:{' '}
             {t('current-day draft answers for bonus challenges')}
           </li>
-          <li>
-            <code>atlasguess:viewMode</code>:{' '}
-            {t(
-              'saved globe or map preference only after optional preference storage is accepted',
-            )}
-          </li>
         </ul>
       </LegalSection>
 
@@ -114,7 +108,7 @@ function Privacy() {
         </p>
         <p className="panel-copy">
           {t(
-            'Optional remembered preferences, such as saved view mode, are stored only after the device has opted into preference storage.',
+            'Optional remembered preferences, such as language, are stored only after the device has opted into preference storage.',
           )}
         </p>
       </LegalSection>

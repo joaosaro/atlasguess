@@ -1,10 +1,9 @@
-import type { GuessFeedback, MapPoint, ViewMode } from '../types'
+import type { GuessFeedback, MapPoint } from '../types'
 
 export const STORAGE_KEYS = {
   clientUserId: 'atlasguess:clientUserId',
   dailyGuess: 'atlasguess:dailyGuess',
   bonusDrafts: 'atlasguess:bonusDrafts',
-  viewMode: 'atlasguess:viewMode',
   consentPreferences: 'atlasguess:consentPreferences',
   locale: 'atlasguess:locale',
 } as const
@@ -165,23 +164,6 @@ export function isRequiredStorageAvailable(): boolean {
   } catch {
     return false
   }
-}
-
-export function getStoredViewMode(): ViewMode {
-  if (typeof window === 'undefined') {
-    return 'map'
-  }
-
-  const value = readLocalStorage(STORAGE_KEYS.viewMode)
-  return value === 'globe' || value === 'map' ? value : 'map'
-}
-
-export function setStoredViewMode(viewMode: ViewMode): void {
-  writeLocalStorage(STORAGE_KEYS.viewMode, viewMode)
-}
-
-export function clearStoredViewMode(): void {
-  removeLocalStorage(STORAGE_KEYS.viewMode)
 }
 
 export function getStoredLocale() {
@@ -394,7 +376,6 @@ export function clearStoredGameState(): void {
   removeLocalStorage(STORAGE_KEYS.clientUserId)
   removeLocalStorage(STORAGE_KEYS.dailyGuess)
   removeLocalStorage(STORAGE_KEYS.bonusDrafts)
-  removeLocalStorage(STORAGE_KEYS.viewMode)
   removeLocalStorage(STORAGE_KEYS.locale)
   removeLocalStorage(STORAGE_KEYS.consentPreferences)
   removeLocalStorage('atlasguess:devOverrideCountryIso2')

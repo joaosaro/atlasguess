@@ -361,7 +361,9 @@ export function GameScreen({
                 statusLabelOverride={
                   session.bonusRounds.capitalPlace.status === 'locked'
                     ? 'Unlocks after capital challenge'
-                    : undefined
+                    : session.bonusRounds.capitalPlace.status === 'available'
+                      ? t('Use the globe to place one point for the capital.')
+                      : undefined
                 }
                 lockedLabel="Placement locked"
                 lockedActionLabel="Back to Country"
