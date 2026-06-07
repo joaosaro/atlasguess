@@ -127,6 +127,9 @@ const es = {
   'All four results': 'Los cuatro resultados',
   'Choose one flag, then submit.':
     'Elige una bandera y envíala.',
+  'Continue to Capital': 'Continuar a Capital',
+  'Continue to Flag': 'Continuar a Bandera',
+  'Continue to Place It': 'Continuar a Ubicar',
   'Correct flag': 'Bandera correcta',
   'Correct. You picked the right flag.':
     'Correcto. Elegiste la bandera correcta.',
@@ -135,6 +138,7 @@ const es = {
   'Which flag belongs to {{country}}?':
     '¿Qué bandera pertenece a {{country}}?',
   'Your selection': 'Tu selección',
+  'View results': 'Ver resultados',
 } satisfies Record<string, string>
 
 export default es

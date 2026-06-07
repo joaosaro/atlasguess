@@ -103,14 +103,20 @@ vi.mock('./GlobeView', () => ({
 
 describe('GameShell action states', () => {
   const scrollIntoView = vi.fn()
+  const focus = vi.fn()
   let reducedMotionMatches = false
 
   beforeEach(() => {
     vi.useFakeTimers()
     scrollIntoView.mockReset()
+    focus.mockReset()
     Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
       configurable: true,
       value: scrollIntoView,
+    })
+    Object.defineProperty(HTMLElement.prototype, 'focus', {
+      configurable: true,
+      value: focus,
     })
     Object.defineProperty(window, 'matchMedia', {
       configurable: true,
@@ -236,7 +242,16 @@ describe('GameShell action states', () => {
   it('keeps the confirm action disabled before a pin is placed', () => {
     render(<GameShell />)
 
-    expect(screen.queryByRole('tablist')).toBe(null)
+    expect(screen.getByRole('tablist')).toBeTruthy()
+    expect(
+      screen.getByRole('tab', { name: /2\.\s*capital.*locked/i }),
+    ).toHaveProperty('disabled', true)
+    expect(
+      screen.getByRole('tab', { name: /3\.\s*place it.*locked/i }),
+    ).toHaveProperty('disabled', true)
+    expect(
+      screen.getByRole('tab', { name: /4\.\s*flag.*locked/i }),
+    ).toHaveProperty('disabled', true)
     expect(
       screen.getByRole('button', { name: 'Lock my guess' }),
     ).toHaveProperty('disabled', true)
@@ -253,11 +268,9 @@ describe('GameShell action states', () => {
     ).toHaveProperty('disabled', false)
   })
 
-  it('shows a CTA to continue after the guess is confirmed', () => {
+  it('keeps Country active after confirmation and advances through its bottom CTA', () => {
     mockSession.mainSelectedPoint = { lat: 38.72, lng: -9.13 }
     mockSession.pointForPanel = mockSession.mainSelectedPoint
-    mockSession.hasGuessedToday = true
-    mockSession.session.mainRound.status = 'revealed'
     mockSession.feedback = {
       inside: true,
       distanceKm: 0,
@@ -276,6 +289,11 @@ describe('GameShell action states', () => {
         ],
       },
     }
+
+    const { rerender } = render(<GameShell />)
+
+    mockSession.hasGuessedToday = true
+    mockSession.session.mainRound.status = 'revealed'
     mockSession.session.mainRound.feedback = mockSession.feedback
     mockSession.session.bonusRounds.capitalGuess.status = 'available'
     mockSession.session.bonusRounds.capitalGuess.options = [
@@ -285,9 +303,8 @@ describe('GameShell action states', () => {
     ]
     mockSession.session.ui.activeStep = 'capital-guess'
 
-    render(<GameShell />)
+    rerender(<GameShell />)
 
-    expect(screen.getByRole('tablist')).not.toBe(null)
     expect(
       screen
         .getByRole('tab', { name: /1\.\s*country/i })
@@ -298,15 +315,19 @@ describe('GameShell action states', () => {
         .getByRole('tab', { name: /2\.\s*capital/i })
         .getAttribute('aria-selected'),
     ).toBe('false')
+    expect(screen.queryByText('What is the capital of Portugal?')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to Capital' }))
+
     expect(
-      screen.getByText(
-        (_, element) =>
-          element?.textContent === 'Click Capital in the step bar to continue.',
-      ),
-    ).toBeTruthy()
-    expect(
-      screen.getByRole('button', { name: '↓ Capital challenge ↓' }),
-    ).toBeTruthy()
+      screen
+        .getByRole('tab', { name: /2\.\s*capital/i })
+        .getAttribute('aria-selected'),
+    ).toBe('true')
+    expect(screen.getByText('What is the capital of Portugal?')).toBeTruthy()
+    expect(screen.queryByText('Map view')).toBeNull()
+    expect(scrollIntoView).not.toHaveBeenCalled()
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true })
   })
 
   it('keeps step 3 active when the session unlocks step 4 after capital placement', () => {
@@ -392,14 +413,11 @@ describe('GameShell action states', () => {
         .getAttribute('aria-selected'),
     ).toBe('false')
     expect(
-      screen.getByText(
-        (_, element) =>
-          element?.textContent === 'Click Flag in the step bar to continue.',
-      ),
+      screen.getByRole('button', { name: 'Continue to Flag' }),
     ).toBeTruthy()
   })
 
-  it('uses the CTA to move to the next unlocked step', () => {
+  it('restores the next unfinished reachable step', () => {
     mockSession.mainSelectedPoint = { lat: 38.72, lng: -9.13 }
     mockSession.pointForPanel = mockSession.mainSelectedPoint
     mockSession.hasGuessedToday = true
@@ -429,22 +447,20 @@ describe('GameShell action states', () => {
       'Porto',
       'Madrid',
     ]
+    mockSession.session.ui.activeStep = 'capital-guess'
 
     render(<GameShell />)
-
-    fireEvent.click(
-      screen.getByRole('button', { name: '↓ Capital challenge ↓' }),
-    )
 
     expect(
       screen
         .getByRole('tab', { name: /2\.\s*capital/i })
         .getAttribute('aria-selected'),
     ).toBe('true')
-    expect(scrollIntoView).toHaveBeenCalled()
+    expect(screen.getByText('What is the capital of Portugal?')).toBeTruthy()
+    expect(scrollIntoView).not.toHaveBeenCalled()
   })
 
-  it('replaces the step 2 submit action with a jump to step 3 CTA', () => {
+  it('uses the Capital result CTA to open Place It without scrolling', () => {
     mockSession.hasGuessedToday = true
     mockSession.session.mainRound.status = 'revealed'
     mockSession.feedback = {
@@ -484,14 +500,17 @@ describe('GameShell action states', () => {
 
     expect(screen.queryByRole('button', { name: 'Submit answer' })).toBeNull()
 
-    fireEvent.click(screen.getByRole('button', { name: '↑ Jump to step 3 ↑' }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Continue to Place It' }),
+    )
 
     expect(
       screen
         .getByRole('tab', { name: /3\.\s*place it/i })
         .getAttribute('aria-selected'),
     ).toBe('true')
-    expect(scrollIntoView).toHaveBeenCalled()
+    expect(screen.getByLabelText('Capital placement map')).toBeTruthy()
+    expect(scrollIntoView).not.toHaveBeenCalled()
   })
 
   it('keeps step 2 active when step 3 unlocks after the capital answer resolves', () => {
@@ -549,11 +568,11 @@ describe('GameShell action states', () => {
         .getAttribute('aria-selected'),
     ).toBe('false')
     expect(
-      screen.getByRole('button', { name: '↑ Jump to step 3 ↑' }),
+      screen.getByRole('button', { name: 'Continue to Place It' }),
     ).toBeTruthy()
   })
 
-  it('shows the next-step cue from step 3 when the flag round unlocks', () => {
+  it('uses the Place It result CTA to open Flag', () => {
     mockSession.hasGuessedToday = true
     mockSession.session.mainRound.status = 'revealed'
     mockSession.feedback = {
@@ -603,18 +622,24 @@ describe('GameShell action states', () => {
     fireEvent.click(screen.getByRole('tab', { name: /3\.\s*place it/i }))
 
     expect(
-      screen.getByText(
-        (_, element) =>
-          element?.textContent === 'Click Flag in the step bar to continue.',
-      ),
-    ).toBeTruthy()
-    expect(
       screen.queryByRole('button', { name: 'Submit placement' }),
     ).toBeNull()
-    expect(screen.getByRole('button', { name: 'Jump to step 4' })).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to Flag' }))
+
+    expect(
+      screen
+        .getByRole('tab', { name: /4\.\s*flag/i })
+        .getAttribute('aria-selected'),
+    ).toBe('true')
+    expect(
+      screen.getByRole('heading', {
+        name: 'Which flag belongs to Portugal?',
+      }),
+    ).toBeTruthy()
   })
 
-  it('shows only the recap CTA after the final round completes and hides it after click', () => {
+  it('opens the recap from Flag and exits it when a completed step is selected', () => {
     mockSession.hasGuessedToday = true
     mockSession.session.phase = 'revealed-bonus-complete'
     mockSession.session.mainRound.status = 'revealed'
@@ -663,28 +688,29 @@ describe('GameShell action states', () => {
     mockSession.session.bonusRounds.flag.correctAnswerIso2 = 'PT'
     mockSession.session.bonusRounds.flag.isCorrect = true
 
-    const { container } = render(<GameShell />)
+    render(<GameShell />)
 
-    fireEvent.click(screen.getByRole('tab', { name: /4\.\s*flag/i }))
-
-    expect(
-      screen.getByRole('button', { name: 'Recap the results' }),
-    ).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'View results' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Skip bonus' })).toBeNull()
     expect(screen.queryByText('All four results')).toBeNull()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Recap the results' }))
+    fireEvent.click(screen.getByRole('button', { name: 'View results' }))
 
-    expect(
-      screen.queryByRole('button', { name: 'Recap the results' }),
-    ).toBeNull()
+    expect(screen.queryByRole('button', { name: 'View results' })).toBeNull()
     expect(screen.getByText('All four results')).toBeTruthy()
     expect(
       screen.queryByRole('heading', {
         name: 'Which flag belongs to Portugal?',
       }),
     ).toBeNull()
-    expect(container.querySelector('#play-stage')).toBeNull()
+
+    fireEvent.click(screen.getByRole('tab', { name: /1\.\s*country/i }))
+
+    expect(screen.queryByText('All four results')).toBeNull()
+    expect(screen.getByRole('tabpanel')).toHaveProperty(
+      'id',
+      'daily-step-panel-daily-round',
+    )
   })
 
   it('fires confetti once when step 1 becomes correct', () => {

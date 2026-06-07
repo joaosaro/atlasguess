@@ -230,6 +230,9 @@ const da = {
   'All four results': 'Alle fire resultater',
   'Choose one flag, then submit.':
     'Vælg ét flag, og indsend derefter.',
+  'Continue to Capital': 'Fortsæt til Hovedstad',
+  'Continue to Flag': 'Fortsæt til Flag',
+  'Continue to Place It': 'Fortsæt til Placering',
   'Correct flag': 'Korrekt flag',
   'Correct. You picked the right flag.':
     'Korrekt. Du valgte det rigtige flag.',
@@ -238,6 +241,7 @@ const da = {
   'Which flag belongs to {{country}}?':
     'Hvilket flag hører til {{country}}?',
   'Your selection': 'Dit valg',
+  'View results': 'Se resultater',
 } satisfies Record<string, string>
 
 export default da

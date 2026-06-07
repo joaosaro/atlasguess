@@ -127,6 +127,9 @@ const fr = {
   'All four results': 'Les quatre résultats',
   'Choose one flag, then submit.':
     'Choisissez un drapeau, puis validez.',
+  'Continue to Capital': 'Continuer vers Capitale',
+  'Continue to Flag': 'Continuer vers Drapeau',
+  'Continue to Place It': 'Continuer vers Placement',
   'Correct flag': 'Bon drapeau',
   'Correct. You picked the right flag.':
     'Correct. Vous avez choisi le bon drapeau.',
@@ -135,6 +138,7 @@ const fr = {
   'Which flag belongs to {{country}}?':
     'Quel drapeau appartient à {{country}} ?',
   'Your selection': 'Votre sélection',
+  'View results': 'Voir les résultats',
 } satisfies Record<string, string>
 
 export default fr

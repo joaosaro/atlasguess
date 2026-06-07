@@ -51,6 +51,47 @@ export function DailyStepNav({
     { id: 'capital-place', label: t('Place It') },
     { id: 'flag', label: t('Flag') },
   ]
+  const reachableSteps = steps.filter((step) =>
+    isStepReachable(session, step.id),
+  )
+
+  function selectStep(step: DailyStep) {
+    onStepChange(step)
+    document.getElementById(`daily-step-tab-${step}`)?.focus()
+  }
+
+  function handleStepKeyDown(
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    step: DailyStep,
+  ) {
+    const currentIndex = reachableSteps.findIndex(
+      (reachableStep) => reachableStep.id === step,
+    )
+
+    if (currentIndex < 0) {
+      return
+    }
+
+    let targetIndex: number | null = null
+
+    if (event.key === 'ArrowRight') {
+      targetIndex = (currentIndex + 1) % reachableSteps.length
+    } else if (event.key === 'ArrowLeft') {
+      targetIndex =
+        (currentIndex - 1 + reachableSteps.length) % reachableSteps.length
+    } else if (event.key === 'Home') {
+      targetIndex = 0
+    } else if (event.key === 'End') {
+      targetIndex = reachableSteps.length - 1
+    }
+
+    if (targetIndex === null) {
+      return
+    }
+
+    event.preventDefault()
+    selectStep(reachableSteps[targetIndex].id)
+  }
 
   return (
     <nav className="step-nav-card" aria-label={t('Daily steps')}>
@@ -73,25 +114,42 @@ export function DailyStepNav({
                   : t('Current')
 
           return (
-            <button
-              key={step.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              aria-controls={`daily-step-panel-${step.id}`}
-              aria-label={`${index + 1}. ${step.label}. ${statusLabel}`}
-              tabIndex={isActive ? 0 : -1}
-              disabled={!isReachable}
-              className={`step-nav-item step-nav-item-${status} ${
-                isActive ? 'step-nav-item-active' : ''
-              }`}
-              onClick={() => onStepChange(step.id)}
-            >
-              <span className="step-nav-index">{index + 1}</span>
-              <div className="step-nav-copy">
-                <strong>{step.label}</strong>
-              </div>
-            </button>
+            <div className="step-nav-segment" key={step.id}>
+              <button
+                id={`daily-step-tab-${step.id}`}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-controls={`daily-step-panel-${step.id}`}
+                aria-label={`${index + 1}. ${step.label}. ${statusLabel}`}
+                tabIndex={isActive ? 0 : -1}
+                disabled={!isReachable}
+                className={`step-nav-item step-nav-item-${status} ${
+                  isActive ? 'step-nav-item-active' : ''
+                }`}
+                onClick={() => selectStep(step.id)}
+                onKeyDown={(event) => handleStepKeyDown(event, step.id)}
+              >
+                <span className="step-nav-index" aria-hidden="true">
+                  {status === 'done'
+                    ? '✓'
+                    : status === 'skipped'
+                      ? '−'
+                      : status === 'locked'
+                        ? '🔒'
+                        : index + 1}
+                </span>
+                <span className="step-nav-copy">
+                  <strong>{step.label}</strong>
+                </span>
+              </button>
+              {index < steps.length - 1 ? (
+                <span
+                  className={`step-nav-connector step-nav-connector-${status}`}
+                  aria-hidden="true"
+                />
+              ) : null}
+            </div>
           )
         })}
       </div>

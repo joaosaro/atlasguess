@@ -228,6 +228,9 @@ const cs = {
   'All four results': 'Všechny čtyři výsledky',
   'Choose one flag, then submit.':
     'Vyberte jednu vlajku a odešlete odpověď.',
+  'Continue to Capital': 'Pokračovat na Hlavní město',
+  'Continue to Flag': 'Pokračovat na Vlajku',
+  'Continue to Place It': 'Pokračovat na Umístění',
   'Correct flag': 'Správná vlajka',
   'Correct. You picked the right flag.':
     'Správně. Vybrali jste správnou vlajku.',
@@ -236,6 +239,7 @@ const cs = {
   'Which flag belongs to {{country}}?':
     'Která vlajka patří k {{country}}?',
   'Your selection': 'Váš výběr',
+  'View results': 'Zobrazit výsledky',
 } satisfies Record<string, string>
 
 export default cs
