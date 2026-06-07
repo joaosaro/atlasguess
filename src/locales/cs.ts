@@ -1,8 +1,8 @@
 const cs = {
   About: 'O hře',
   'About AtlasGuess': 'O AtlasGuess',
-  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, two map views, and lightweight data handling.':
-    'AtlasGuess je denní zeměpisná hra postavená na jednom důležitém tipu země za den. Produkt je záměrně malý: jedna denní výzva, dva mapové pohledy a lehké nakládání s daty.',
+  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a globe-based capital step, and lightweight data handling.':
+    'AtlasGuess je denní zeměpisná hra postavená na jednom důležitém tipu země za den. Produkt je záměrně malý: jedna denní výzva, krok se zemí na mapě, krok s hlavním městem na glóbu a lehké nakládání s daty.',
   'How the game works': 'Jak hra funguje',
   'Each local day, AtlasGuess selects one country target for players who share the same day key. Players get one main country guess. After the result is locked, the game can reveal follow-up capital challenges without changing the main outcome.':
     'Každý místní den AtlasGuess vybere jednu cílovou zemi pro hráče, kteří sdílejí stejný denní klíč. Hráči mají jeden hlavní tip na zemi. Po uzamčení výsledku může hra odhalit navazující výzvy s hlavními městy, aniž by změnila hlavní výsledek.',
@@ -72,8 +72,10 @@ const cs = {
   "Today's round is unavailable": 'Dnešní kolo není dostupné',
   'Your guess is locked. Come back after your next local midnight reset.':
     'Váš tip je uzamčen. Vraťte se po dalším místním resetu o půlnoci.',
-  'Place one pin on the globe or map, then lock in your only guess for today.':
-    'Umístěte jeden bod na glóbus nebo mapu a potvrďte svůj jediný dnešní tip.',
+  'Place one pin on the map, then lock in your only guess for today.':
+    'Umístěte jeden bod na mapu a potvrďte svůj jediný dnešní tip.',
+  'Use the globe to place one point for the capital.':
+    'Pomocí glóbu umístěte jeden bod pro hlavní město.',
   Preferences: 'Předvolby',
   "Remember this device's preferences?":
     'Zapamatovat předvolby tohoto zařízení?',

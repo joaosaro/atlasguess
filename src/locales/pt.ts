@@ -1,8 +1,8 @@
 const pt = {
   About: 'Sobre',
   'About AtlasGuess': 'Sobre o AtlasGuess',
-  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, two map views, and lightweight data handling.':
-    'O AtlasGuess é um jogo diário de geografia construído em torno de um único palpite de país por dia, com peso real. O produto é intencionalmente pequeno: um desafio diário, duas vistas de mapa e tratamento de dados leve.',
+  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a globe-based capital step, and lightweight data handling.':
+    'O AtlasGuess é um jogo diário de geografia construído em torno de um único palpite de país por dia, com peso real. O produto é intencionalmente pequeno: um desafio diário, um passo de país no mapa, um passo de capital no globo e tratamento de dados leve.',
   'How the game works': 'Como o jogo funciona',
   'Each local day, AtlasGuess selects one country target for players who share the same day key. Players get one main country guess. After the result is locked, the game can reveal follow-up capital challenges without changing the main outcome.':
     'Em cada dia local, o AtlasGuess seleciona um país-alvo para os jogadores que partilham a mesma chave de dia. Os jogadores recebem um palpite principal de país. Depois de o resultado ficar bloqueado, o jogo pode revelar desafios extra sobre capitais sem alterar o resultado principal.',
@@ -34,8 +34,10 @@ const pt = {
   'Today\'s round is unavailable': 'A ronda de hoje não está disponível',
   'Your guess is locked. Come back after your next local midnight reset.':
     'A tua resposta está bloqueada. Volta depois da próxima reposição local à meia-noite.',
-  'Place one pin on the globe or map, then lock in your only guess for today.':
-    'Coloca um pino no globo ou no mapa e confirma a tua única tentativa de hoje.',
+  'Place one pin on the map, then lock in your only guess for today.':
+    'Coloca um pino no mapa e confirma a tua única tentativa de hoje.',
+  'Use the globe to place one point for the capital.':
+    'Usa o globo para colocar um ponto para a capital.',
   Preferences: 'Preferências',
   'Remember this device\'s preferences?':
     'Guardar as preferências deste dispositivo?',

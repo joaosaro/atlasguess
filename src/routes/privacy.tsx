@@ -58,7 +58,7 @@ function Privacy() {
       <LegalSection title="Browser storage">
         <p className="panel-copy">
           {t(
-            'AtlasGuess automatically stores the current local-day session, view preference, and language preference in localStorage. This information stays in the current browser and is used to restore the game after a reload.',
+            'AtlasGuess automatically stores the current local-day session and language preference in localStorage. This information stays in the current browser and is used to restore the game after a reload.',
           )}
         </p>
         <ul className="legal-list">
@@ -67,16 +67,12 @@ function Privacy() {
             {t('current-day drafts, answers, and evaluated results')}
           </li>
           <li>
-            <code>atlasguess:viewMode</code>:{' '}
-            {t('saved globe or map preference')}
-          </li>
-          <li>
             <code>atlasguess:locale</code>: {t('saved language preference')}
           </li>
         </ul>
         <p className="panel-copy">
           {t(
-            'The daily session is replaced when a new local day starts. View and language preferences remain until you change them or clear browser storage.',
+            'The daily session is replaced when a new local day starts. The language preference remains until you change it or clear browser storage.',
           )}
         </p>
       </LegalSection>

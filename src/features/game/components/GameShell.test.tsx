@@ -1,11 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { vi } from 'vitest'
-import type {
-  DailySessionState,
-  GuessFeedback,
-  MapPoint,
-  ViewMode,
-} from '../types'
+import type { DailySessionState, GuessFeedback, MapPoint } from '../types'
 import { GameShell } from './GameShell'
 
 const mockDevOverride = vi.hoisted(() => ({
@@ -73,13 +68,6 @@ const mockSession = vi.hoisted(() => ({
 
 const mockUseDailySession = vi.hoisted(() => vi.fn())
 const mockUseRequiredStorage = vi.hoisted(() => vi.fn())
-
-vi.mock('../hooks/useViewPreference', () => ({
-  useViewPreference: () => ({
-    viewMode: 'map' as ViewMode,
-    setViewMode: vi.fn(),
-  }),
-}))
 
 vi.mock('../hooks/useDevCountryOverride', () => ({
   useDevCountryOverride: () => mockDevOverride,
@@ -242,6 +230,12 @@ describe('GameShell action states', () => {
   it('keeps the confirm action disabled before a pin is placed', () => {
     render(<GameShell />)
 
+    expect(screen.getByText('Map view')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Globe' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Map' })).toBeNull()
+    expect(mockUseDailySession).toHaveBeenCalledWith(
+      expect.objectContaining({ viewMode: 'map' }),
+    )
     expect(screen.getByRole('tablist')).toBeTruthy()
     expect(
       screen.getByRole('tab', { name: /2\.\s*capital.*locked/i }),
@@ -509,7 +503,8 @@ describe('GameShell action states', () => {
         .getByRole('tab', { name: /3\.\s*place it/i })
         .getAttribute('aria-selected'),
     ).toBe('true')
-    expect(screen.getByLabelText('Capital placement map')).toBeTruthy()
+    expect(screen.getByLabelText('Capital placement globe')).toBeTruthy()
+    expect(screen.getByText('Globe view')).toBeTruthy()
     expect(scrollIntoView).not.toHaveBeenCalled()
   })
 

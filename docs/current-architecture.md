@@ -1,6 +1,6 @@
 # AtlasGuess Current Architecture
 
-Last updated: 2026-06-06
+Last updated: 2026-06-07
 
 ## Overview
 
@@ -15,7 +15,7 @@ are deterministic evaluators and retain no player state.
 - Computes the local `dayKey` and rolls over at local midnight.
 - Owns the `DailySessionState` reducer and step progression.
 - Stores one validated `atlasguess:dailySession:v2` document.
-- Stores view mode and locale preferences.
+- Stores the optional locale preference.
 - Does not create a player identifier.
 
 `localDailySession.ts` validates the schema version, coordinates, result
@@ -59,6 +59,7 @@ device can reset progress.
 - `MapView` delegates Leaflet lifecycle to `useLeafletMap`.
 - The map stays visibly loading until Leaflet registers its click handler.
 - `GlobeView` uses `react-globe.gl` through `useGlobeViewport`.
+- Country always renders `MapView`; Place It always renders `GlobeView`.
 - Renderer modules are loaded dynamically.
 
 The first-click guard in `MapView.test.tsx` is mandatory regression coverage.
@@ -81,7 +82,7 @@ Key coverage includes:
 - complete bonus progression restore
 - stateless deterministic evaluators
 - Leaflet first-live-click behavior
-- view and locale preference persistence
+- fixed renderer assignment and locale preference persistence
 
 Use Node.js 24 and run:
 

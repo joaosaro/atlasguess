@@ -1,7 +1,4 @@
-import type { ViewMode } from '../types'
-
 export const STORAGE_KEYS = {
-  viewMode: 'atlasguess:viewMode',
   locale: 'atlasguess:locale',
 } as const
 
@@ -55,19 +52,6 @@ export function isRequiredStorageAvailable(): boolean {
   } catch {
     return false
   }
-}
-
-export function getStoredViewMode(): ViewMode {
-  const value = readLocalStorage(STORAGE_KEYS.viewMode)
-  return value === 'globe' || value === 'map' ? value : 'map'
-}
-
-export function setStoredViewMode(viewMode: ViewMode): void {
-  writeLocalStorage(STORAGE_KEYS.viewMode, viewMode)
-}
-
-export function clearStoredViewMode(): void {
-  removeLocalStorage(STORAGE_KEYS.viewMode)
 }
 
 export function getStoredLocale(): string | null {

@@ -10,8 +10,8 @@ const en = {
     'AtlasGuess daily geography game preview',
   'AtlasGuess does not sell personal data and does not use targeted advertising in the MVP. If that changes, this page and any required opt-out mechanisms will be updated before launch of those features.':
     'AtlasGuess does not sell personal data and does not use targeted advertising in the MVP. If that changes, this page and any required opt-out mechanisms will be updated before launch of those features.',
-  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, two map views, and lightweight data handling.':
-    'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, two map views, and lightweight data handling.',
+  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a globe-based capital step, and lightweight data handling.':
+    'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a globe-based capital step, and lightweight data handling.',
   'AtlasGuess is a daily geography game. You may use the service for personal, non-commercial play, subject to these terms and any reasonable product limits applied to keep the game fair and available.':
     'AtlasGuess is a daily geography game. You may use the service for personal, non-commercial play, subject to these terms and any reasonable product limits applied to keep the game fair and available.',
   'AtlasGuess is a daily geography game with one guess per day.':
@@ -85,8 +85,8 @@ const en = {
   'Feedback': 'Feedback',
   'Flag': 'Flag',
   'Flag challenge': 'Flag challenge',
-  'Find the daily country on the globe or map, then tackle the capital bonus round.':
-    'Find the daily country on the globe or map, then tackle the capital bonus round.',
+  'Find the daily country on the map, then tackle the capital bonus round.':
+    'Find the daily country on the map, then tackle the capital bonus round.',
   'Globe': 'Globe',
   'Guess actions': 'Guess actions',
   'Guess locked': 'Guess locked',
@@ -134,8 +134,10 @@ const en = {
     'Outside the target. {{distance}} km {{direction}} of the country.',
   'Pending': 'Pending',
   'Place It': 'Place It',
-  'Place one pin on the globe or map, then lock in your only guess for today.':
-    'Place one pin on the globe or map, then lock in your only guess for today.',
+  'Place one pin on the map, then lock in your only guess for today.':
+    'Place one pin on the map, then lock in your only guess for today.',
+  'Use the globe to place one point for the capital.':
+    'Use the globe to place one point for the capital.',
   'Place the capital of {{country}}': 'Place the capital of {{country}}',
   'Placed pin': 'Placed pin',
   'Placement locked': 'Placement locked',

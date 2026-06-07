@@ -47,7 +47,8 @@ src/
 
 - The current browser is authoritative for daily progress.
 - `atlasguess:dailySession:v2` restores the complete current local-day session.
-- View mode and locale preferences are also stored in `localStorage`.
+- The optional locale preference is also stored in `localStorage`.
+- Country always uses Leaflet; Place It always uses `react-globe.gl`.
 - The application does not generate or transmit a stable player identifier.
 - Gameplay evaluation requests are processed transiently and are not written to
   an AtlasGuess database.

@@ -1,8 +1,8 @@
 const pl = {
   About: 'O grze',
   'About AtlasGuess': 'O AtlasGuess',
-  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, two map views, and lightweight data handling.':
-    'AtlasGuess to codzienna gra geograficzna oparta na jednym istotnym strzale kraju dziennie. Produkt jest celowo mały: jedno codzienne wyzwanie, dwa widoki mapy i lekkie przetwarzanie danych.',
+  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a globe-based capital step, and lightweight data handling.':
+    'AtlasGuess to codzienna gra geograficzna oparta na jednym istotnym strzale kraju dziennie. Produkt jest celowo mały: jedno codzienne wyzwanie, krok kraju na mapie, krok stolicy na globusie i lekkie przetwarzanie danych.',
   'How the game works': 'Jak działa gra',
   'Each local day, AtlasGuess selects one country target for players who share the same day key. Players get one main country guess. After the result is locked, the game can reveal follow-up capital challenges without changing the main outcome.':
     'Każdego lokalnego dnia AtlasGuess wybiera jeden kraj docelowy dla graczy, którzy mają ten sam klucz dnia. Gracze dostają jeden główny strzał kraju. Po zablokowaniu wyniku gra może ujawnić dodatkowe wyzwania dotyczące stolic bez zmiany głównego wyniku.',
@@ -72,8 +72,10 @@ const pl = {
   'Today\'s round is unavailable': 'Dzisiejsza runda jest niedostępna',
   'Your guess is locked. Come back after your next local midnight reset.':
     'Twój strzał jest zablokowany. Wróć po następnym lokalnym resecie o północy.',
-  'Place one pin on the globe or map, then lock in your only guess for today.':
-    'Umieść jeden znacznik na globusie lub mapie i potwierdź swój jedyny dzisiejszy strzał.',
+  'Place one pin on the map, then lock in your only guess for today.':
+    'Umieść jeden znacznik na mapie i potwierdź swój jedyny dzisiejszy strzał.',
+  'Use the globe to place one point for the capital.':
+    'Użyj globusa, aby umieścić jeden punkt dla stolicy.',
   Preferences: 'Preferencje',
   'Remember this device\'s preferences?':
     'Zapamiętać preferencje tego urządzenia?',

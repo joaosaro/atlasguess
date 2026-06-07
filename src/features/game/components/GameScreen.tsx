@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher'
 import { useDailySession } from '../hooks/useDailySession'
-import { useViewPreference } from '../hooks/useViewPreference'
 import { loadGlobeModule, loadLeafletModule } from '../lib/rendererModules'
 import type { DailySessionState, DailyStep } from '../types'
 import { BonusResultsSummary } from './BonusResultsSummary'
@@ -15,7 +14,6 @@ import { GamePrompt } from './GamePrompt'
 import { InteractionViewport } from './InteractionViewport'
 import { MainRoundSummary } from './MainRoundSummary'
 import { RendererSwitcher } from './RendererSwitcher'
-import { ViewToggle } from './ViewToggle'
 
 interface GameScreenProps {
   persist?: boolean
@@ -70,7 +68,6 @@ export function GameScreen({
   )
   const initializedDayKeyRef = useRef<string | null>(null)
   const previousHasGuessedRef = useRef(false)
-  const { viewMode, setViewMode } = useViewPreference({ persist })
   const {
     dayKey,
     session,
@@ -98,7 +95,7 @@ export function GameScreen({
     submitFlagAnswer,
     skipFlag,
   } = useDailySession({
-    viewMode,
+    viewMode: 'map',
     persist,
     overrideIso2,
     resetNonce,
@@ -109,26 +106,29 @@ export function GameScreen({
       return
     }
 
-    const preloadCurrentMode = () => {
-      if (viewMode === 'globe') {
-        void loadGlobeModule()
-        return
-      }
-
+    const preloadCountryMap = () => {
       void loadLeafletModule()
     }
 
     if (typeof window.requestIdleCallback === 'function') {
-      const idleId = window.requestIdleCallback(preloadCurrentMode, {
+      const idleId = window.requestIdleCallback(preloadCountryMap, {
         timeout: 800,
       })
 
       return () => window.cancelIdleCallback(idleId)
     }
 
-    const timeoutId = globalThis.setTimeout(preloadCurrentMode, 250)
+    const timeoutId = globalThis.setTimeout(preloadCountryMap, 250)
     return () => globalThis.clearTimeout(timeoutId)
-  }, [viewMode])
+  }, [])
+
+  useEffect(() => {
+    if (session.bonusRounds.capitalGuess.status === 'locked') {
+      return
+    }
+
+    void loadGlobeModule()
+  }, [session.bonusRounds.capitalGuess.status])
 
   useEffect(() => {
     if (session.phase !== 'revealed-bonus-complete') {
@@ -237,15 +237,6 @@ export function GameScreen({
   const canContinueToFlag =
     isCapitalPlacementResolved && getStepStatus(session, 'flag') !== 'locked'
 
-  function handlePrepareMode(mode: 'globe' | 'map') {
-    if (mode === 'globe') {
-      void loadGlobeModule()
-      return
-    }
-
-    void loadLeafletModule()
-  }
-
   function selectStep(step: DailyStep, focusPanel = false) {
     if (getStepStatus(session, step) === 'locked') {
       return
@@ -276,7 +267,7 @@ export function GameScreen({
         <div className="daily-step-content">
           <div className="play-stage" id="play-stage">
             <InteractionViewport
-              mode={viewMode}
+              mode="map"
               disabled={isMainViewportLocked}
               hasSelection={mainSelectedPoint !== null}
               isSubmittingGuess={isSubmittingGuess}
@@ -292,7 +283,7 @@ export function GameScreen({
               }
             >
               <RendererSwitcher
-                viewMode={viewMode}
+                viewMode="map"
                 disabled={isMainViewportLocked}
                 selectedPoint={mainSelectedPoint}
                 revealPoint={feedback?.targetPoint ?? null}
@@ -376,17 +367,17 @@ export function GameScreen({
       <div className="daily-step-content">
         <div className="play-stage" id="play-stage">
           <InteractionViewport
-            mode="map"
+            mode="globe"
             disabled={placementDisabled}
             hideActions={placementDisabled}
             hasSelection={placementRound.draftPoint !== null}
             isSubmittingGuess={capitalPlacementStatus === 'submitting'}
-            ariaLabel="Capital placement map"
-            surfaceLabelOverride="Capital map"
+            ariaLabel="Capital placement globe"
+            surfaceLabelOverride="Capital globe"
             statusLabelOverride={
               capitalPlacementStatus === 'locked'
                 ? 'Unlocks after capital challenge'
-                : undefined
+                : 'Use the globe to place one point for the capital.'
             }
             lockedLabel="Placement locked"
             submitLabel="Submit placement"
@@ -396,7 +387,7 @@ export function GameScreen({
             onResetGuess={resetCapitalPlacementDraft}
           >
             <RendererSwitcher
-              viewMode="map"
+              viewMode="globe"
               disabled={placementDisabled}
               selectedPoint={
                 placementRound.guessPoint ?? placementRound.draftPoint
@@ -487,11 +478,6 @@ export function GameScreen({
         <div className="header-actions">
           <div className="header-preferences">
             <LanguageSwitcher compact />
-            <ViewToggle
-              mode={viewMode}
-              onModeChange={setViewMode}
-              onPrepareMode={handlePrepareMode}
-            />
           </div>
         </div>
       </header>

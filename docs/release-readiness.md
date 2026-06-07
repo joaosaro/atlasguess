@@ -1,6 +1,6 @@
 # AtlasGuess Release Readiness
 
-Last updated: 2026-06-06
+Last updated: 2026-06-07
 
 ## Per-Commit Checks
 
@@ -8,7 +8,7 @@ Last updated: 2026-06-06
 - Progression remains `daily-round -> capital-guess -> capital-place -> flag`.
 - Drafts and completed results restore from `atlasguess:dailySession:v2`.
 - Previous-day and malformed sessions are ignored.
-- View switching preserves gameplay state and selected points.
+- Country uses Leaflet and Place It uses the globe, with no renderer selector.
 - The map does not appear interactive before Leaflet attaches its click handler.
 - The first click after map readiness registers exactly once.
 - Server mutations validate payloads and retain no player state.
@@ -22,10 +22,10 @@ Last updated: 2026-06-06
    placed.
 2. Place the first pin immediately after the map loading guard clears.
    Expected: the first click registers.
-3. Switch between Map and Globe before confirming.
-   Expected: the selected point remains.
-4. Confirm the main guess and reload.
+3. Confirm the main guess and reload.
    Expected: feedback, reveal geometry, and the locked result restore.
+4. Complete or skip Capital, then open Place It.
+   Expected: the 3D globe loads and no renderer selector appears.
 5. Create and reload each bonus draft.
    Expected: the current draft and step restore.
 6. Complete each bonus round and reload.

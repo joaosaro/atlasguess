@@ -1,8 +1,8 @@
 const da = {
   About: 'Om',
   'About AtlasGuess': 'Om AtlasGuess',
-  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, two map views, and lightweight data handling.':
-    'AtlasGuess er et dagligt geografispil bygget op omkring ét vigtigt landegæt hver dag. Produktet er bevidst lille: én daglig udfordring, to kortvisninger og let datahåndtering.',
+  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a globe-based capital step, and lightweight data handling.':
+    'AtlasGuess er et dagligt geografispil bygget op omkring ét vigtigt landegæt hver dag. Produktet er bevidst lille: én daglig udfordring, et landetrin på kortet, et hovedstadstrin på globussen og let datahåndtering.',
   'How the game works': 'Sådan fungerer spillet',
   'Each local day, AtlasGuess selects one country target for players who share the same day key. Players get one main country guess. After the result is locked, the game can reveal follow-up capital challenges without changing the main outcome.':
     'Hver lokal dag vælger AtlasGuess ét målland til spillere, der deler samme dagsnøgle. Spillere får ét hovedgæt på landet. Når resultatet er låst, kan spillet afsløre opfølgende hovedstadsudfordringer uden at ændre hovedresultatet.',
@@ -72,8 +72,10 @@ const da = {
   'Today\'s round is unavailable': 'Dagens runde er utilgængelig',
   'Your guess is locked. Come back after your next local midnight reset.':
     'Dit gæt er låst. Kom tilbage efter din næste lokale nulstilling ved midnat.',
-  'Place one pin on the globe or map, then lock in your only guess for today.':
-    'Placer én markør på globussen eller kortet, og lås derefter dit eneste gæt for i dag.',
+  'Place one pin on the map, then lock in your only guess for today.':
+    'Placer én markør på kortet, og lås derefter dit eneste gæt for i dag.',
+  'Use the globe to place one point for the capital.':
+    'Brug globussen til at placere ét punkt for hovedstaden.',
   Preferences: 'Præferencer',
   'Remember this device\'s preferences?':
     'Husk denne enheds præferencer?',
