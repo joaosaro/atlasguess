@@ -1,8 +1,6 @@
-import { useEffect } from 'react'
 import { SiteFooter } from '../../../components/SiteFooter'
 import { useRequiredStorage } from '../hooks/useRequiredStorage'
 import { useDevCountryOverride } from '../hooks/useDevCountryOverride'
-import { clearStoredGameState } from '../lib/localStorage'
 import { DevGameControls } from './DevGameControls'
 import { GameScreen } from './GameScreen'
 import { RequiredStorageNotice } from './RequiredStorageNotice'
@@ -12,7 +10,9 @@ interface GameShellProps {
 }
 
 export function GameShell({ persist = true }: GameShellProps) {
-  const { isStorageAvailable, requiresStorage } = useRequiredStorage({ persist })
+  const { isStorageAvailable, requiresStorage } = useRequiredStorage({
+    persist,
+  })
   const {
     isDev,
     overrideIso2,
@@ -21,14 +21,6 @@ export function GameShell({ persist = true }: GameShellProps) {
     resetNonce,
     resetLocalGuess,
   } = useDevCountryOverride({ persist })
-
-  useEffect(() => {
-    if (persist) {
-      return
-    }
-
-    clearStoredGameState()
-  }, [persist])
 
   return (
     <main className="app-page">

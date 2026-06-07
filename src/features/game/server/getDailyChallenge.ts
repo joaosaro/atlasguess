@@ -17,10 +17,9 @@ function getDailyCountrySchedule() {
   }
 
   try {
-    dailyCountryScheduleCache =
-      typeof dailyCountryScheduleSource === 'string'
-        ? (JSON.parse(dailyCountryScheduleSource) as Record<string, string>)
-        : ((dailyCountryScheduleSource ?? {}) as Record<string, string>)
+    dailyCountryScheduleCache = JSON.parse(
+      dailyCountryScheduleSource,
+    ) as Record<string, string>
   } catch {
     dailyCountryScheduleCache = {}
   }

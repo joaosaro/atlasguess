@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import {
-  clearStoredGameState,
-  isRequiredStorageAvailable,
-} from '../lib/localStorage'
+import { clearStoredDailySession } from '../lib/localDailySession'
+import { isRequiredStorageAvailable } from '../lib/localStorage'
 import { getDevCountryCatalogServerFn } from '../server/functions'
 import type { CountryOption } from '../types'
 
@@ -55,7 +53,7 @@ export function useDevCountryOverride({
     }
 
     if (didMountRef.current) {
-      clearStoredGameState()
+      clearStoredDailySession()
     } else {
       didMountRef.current = true
     }
@@ -81,7 +79,7 @@ export function useDevCountryOverride({
       return
     }
 
-    clearStoredGameState()
+    clearStoredDailySession()
     setOverrideIso2('')
     setResetNonce((current) => current + 1)
   }

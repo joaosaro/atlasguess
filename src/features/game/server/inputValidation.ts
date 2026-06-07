@@ -1,22 +1,17 @@
-import type {
-  SubmitCapitalGuessInput,
-  SubmitCapitalPlacementInput,
-} from './submitCapitalGuess'
+import type { SubmitCapitalGuessInput } from './submitCapitalGuess'
+import type { SubmitCapitalPlacementInput } from './submitCapitalPlacement'
 import type { SubmitFlagInput } from './submitFlag'
 import type { SubmitGuessInput } from './submitGuess'
 
 const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const ISO2_PATTERN = /^[A-Z]{2}$/
 
-export interface GuessStatusInput {
-  clientUserId: string
+export interface DayKeyInput {
   dayKey: string
   overrideIso2?: string | null
 }
 
-export interface SkipBonusRoundInput extends GuessStatusInput {}
+export type SkipBonusRoundInput = DayKeyInput
 
 function parseDayKey(dayKey: unknown): string {
   if (typeof dayKey !== 'string' || !DAY_KEY_PATTERN.test(dayKey)) {
@@ -26,28 +21,18 @@ function parseDayKey(dayKey: unknown): string {
   return dayKey
 }
 
-function parseClientUserId(clientUserId: unknown): string {
-  if (
-    typeof clientUserId !== 'string' ||
-    !UUID_PATTERN.test(clientUserId.trim())
-  ) {
-    throw new Error('Invalid client user id.')
-  }
-
-  return clientUserId.trim()
-}
-
 function parseCoordinate(
   value: unknown,
   name: 'lat' | 'lng',
   min: number,
   max: number,
 ): number {
-  if (typeof value !== 'number' || !Number.isFinite(value)) {
-    throw new Error(`Invalid ${name} coordinate.`)
-  }
-
-  if (value < min || value > max) {
+  if (
+    typeof value !== 'number' ||
+    !Number.isFinite(value) ||
+    value < min ||
+    value > max
+  ) {
     throw new Error(`Invalid ${name} coordinate.`)
   }
 
@@ -116,11 +101,8 @@ function parseOverrideIso2(value: unknown): string | null | undefined {
   return normalized
 }
 
-export function parseGuessStatusInput(
-  input: GuessStatusInput,
-): GuessStatusInput {
+export function parseDayInput(input: DayKeyInput): DayKeyInput {
   return {
-    clientUserId: parseClientUserId(input.clientUserId),
     dayKey: parseDayKey(input.dayKey),
     overrideIso2: parseOverrideIso2(input.overrideIso2),
   }
@@ -129,7 +111,7 @@ export function parseGuessStatusInput(
 export function parseSubmitGuessInput(
   input: SubmitGuessInput,
 ): SubmitGuessInput {
-  const base = parseGuessStatusInput(input)
+  const base = parseDayInput(input)
 
   return {
     ...base,
@@ -142,10 +124,8 @@ export function parseSubmitGuessInput(
 export function parseSubmitCapitalGuessInput(
   input: SubmitCapitalGuessInput,
 ): SubmitCapitalGuessInput {
-  const base = parseGuessStatusInput(input)
-
   return {
-    ...base,
+    ...parseDayInput(input),
     answerText: parseAnswerText(input.answerText),
   }
 }
@@ -153,20 +133,16 @@ export function parseSubmitCapitalGuessInput(
 export function parseSubmitCapitalPlacementInput(
   input: SubmitCapitalPlacementInput,
 ): SubmitCapitalPlacementInput {
-  const base = parseGuessStatusInput(input)
-
   return {
-    ...base,
+    ...parseDayInput(input),
     lat: parseCoordinate(input.lat, 'lat', -90, 90),
     lng: parseCoordinate(input.lng, 'lng', -180, 180),
   }
 }
 
 export function parseSubmitFlagInput(input: SubmitFlagInput): SubmitFlagInput {
-  const base = parseGuessStatusInput(input)
-
   return {
-    ...base,
+    ...parseDayInput(input),
     answerIso2: parseAnswerIso2(input.answerIso2),
   }
 }
