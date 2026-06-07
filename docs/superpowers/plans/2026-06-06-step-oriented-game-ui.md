@@ -13,10 +13,11 @@
 ### Task 1: Accessible Connected Stepper
 
 **Files:**
+
 - Modify: `src/features/game/components/DailyStepNav.tsx`
 - Create: `src/features/game/components/DailyStepNav.test.tsx`
 
-- [ ] **Step 1: Write failing navigation tests**
+- [x] **Step 1: Write failing navigation tests**
 
 Add tests that render a session with Country completed, Capital available, and later rounds locked. Verify:
 
@@ -36,7 +37,7 @@ Assert the connected structure:
 expect(container.querySelectorAll('.step-nav-connector')).toHaveLength(3)
 ```
 
-- [ ] **Step 2: Run the focused test and verify RED**
+- [x] **Step 2: Run the focused test and verify RED**
 
 Run:
 
@@ -48,7 +49,7 @@ PATH=/Users/joaosaro/.cache/codex-runtimes/codex-primary-runtime/dependencies/no
 Expected: FAIL because keyboard navigation and the connected stepper structure
 do not exist.
 
-- [ ] **Step 3: Implement reachable keyboard navigation**
+- [x] **Step 3: Implement reachable keyboard navigation**
 
 In `DailyStepNav.tsx`:
 
@@ -60,20 +61,21 @@ In `DailyStepNav.tsx`:
 - focus the selected tab after calling `onStepChange`
 - expose `getStepStatus` as before for `GameScreen`
 
-- [ ] **Step 4: Run the focused test and verify GREEN**
+- [x] **Step 4: Run the focused test and verify GREEN**
 
 Run the Task 1 command and expect the new test file to pass.
 
 ### Task 2: Single Active Step And Bottom Progression
 
 **Files:**
+
 - Modify: `src/features/game/components/GameScreen.tsx`
 - Modify: `src/features/game/components/GameShell.test.tsx`
 - Modify: `src/features/game/components/CapitalGuessCard.test.tsx`
 - Modify: `src/features/game/components/CapitalPlacementCard.test.tsx`
 - Modify: `src/features/game/components/FlagChallengeCard.test.tsx`
 
-- [ ] **Step 1: Replace scroll-oriented expectations with failing step-flow tests**
+- [x] **Step 1: Replace scroll-oriented expectations with failing step-flow tests**
 
 Update `GameShell.test.tsx` to require:
 
@@ -105,7 +107,7 @@ Update the three challenge-card tests to use:
 - `Continue to Flag`
 - `View results`
 
-- [ ] **Step 2: Run focused flow tests and verify RED**
+- [x] **Step 2: Run focused flow tests and verify RED**
 
 Run:
 
@@ -121,7 +123,7 @@ PATH=/Users/joaosaro/.cache/codex-runtimes/codex-primary-runtime/dependencies/no
 Expected: FAIL on the always-visible stepper, new CTA labels, missing tabpanel
 semantics, and remaining scroll behavior.
 
-- [ ] **Step 3: Refactor `GameScreen` into a single-step host**
+- [x] **Step 3: Refactor `GameScreen` into a single-step host**
 
 Implement these changes:
 
@@ -145,7 +147,7 @@ Implement these changes:
 
 Keep `MapView`, `useLeafletMap`, and their readiness guard unchanged.
 
-- [ ] **Step 4: Run focused flow and map tests and verify GREEN**
+- [x] **Step 4: Run focused flow and map tests and verify GREEN**
 
 Run the Task 2 command, then:
 
@@ -159,6 +161,7 @@ Expected: all focused tests pass, including first-click map readiness.
 ### Task 3: Centered Visual Treatment, Localization, And Verification
 
 **Files:**
+
 - Modify: `src/features/game/styles.css`
 - Modify: `src/locales/en.ts`
 - Modify: `src/locales/pt.ts`
@@ -168,7 +171,7 @@ Expected: all focused tests pass, including first-click map readiness.
 - Modify: `src/locales/cs.ts`
 - Modify: `src/locales/da.ts`
 
-- [ ] **Step 1: Implement the centered connected stepper styles**
+- [x] **Step 1: Implement the centered connected stepper styles**
 
 Update `styles.css` so:
 
@@ -182,7 +185,7 @@ Update `styles.css` so:
   layout
 - fixed bottom CTAs do not cover card content
 
-- [ ] **Step 2: Add progression copy to every locale**
+- [x] **Step 2: Add progression copy to every locale**
 
 Add keys for:
 
@@ -195,19 +198,19 @@ Add keys for:
 
 Use these translations:
 
-| Locale | Capital | Place It | Flag | Results |
-| --- | --- | --- | --- | --- |
-| `en` | Continue to Capital | Continue to Place It | Continue to Flag | View results |
-| `pt` | Continuar para Capital | Continuar para Localizar | Continuar para Bandeira | Ver resultados |
-| `es` | Continuar a Capital | Continuar a Ubicar | Continuar a Bandera | Ver resultados |
-| `fr` | Continuer vers Capitale | Continuer vers Placement | Continuer vers Drapeau | Voir les résultats |
-| `pl` | Przejdź do Stolicy | Przejdź do Lokalizacji | Przejdź do Flagi | Zobacz wyniki |
-| `cs` | Pokračovat na Hlavní město | Pokračovat na Umístění | Pokračovat na Vlajku | Zobrazit výsledky |
-| `da` | Fortsæt til Hovedstad | Fortsæt til Placering | Fortsæt til Flag | Se resultater |
+| Locale | Capital                    | Place It                 | Flag                    | Results            |
+| ------ | -------------------------- | ------------------------ | ----------------------- | ------------------ |
+| `en`   | Continue to Capital        | Continue to Place It     | Continue to Flag        | View results       |
+| `pt`   | Continuar para Capital     | Continuar para Localizar | Continuar para Bandeira | Ver resultados     |
+| `es`   | Continuar a Capital        | Continuar a Ubicar       | Continuar a Bandera     | Ver resultados     |
+| `fr`   | Continuer vers Capitale    | Continuer vers Placement | Continuer vers Drapeau  | Voir les résultats |
+| `pl`   | Przejdź do Stolicy         | Przejdź do Lokalizacji   | Przejdź do Flagi        | Zobacz wyniki      |
+| `cs`   | Pokračovat na Hlavní město | Pokračovat na Umístění   | Pokračovat na Vlajku    | Zobrazit výsledky  |
+| `da`   | Fortsæt til Hovedstad      | Fortsæt til Placering    | Fortsæt til Flag        | Se resultater      |
 
 Remove no existing keys in this change.
 
-- [ ] **Step 3: Run formatting, type, lint, test, and build verification**
+- [x] **Step 3: Run formatting, type, lint, test, and build verification**
 
 Run:
 
@@ -221,7 +224,7 @@ PATH=/Users/joaosaro/.cache/codex-runtimes/codex-primary-runtime/dependencies/no
 
 Expected: format check, typecheck, lint, all tests, and production build pass.
 
-- [ ] **Step 4: Verify the rendered UX in the browser**
+- [x] **Step 4: Verify the rendered UX in the browser**
 
 Start the development server with Node 24, open `http://localhost:3000` in the
 in-app browser, and verify:
@@ -232,3 +235,8 @@ in-app browser, and verify:
 - bottom progression CTA after a resolved step
 - no console errors
 - the Place It map shows loading before becoming interactive
+
+Verified on desktop and at a 390 px mobile viewport. The stepper stays centered,
+future steps remain locked, the first map click places a pin, and the result CTA
+switches from Country to Capital with one active tabpanel and no change to
+`window.scrollY`. The stable reload produced no new console errors.

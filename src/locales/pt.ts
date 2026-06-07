@@ -91,6 +91,9 @@ const pt = {
     'Escolhe uma capital e envia.',
   'Choose one flag, then submit.':
     'Escolhe uma bandeira e envia.',
+  'Continue to Capital': 'Continuar para Capital',
+  'Continue to Flag': 'Continuar para Bandeira',
+  'Continue to Place It': 'Continuar para Localizar',
   Close: 'Perto',
   'Correct capital': 'Capital correta',
   'Correct flag': 'Bandeira correta',
@@ -231,6 +234,7 @@ const pt = {
   Contact: 'Contacto',
   'Privacy and support requests': 'Pedidos de privacidade e apoio',
   Attribution: 'Atribuição',
+  'View results': 'Ver resultados',
   'AtlasGuess uses Leaflet in map mode with tiles attributed to OpenStreetMap contributors and CARTO. Country boundary geometry is derived from Natural Earth Admin 0 data. Additional open-source libraries are credited through the project source and package metadata.':
     'O AtlasGuess usa Leaflet no modo mapa com mosaicos atribuídos aos contribuidores do OpenStreetMap e ao CARTO. A geometria das fronteiras dos países deriva de dados Natural Earth Admin 0. Bibliotecas open source adicionais são creditadas através do código-fonte do projeto e dos metadados dos pacotes.',
   'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and view preferences, and it stores gameplay results server-side so one daily guess can be enforced.':
