@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher'
+import { ToggleGroup } from '../../../components/ui/ToggleGroup'
 import { useDailySession } from '../hooks/useDailySession'
+import { useMapBordersPreference } from '../hooks/useMapBordersPreference'
 import { loadLeafletModule } from '../lib/rendererModules'
 import type { DailySessionState, DailyStep } from '../types'
 import { BonusResultsSummary } from './BonusResultsSummary'
@@ -68,6 +70,9 @@ export function GameScreen({
   )
   const initializedDayKeyRef = useRef<string | null>(null)
   const previousHasGuessedRef = useRef(false)
+  const { borders, showBorders, setBorders } = useMapBordersPreference({
+    persist,
+  })
   const {
     dayKey,
     session,
@@ -278,6 +283,7 @@ export function GameScreen({
                 selectedPoint={mainSelectedPoint}
                 revealPoint={feedback?.targetPoint ?? null}
                 focusGeometry={null}
+                showBorders={showBorders}
                 distanceKm={feedback?.distanceKm ?? null}
                 revealGeometry={null}
                 isCorrectGuess={feedback?.inside ?? false}
@@ -382,6 +388,7 @@ export function GameScreen({
               }
               revealPoint={placementRound.actualPoint}
               focusGeometry={feedback?.targetGeometry ?? null}
+              showBorders={showBorders}
               distanceKm={placementRound.distanceKm}
               revealGeometry={null}
               isCorrectGuess={false}
@@ -466,6 +473,19 @@ export function GameScreen({
         </div>
         <div className="header-actions">
           <div className="header-preferences">
+            <div className="map-borders-preference">
+              <span className="map-borders-label">{t('Map borders')}</span>
+              <ToggleGroup
+                label={t('Map borders')}
+                value={borders}
+                options={[
+                  { value: 'on', label: t('On') },
+                  { value: 'off', label: t('Off') },
+                ]}
+                size="sm"
+                onChange={setBorders}
+              />
+            </div>
             <LanguageSwitcher compact />
           </div>
         </div>

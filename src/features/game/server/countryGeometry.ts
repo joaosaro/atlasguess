@@ -41,6 +41,17 @@ function isPointOnSegment(
 ): boolean {
   const [startLng, startLat] = segmentStart
   const [endLng, endLat] = segmentEnd
+  const squaredLength =
+    (endLng - startLng) * (endLng - startLng) +
+    (endLat - startLat) * (endLat - startLat)
+
+  if (squaredLength <= BORDER_EPSILON) {
+    return (
+      Math.abs(lng - startLng) <= BORDER_EPSILON &&
+      Math.abs(lat - startLat) <= BORDER_EPSILON
+    )
+  }
+
   const crossProduct =
     (lng - startLng) * (endLat - startLat) -
     (lat - startLat) * (endLng - startLng)
@@ -56,10 +67,6 @@ function isPointOnSegment(
   if (dotProduct < -BORDER_EPSILON) {
     return false
   }
-
-  const squaredLength =
-    (endLng - startLng) * (endLng - startLng) +
-    (endLat - startLat) * (endLat - startLat)
 
   if (dotProduct - squaredLength > BORDER_EPSILON) {
     return false

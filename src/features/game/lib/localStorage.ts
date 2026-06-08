@@ -1,7 +1,9 @@
 export const STORAGE_KEYS = {
   locale: 'atlasguess:locale',
+  mapBorders: 'atlasguess:mapBorders',
 } as const
 
+export type MapBordersPreference = 'on' | 'off'
 
 function readLocalStorage(key: string): string | null {
   if (typeof window === 'undefined') {
@@ -71,4 +73,13 @@ export function setStoredLocale(locale: string): void {
 
 export function clearStoredLocale(): void {
   removeLocalStorage(STORAGE_KEYS.locale)
+}
+
+export function getStoredMapBorders(): MapBordersPreference {
+  const value = readLocalStorage(STORAGE_KEYS.mapBorders)
+  return value === 'off' ? 'off' : 'on'
+}
+
+export function setStoredMapBorders(value: MapBordersPreference): void {
+  writeLocalStorage(STORAGE_KEYS.mapBorders, value)
 }

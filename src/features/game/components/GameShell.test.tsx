@@ -6,6 +6,7 @@ import type {
   GuessFeedback,
   MapPoint,
 } from '../types'
+import { STORAGE_KEYS } from '../lib/localStorage'
 import { GameShell } from './GameShell'
 
 const mockDevOverride = vi.hoisted(() => ({
@@ -107,6 +108,7 @@ describe('GameShell action states', () => {
 
   beforeEach(() => {
     vi.useFakeTimers()
+    window.localStorage.clear()
     scrollIntoView.mockReset()
     focus.mockReset()
     Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
@@ -238,7 +240,26 @@ describe('GameShell action states', () => {
       expect.objectContaining({ viewMode: 'map' }),
     )
     expect(mockMapView).toHaveBeenCalledWith(
-      expect.objectContaining({ focusGeometry: null }),
+      expect.objectContaining({
+        focusGeometry: null,
+        showBorders: true,
+      }),
+    )
+
+    const bordersGroup = screen.getByRole('group', { name: 'Map borders' })
+    const bordersOn = screen.getByRole('button', { name: 'On' })
+    const bordersOff = screen.getByRole('button', { name: 'Off' })
+
+    expect(screen.getByText('Map borders')).toBeTruthy()
+    expect(bordersGroup).toBeTruthy()
+    expect(bordersOn.getAttribute('aria-pressed')).toBe('true')
+
+    fireEvent.click(bordersOff)
+
+    expect(bordersOff.getAttribute('aria-pressed')).toBe('true')
+    expect(window.localStorage.getItem(STORAGE_KEYS.mapBorders)).toBe('off')
+    expect(mockMapView).toHaveBeenLastCalledWith(
+      expect.objectContaining({ showBorders: false }),
     )
   })
 

@@ -1,5 +1,8 @@
 const en = {
   About: 'About',
+  'Map borders': 'Map borders',
+  On: 'On',
+  Off: 'Off',
   'About AtlasGuess': 'About AtlasGuess',
   'About AtlasGuess.': 'About AtlasGuess.',
   'All three results': 'All three results',

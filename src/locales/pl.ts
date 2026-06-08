@@ -1,4 +1,7 @@
 const pl = {
+  'Map borders': 'Granice na mapie',
+  On: 'Wł.',
+  Off: 'Wył.',
   About: 'O grze',
   'About AtlasGuess': 'O AtlasGuess',
   'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a map-based capital step, and lightweight data handling.':

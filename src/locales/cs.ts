@@ -1,4 +1,7 @@
 const cs = {
+  'Map borders': 'Hranice na mapě',
+  On: 'Zapnuto',
+  Off: 'Vypnuto',
   About: 'O hře',
   'About AtlasGuess': 'O AtlasGuess',
   'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a map-based capital step, and lightweight data handling.':
