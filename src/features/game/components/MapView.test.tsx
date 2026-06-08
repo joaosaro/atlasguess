@@ -1,10 +1,12 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import { vi } from 'vitest'
+import type { CountryGeometry } from '../types'
 import { MapView } from './MapView'
 
 const leafletLoader = vi.hoisted(() => {
-  let clickHandler: ((event: { latlng: { lat: number; lng: number } }) => void) | null =
-    null
+  let clickHandler:
+    | ((event: { latlng: { lat: number; lng: number } }) => void)
+    | null = null
   let resolveModule: ((module: unknown) => void) | null = null
   let modulePromise: Promise<unknown> | null = null
   const createMap = vi.fn(() => map)
@@ -99,6 +101,9 @@ const leafletLoader = vi.hoisted(() => {
     get createGeoJson() {
       return createGeoJson
     },
+    get map() {
+      return map
+    },
   }
 })
 
@@ -119,6 +124,7 @@ describe('MapView', () => {
         disabled={false}
         selectedPoint={null}
         revealPoint={null}
+        focusGeometry={null}
         revealGeometry={null}
         distanceKm={null}
         isCorrectGuess={false}
@@ -163,6 +169,7 @@ describe('MapView', () => {
         disabled={false}
         selectedPoint={null}
         revealPoint={null}
+        focusGeometry={null}
         revealGeometry={null}
         distanceKm={null}
         isCorrectGuess={false}
@@ -199,6 +206,7 @@ describe('MapView', () => {
         disabled={false}
         selectedPoint={null}
         revealPoint={null}
+        focusGeometry={null}
         revealGeometry={null}
         distanceKm={null}
         isCorrectGuess={false}
@@ -235,6 +243,72 @@ describe('MapView', () => {
           fillOpacity: 0,
         }),
       }),
+    )
+  })
+
+  it('highlights and fits focus geometry after the map becomes ready', async () => {
+    const focusGeometry: CountryGeometry = {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [-9.5, 36.9],
+          [-6.2, 36.9],
+          [-6.2, 42.2],
+          [-9.5, 42.2],
+          [-9.5, 36.9],
+        ],
+      ],
+    }
+
+    render(
+      <MapView
+        disabled={false}
+        selectedPoint={null}
+        revealPoint={null}
+        focusGeometry={focusGeometry}
+        revealGeometry={null}
+        distanceKm={null}
+        isCorrectGuess={false}
+        targetCountry="Portugal"
+        onGuess={vi.fn()}
+      />,
+    )
+
+    await act(async () => {
+      leafletLoader.resolve()
+      await Promise.resolve()
+    })
+
+    await waitFor(() => {
+      expect(leafletLoader.createGeoJson).toHaveBeenCalledTimes(3)
+    })
+
+    expect(leafletLoader.createGeoJson).toHaveBeenNthCalledWith(
+      3,
+      expect.objectContaining({
+        geometry: focusGeometry,
+      }),
+      expect.objectContaining({
+        interactive: false,
+        style: {
+          color: '#c6955e',
+          weight: 1.5,
+          fillColor: '#c6955e',
+          fillOpacity: 0.24,
+        },
+      }),
+    )
+    expect(leafletLoader.map.fitBounds).toHaveBeenCalledWith(
+      [
+        [36.9, -9.5],
+        [42.2, -6.2],
+      ],
+      {
+        animate: true,
+        duration: 0.9,
+        padding: [40, 40],
+        maxZoom: 5,
+      },
     )
   })
 })

@@ -1,6 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { vi } from 'vitest'
-import type { DailySessionState, GuessFeedback, MapPoint } from '../types'
+import type {
+  CountryGeometry,
+  DailySessionState,
+  GuessFeedback,
+  MapPoint,
+} from '../types'
 import { GameShell } from './GameShell'
 
 const mockDevOverride = vi.hoisted(() => ({
@@ -71,6 +76,7 @@ const mockUseRequiredStorage = vi.hoisted(() => vi.fn())
 const mockRendererLoaders = vi.hoisted(() => ({
   loadLeafletModule: vi.fn(() => Promise.resolve()),
 }))
+const mockMapView = vi.hoisted(() => vi.fn())
 
 vi.mock('../hooks/useDevCountryOverride', () => ({
   useDevCountryOverride: () => mockDevOverride,
@@ -87,7 +93,10 @@ vi.mock('../hooks/useDailySession', () => ({
 vi.mock('../lib/rendererModules', () => mockRendererLoaders)
 
 vi.mock('./MapView', () => ({
-  MapView: () => <div>Map view</div>,
+  MapView: (props: unknown) => {
+    mockMapView(props)
+    return <div>Map view</div>
+  },
 }))
 
 
@@ -162,6 +171,7 @@ describe('GameShell action states', () => {
       requiresStorage: true,
     })
     mockRendererLoaders.loadLeafletModule.mockClear()
+    mockMapView.mockClear()
     mockDevOverride.resetNonce = 0
     mockSession.mainSelectedPoint = null
     mockSession.pointForPanel = null
@@ -227,11 +237,34 @@ describe('GameShell action states', () => {
     expect(mockUseDailySession).toHaveBeenCalledWith(
       expect.objectContaining({ viewMode: 'map' }),
     )
+    expect(mockMapView).toHaveBeenCalledWith(
+      expect.objectContaining({ focusGeometry: null }),
+    )
   })
 
   it('uses the map for Place It', () => {
+    const targetGeometry: CountryGeometry = {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [-10, 37],
+          [-8, 37],
+          [-8, 40],
+          [-10, 40],
+          [-10, 37],
+        ],
+      ],
+    }
     mockSession.hasGuessedToday = true
+    mockSession.feedback = {
+      inside: true,
+      distanceKm: 0,
+      direction: 'On target',
+      targetPoint: { lat: 38.72, lng: -9.13 },
+      targetGeometry,
+    }
     mockSession.session.mainRound.status = 'revealed'
+    mockSession.session.mainRound.feedback = mockSession.feedback
     mockSession.session.bonusRounds.capitalGuess.status = 'answered'
     mockSession.session.bonusRounds.capitalGuess.options = [
       'Lisbon',
@@ -250,6 +283,9 @@ describe('GameShell action states', () => {
 
     expect(screen.queryByText('Globe view')).toBeNull()
     expect(screen.getByLabelText('Map')).toBeTruthy()
+    expect(mockMapView).toHaveBeenCalledWith(
+      expect.objectContaining({ focusGeometry: targetGeometry }),
+    )
   })
 
   it('blocks gameplay when required browser storage is unavailable', () => {

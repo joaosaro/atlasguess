@@ -1,17 +1,14 @@
 import type { RefObject } from 'react'
 import { useEffect, useRef, useState } from 'react'
-import type {
-  CountryGeometry,
-  MapPoint,
-  PolygonCoordinates,
-} from '../types'
 import { clipFeatureCollectionAtAntimeridian } from '../lib/antimeridian'
 import { loadLeafletModule } from '../lib/rendererModules'
+import type { CountryGeometry, MapPoint, PolygonCoordinates } from '../types'
 
 interface UseLeafletMapOptions {
   disabled?: boolean
   selectedPoint: MapPoint | null
   revealPoint: MapPoint | null
+  focusGeometry: CountryGeometry | null
   revealGeometry: CountryGeometry | null
   distanceKm: number | null
   isCorrectGuess: boolean
@@ -137,7 +134,9 @@ interface LeafletModule {
   latLngBounds: (latLngs: [[number, number], [number, number]]) => unknown
 }
 
-function getPolygons(geometry: CountryGeometry): ReadonlyArray<PolygonCoordinates> {
+function getPolygons(
+  geometry: CountryGeometry,
+): ReadonlyArray<PolygonCoordinates> {
   if (geometry.type === 'Polygon') {
     return [geometry.coordinates as PolygonCoordinates]
   }
@@ -145,7 +144,9 @@ function getPolygons(geometry: CountryGeometry): ReadonlyArray<PolygonCoordinate
   return geometry.coordinates as ReadonlyArray<PolygonCoordinates>
 }
 
-function getGeometryBounds(geometry: CountryGeometry): [[number, number], [number, number]] | null {
+function getGeometryBounds(
+  geometry: CountryGeometry,
+): [[number, number], [number, number]] | null {
   let minLat = Number.POSITIVE_INFINITY
   let maxLat = Number.NEGATIVE_INFINITY
   let minLng = Number.POSITIVE_INFINITY
@@ -225,6 +226,7 @@ export function useLeafletMap({
   disabled,
   selectedPoint,
   revealPoint,
+  focusGeometry,
   revealGeometry,
   distanceKm,
   isCorrectGuess,
@@ -236,6 +238,7 @@ export function useLeafletMap({
   const markerRef = useRef<LeafletCircleMarker | null>(null)
   const revealMarkerRef = useRef<LeafletCircleMarker | null>(null)
   const revealLineRef = useRef<LeafletPolyline | null>(null)
+  const focusGeometryRef = useRef<LeafletGeoJson | null>(null)
   const revealGeometryRef = useRef<LeafletGeoJson | null>(null)
   const disabledRef = useRef(Boolean(disabled))
   const onGuessRef = useRef(onGuess)
@@ -389,6 +392,7 @@ export function useLeafletMap({
       markerRef.current = null
       revealMarkerRef.current = null
       revealLineRef.current = null
+      focusGeometryRef.current = null
       revealGeometryRef.current = null
       setIsMapReady(false)
       mapRef.current?.remove()
@@ -414,6 +418,56 @@ export function useLeafletMap({
       weight: 2,
     })
   }, [isMapReady, selectedPoint])
+
+  useEffect(() => {
+    if (!isMapReady || !mapRef.current || !leafletRef.current) {
+      return
+    }
+
+    const map = mapRef.current
+
+    if (!focusGeometry) {
+      if (focusGeometryRef.current) {
+        map.removeLayer(focusGeometryRef.current)
+        focusGeometryRef.current = null
+      }
+      return
+    }
+
+    const feature = {
+      type: 'Feature' as const,
+      properties: {},
+      geometry: focusGeometry,
+    }
+
+    if (!focusGeometryRef.current) {
+      focusGeometryRef.current = leafletRef.current
+        .geoJSON(feature, {
+          interactive: false,
+          style: {
+            color: '#c6955e',
+            weight: 1.5,
+            fillColor: '#c6955e',
+            fillOpacity: 0.24,
+          },
+        })
+        .addTo(map)
+    } else {
+      focusGeometryRef.current.clearLayers()
+      focusGeometryRef.current.addData(feature)
+    }
+
+    const geometryBounds = getGeometryBounds(focusGeometry)
+
+    if (geometryBounds) {
+      map.fitBounds(geometryBounds, {
+        animate: true,
+        duration: 0.9,
+        padding: [40, 40],
+        maxZoom: 5,
+      })
+    }
+  }, [focusGeometry, isMapReady])
 
   useEffect(() => {
     if (!isMapReady || !mapRef.current || !leafletRef.current) {
@@ -535,7 +589,12 @@ export function useLeafletMap({
   }, [distanceKm, isMapReady, revealGeometry, revealPoint, selectedPoint])
 
   useEffect(() => {
-    if (!isMapReady || !mapRef.current || !markerRef.current || !selectedPoint) {
+    if (
+      !isMapReady ||
+      !mapRef.current ||
+      !markerRef.current ||
+      !selectedPoint
+    ) {
       return
     }
 

@@ -228,7 +228,6 @@ export function GameScreen({
   const canContinueToFlag =
     isCapitalPlacementResolved && getStepStatus(session, 'flag') !== 'locked'
 
-
   function selectStep(step: DailyStep, focusPanel = false) {
     if (getStepStatus(session, step) === 'locked') {
       return
@@ -278,6 +277,7 @@ export function GameScreen({
                 disabled={isMainViewportLocked}
                 selectedPoint={mainSelectedPoint}
                 revealPoint={feedback?.targetPoint ?? null}
+                focusGeometry={null}
                 distanceKm={feedback?.distanceKm ?? null}
                 revealGeometry={null}
                 isCorrectGuess={feedback?.inside ?? false}
@@ -381,6 +381,7 @@ export function GameScreen({
                 placementRound.guessPoint ?? placementRound.draftPoint
               }
               revealPoint={placementRound.actualPoint}
+              focusGeometry={feedback?.targetGeometry ?? null}
               distanceKm={placementRound.distanceKm}
               revealGeometry={null}
               isCorrectGuess={false}
