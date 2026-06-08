@@ -1,4 +1,7 @@
 const da = {
+  'Map borders': 'Kortgrænser',
+  On: 'Til',
+  Off: 'Fra',
   About: 'Om',
   'About AtlasGuess': 'Om AtlasGuess',
   'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a map-based capital step, and lightweight data handling.':

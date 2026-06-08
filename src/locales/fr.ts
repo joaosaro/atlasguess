@@ -1,4 +1,7 @@
 const fr = {
+  'Map borders': 'Frontières de la carte',
+  On: 'Activées',
+  Off: 'Désactivées',
   About: 'À propos',
   'About AtlasGuess': 'À propos d’AtlasGuess',
   'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a map-based capital step, and lightweight data handling.':

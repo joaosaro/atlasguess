@@ -8,6 +8,7 @@ interface MapViewProps {
   selectedPoint: MapPoint | null
   revealPoint: MapPoint | null
   focusGeometry: CountryGeometry | null
+  showBorders: boolean
   revealGeometry: CountryGeometry | null
   distanceKm: number | null
   isCorrectGuess: boolean
@@ -20,6 +21,7 @@ export function MapView({
   selectedPoint,
   revealPoint,
   focusGeometry,
+  showBorders,
   revealGeometry,
   distanceKm,
   isCorrectGuess,
@@ -32,6 +34,7 @@ export function MapView({
     selectedPoint,
     revealPoint,
     focusGeometry,
+    showBorders,
     revealGeometry,
     distanceKm,
     isCorrectGuess,

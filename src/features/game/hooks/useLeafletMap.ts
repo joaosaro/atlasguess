@@ -9,6 +9,7 @@ interface UseLeafletMapOptions {
   selectedPoint: MapPoint | null
   revealPoint: MapPoint | null
   focusGeometry: CountryGeometry | null
+  showBorders: boolean
   revealGeometry: CountryGeometry | null
   distanceKm: number | null
   isCorrectGuess: boolean
@@ -54,6 +55,7 @@ interface LeafletPolyline {
 
 interface LeafletGeoJson {
   clearLayers: () => void
+  addTo: (map: LeafletMap) => LeafletGeoJson
   addData: (feature: {
     type: 'Feature'
     properties: Record<string, never>
@@ -63,6 +65,7 @@ interface LeafletGeoJson {
 
 interface LeafletMap {
   on: (event: 'click', handler: (event: LeafletMouseEvent) => void) => void
+  addLayer: (layer: unknown) => void
   removeLayer: (layer: unknown) => void
   remove: () => void
   flyTo: (
@@ -117,9 +120,7 @@ interface LeafletModule {
         fillOpacity: number
       }
     },
-  ) => {
-    addTo: (map: LeafletMap) => LeafletGeoJson
-  }
+  ) => LeafletGeoJson
   polyline: (
     latLngs: [[number, number], [number, number]],
     options: {
@@ -227,6 +228,7 @@ export function useLeafletMap({
   selectedPoint,
   revealPoint,
   focusGeometry,
+  showBorders,
   revealGeometry,
   distanceKm,
   isCorrectGuess,
@@ -238,6 +240,7 @@ export function useLeafletMap({
   const markerRef = useRef<LeafletCircleMarker | null>(null)
   const revealMarkerRef = useRef<LeafletCircleMarker | null>(null)
   const revealLineRef = useRef<LeafletPolyline | null>(null)
+  const nationalBordersRef = useRef<LeafletGeoJson | null>(null)
   const focusGeometryRef = useRef<LeafletGeoJson | null>(null)
   const revealGeometryRef = useRef<LeafletGeoJson | null>(null)
   const disabledRef = useRef(Boolean(disabled))
@@ -339,17 +342,15 @@ export function useLeafletMap({
         })
         .addTo(map)
 
-      leaflet
-        .geoJSON(nationalBorders, {
-          interactive: false,
-          style: {
-            color: '#b0a898',
-            weight: 0.7,
-            fillColor: 'transparent',
-            fillOpacity: 0,
-          },
-        })
-        .addTo(map)
+      nationalBordersRef.current = leaflet.geoJSON(nationalBorders, {
+        interactive: false,
+        style: {
+          color: '#b0a898',
+          weight: 0.7,
+          fillColor: 'transparent',
+          fillOpacity: 0,
+        },
+      })
 
       map.on('click', (event: LeafletMouseEvent) => {
         if (disabledRef.current) {
@@ -392,6 +393,7 @@ export function useLeafletMap({
       markerRef.current = null
       revealMarkerRef.current = null
       revealLineRef.current = null
+      nationalBordersRef.current = null
       focusGeometryRef.current = null
       revealGeometryRef.current = null
       setIsMapReady(false)
@@ -399,6 +401,19 @@ export function useLeafletMap({
       mapRef.current = null
     }
   }, [])
+
+  useEffect(() => {
+    if (!isMapReady || !mapRef.current || !nationalBordersRef.current) {
+      return
+    }
+
+    if (showBorders) {
+      mapRef.current.addLayer(nationalBordersRef.current)
+      return
+    }
+
+    mapRef.current.removeLayer(nationalBordersRef.current)
+  }, [isMapReady, showBorders])
 
   useEffect(() => {
     if (!isMapReady || !mapRef.current || !leafletRef.current) {

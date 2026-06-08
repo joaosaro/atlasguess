@@ -10,20 +10,27 @@ const leafletLoader = vi.hoisted(() => {
   let resolveModule: ((module: unknown) => void) | null = null
   let modulePromise: Promise<unknown> | null = null
   const createMap = vi.fn(() => map)
-  const createGeoJson = vi.fn(() => ({
-    addTo: vi.fn(() => revealGeometryLayer),
-  }))
+  const geoJsonLayers: Array<{
+    clearLayers: ReturnType<typeof vi.fn>
+    addData: ReturnType<typeof vi.fn>
+    addTo: ReturnType<typeof vi.fn>
+  }> = []
+  const createGeoJson = vi.fn(() => {
+    const layer = {
+      clearLayers: vi.fn(),
+      addData: vi.fn(),
+      addTo: vi.fn(),
+    }
+    layer.addTo.mockImplementation(() => layer)
+    geoJsonLayers.push(layer)
+    return layer
+  })
 
   const marker = {
     setLatLng: vi.fn(),
     bindTooltip: vi.fn(),
     openTooltip: vi.fn(),
     unbindTooltip: vi.fn(),
-  }
-
-  const revealGeometryLayer = {
-    clearLayers: vi.fn(),
-    addData: vi.fn(),
   }
 
   const revealLine = {
@@ -37,6 +44,7 @@ const leafletLoader = vi.hoisted(() => {
       clickHandler = handler
     }),
     removeLayer: vi.fn(),
+    addLayer: vi.fn(),
     remove: vi.fn(),
     flyTo: vi.fn(),
     fitBounds: vi.fn(),
@@ -70,8 +78,10 @@ const leafletLoader = vi.hoisted(() => {
       clickHandler = null
       createMap.mockClear()
       createGeoJson.mockClear()
+      geoJsonLayers.length = 0
       map.on.mockClear()
       map.removeLayer.mockClear()
+      map.addLayer.mockClear()
       map.remove.mockClear()
       map.flyTo.mockClear()
       map.fitBounds.mockClear()
@@ -79,8 +89,6 @@ const leafletLoader = vi.hoisted(() => {
       marker.bindTooltip.mockClear()
       marker.openTooltip.mockClear()
       marker.unbindTooltip.mockClear()
-      revealGeometryLayer.clearLayers.mockClear()
-      revealGeometryLayer.addData.mockClear()
       revealLine.setLatLngs.mockClear()
       revealLine.bindTooltip.mockClear()
       revealLine.openTooltip.mockClear()
@@ -104,6 +112,9 @@ const leafletLoader = vi.hoisted(() => {
     get map() {
       return map
     },
+    get geoJsonLayers() {
+      return geoJsonLayers
+    },
   }
 })
 
@@ -125,6 +136,7 @@ describe('MapView', () => {
         selectedPoint={null}
         revealPoint={null}
         focusGeometry={null}
+        showBorders
         revealGeometry={null}
         distanceKm={null}
         isCorrectGuess={false}
@@ -170,6 +182,7 @@ describe('MapView', () => {
         selectedPoint={null}
         revealPoint={null}
         focusGeometry={null}
+        showBorders
         revealGeometry={null}
         distanceKm={null}
         isCorrectGuess={false}
@@ -207,6 +220,7 @@ describe('MapView', () => {
         selectedPoint={null}
         revealPoint={null}
         focusGeometry={null}
+        showBorders
         revealGeometry={null}
         distanceKm={null}
         isCorrectGuess={false}
@@ -266,6 +280,7 @@ describe('MapView', () => {
         selectedPoint={null}
         revealPoint={null}
         focusGeometry={focusGeometry}
+        showBorders
         revealGeometry={null}
         distanceKm={null}
         isCorrectGuess={false}
@@ -310,5 +325,40 @@ describe('MapView', () => {
         maxZoom: 5,
       },
     )
+  })
+
+  it('removes and restores the existing national border layer without remounting', async () => {
+    const props = {
+      disabled: false,
+      selectedPoint: null,
+      revealPoint: null,
+      focusGeometry: null,
+      revealGeometry: null,
+      distanceKm: null,
+      isCorrectGuess: false,
+      targetCountry: 'Portugal',
+      onGuess: vi.fn(),
+    }
+    const { rerender } = render(<MapView {...props} showBorders />)
+
+    await act(async () => {
+      leafletLoader.resolve()
+      await Promise.resolve()
+    })
+
+    await waitFor(() => {
+      expect(leafletLoader.map.addLayer).toHaveBeenCalledTimes(1)
+    })
+
+    const borderLayer = leafletLoader.geoJsonLayers[1]
+
+    rerender(<MapView {...props} showBorders={false} />)
+
+    expect(leafletLoader.map.removeLayer).toHaveBeenCalledWith(borderLayer)
+
+    rerender(<MapView {...props} showBorders />)
+
+    expect(leafletLoader.map.addLayer).toHaveBeenLastCalledWith(borderLayer)
+    expect(leafletLoader.createMap).toHaveBeenCalledTimes(1)
   })
 })
