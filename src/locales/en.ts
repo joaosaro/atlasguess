@@ -10,8 +10,8 @@ const en = {
     'AtlasGuess daily geography game preview',
   'AtlasGuess does not sell personal data and does not use targeted advertising in the MVP. If that changes, this page and any required opt-out mechanisms will be updated before launch of those features.':
     'AtlasGuess does not sell personal data and does not use targeted advertising in the MVP. If that changes, this page and any required opt-out mechanisms will be updated before launch of those features.',
-  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a globe-based capital step, and lightweight data handling.':
-    'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a globe-based capital step, and lightweight data handling.',
+  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a map-based capital step, and lightweight data handling.':
+    'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a map-based capital step, and lightweight data handling.',
   'AtlasGuess is a daily geography game. You may use the service for personal, non-commercial play, subject to these terms and any reasonable product limits applied to keep the game fair and available.':
     'AtlasGuess is a daily geography game. You may use the service for personal, non-commercial play, subject to these terms and any reasonable product limits applied to keep the game fair and available.',
   'AtlasGuess is a daily geography game with one guess per day.':
@@ -26,8 +26,8 @@ const en = {
     'AtlasGuess stores a small set of values in localStorage: a stable client identifier, your current-day guess restore state, local bonus-round drafts, and a consent record for optional remembered preferences. These keys are used to keep the daily session stable on reload and to restore the same browser to the correct day state.',
   'AtlasGuess stores browser identifiers, gameplay state, and server-side results for the daily geography game.':
     'AtlasGuess stores browser identifiers, gameplay state, and server-side results for the daily geography game.',
-  'AtlasGuess uses Leaflet in map mode with tiles attributed to OpenStreetMap contributors and CARTO. Country boundary geometry is derived from Natural Earth Admin 0 data. Additional open-source libraries are credited through the project source and package metadata.':
-    'AtlasGuess uses Leaflet in map mode with tiles attributed to OpenStreetMap contributors and CARTO. Country boundary geometry is derived from Natural Earth Admin 0 data. Additional open-source libraries are credited through the project source and package metadata.',
+  'AtlasGuess uses Leaflet in map mode with country boundary geometry from Natural Earth Admin 0 data (via world-atlas). Additional open-source libraries are credited through the project source and package metadata.':
+    'AtlasGuess uses Leaflet in map mode with country boundary geometry from Natural Earth Admin 0 data (via world-atlas). Additional open-source libraries are credited through the project source and package metadata.',
   'AtlasGuess uses open map and geography sources. The 2D planisphere uses Leaflet with OpenStreetMap-based tiles, and country boundary geometry is derived from Natural Earth data prepared for game use.':
     'AtlasGuess uses open map and geography sources. The 2D planisphere uses Leaflet with OpenStreetMap-based tiles, and country boundary geometry is derived from Natural Earth data prepared for game use.',
   'AtlasGuess requires browser storage to play':
@@ -87,7 +87,6 @@ const en = {
     'Find the daily country on the map, then tackle the capital bonus round.',
   'Optional remembered preferences, such as language, are stored only after the device has opted into preference storage.':
     'Optional remembered preferences, such as language, are stored only after the device has opted into preference storage.',
-  Globe: 'Globe',
   'Guess actions': 'Guess actions',
   'Guess locked': 'Guess locked',
   'How AtlasGuess stores browser identifiers, gameplay state, and server-side results for the daily geography game.':
@@ -109,15 +108,14 @@ const en = {
   Legal: 'Legal',
   'Legal and Contact': 'Legal and Contact',
   'Legal and site links': 'Legal and site links',
-  'Loading globe...': 'Loading globe...',
   'Loading map...': 'Loading map...',
   'Lock my guess': 'Lock my guess',
   'Locking...': 'Locking...',
   'Locking your guess': 'Locking your guess',
   'Main round': 'Main round',
   Map: 'Map',
-  'Map mode uses OpenStreetMap contributors and CARTO tiles. Country boundary geometry is derived from Natural Earth.':
-    'Map mode uses OpenStreetMap contributors and CARTO tiles. Country boundary geometry is derived from Natural Earth.',
+  'Map mode uses Leaflet with country boundary geometry from Natural Earth.':
+    'Map mode uses Leaflet with country boundary geometry from Natural Earth.',
   'Maps and data': 'Maps and data',
   'No pin placed yet': 'No pin placed yet',
   'No, session only': 'No, session only',
@@ -135,8 +133,8 @@ const en = {
   'Place one pin on the map, then lock in your only guess for today.':
     'Place one pin on the map, then lock in your only guess for today.',
   'Place the capital of {{country}}': 'Place the capital of {{country}}',
-  'Use the globe to place one point for the capital.':
-    'Use the globe to place one point for the capital.',
+  'Use the map to place one point for the capital.':
+    'Use the map to place one point for the capital.',
   'Placed pin': 'Placed pin',
   'Placement locked': 'Placement locked',
   Play: 'Play',

@@ -1,8 +1,8 @@
 const cs = {
   About: 'O hře',
   'About AtlasGuess': 'O AtlasGuess',
-  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a globe-based capital step, and lightweight data handling.':
-    'AtlasGuess je denní zeměpisná hra postavená na jednom důležitém tipu země za den. Produkt je záměrně malý: jedna denní výzva, krok se zemí na mapě, krok s hlavním městem na glóbu a lehké nakládání s daty.',
+  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a map-based capital step, and lightweight data handling.':
+    'AtlasGuess je denní zeměpisná hra postavená na jednom důležitém tipu země za den. Produkt je záměrně malý: jedna denní výzva, krok se zemí na mapě, krok s hlavním městem na mapě a lehké nakládání s daty.',
   'How the game works': 'Jak hra funguje',
   'Each local day, AtlasGuess selects one country target for players who share the same day key. Players get one main country guess. After the result is locked, the game can reveal follow-up capital challenges without changing the main outcome.':
     'Každý místní den AtlasGuess vybere jednu cílovou zemi pro hráče, kteří sdílejí stejný denní klíč. Hráči mají jeden hlavní tip na zemi. Po uzamčení výsledku může hra odhalit navazující výzvy s hlavními městy, aniž by změnila hlavní výsledek.',
@@ -59,7 +59,6 @@ const cs = {
   Privacy: 'Soukromí',
   Terms: 'Podmínky',
   Play: 'Hrát',
-  Globe: 'Glóbus',
   Map: 'Mapa',
   Language: 'Jazyk',
   'Language preference': 'Jazykové nastavení',
@@ -136,8 +135,8 @@ const cs = {
   'Distance to capital: {{distance}} km · {{accuracy}}% {{label}}':
     'Vzdálenost k hlavnímu městu: {{distance}} km · {{accuracy}}% {{label}}',
   'Selected point: {{point}}': 'Vybraný bod: {{point}}',
-  'Use the globe to place one point for the capital.':
-    'Pomocí glóbu umístěte jeden bod pro hlavní město.',
+  'Use the map to place one point for the capital.':
+    'Pomocí mapy umístěte jeden bod pro hlavní město.',
   'Actual capital point: {{point}}': 'Skutečný bod hlavního města: {{point}}',
   'Submit placement': 'Odeslat umístění',
   'Round recap': 'Shrnutí kola',
@@ -167,7 +166,6 @@ const cs = {
     'Tato hra potřebuje nezbytné místní úložiště prohlížeče, aby vytvořila stabilní identifikátor hráče, vynutila jeden tip denně a po obnovení stránky obnovila aktuální relaci.',
   'If browser storage is disabled or blocked on this device, AtlasGuess cannot provide the daily game. Enable local storage and reload to continue.':
     'Pokud je úložiště prohlížeče v tomto zařízení zakázáno nebo blokováno, AtlasGuess nemůže nabídnout denní hru. Povolit místní úložiště a pokračujte obnovením stránky.',
-  'Loading globe...': 'Načítá se glóbus...',
   'Loading map...': 'Načítá se mapa...',
   'Site footer': 'Patička webu',
   'Legal and site links': 'Právní a webové odkazy',

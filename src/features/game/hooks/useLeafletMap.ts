@@ -5,6 +5,7 @@ import type {
   MapPoint,
   PolygonCoordinates,
 } from '../types'
+import { clipFeatureCollectionAtAntimeridian } from '../lib/antimeridian'
 import { loadLeafletModule } from '../lib/rendererModules'
 
 interface UseLeafletMapOptions {
@@ -92,17 +93,10 @@ interface LeafletModule {
       minZoom: number
       maxZoom: number
       worldCopyJump: boolean
+      maxBounds: [[number, number], [number, number]]
+      maxBoundsViscosity: number
     },
   ) => LeafletMap
-  tileLayer: (
-    url: string,
-    options: {
-      attribution: string
-      subdomains: string
-    },
-  ) => {
-    addTo: (map: LeafletMap) => void
-  }
   circleMarker: (
     latLng: [number, number],
     options: {
@@ -116,11 +110,7 @@ interface LeafletModule {
     addTo: (map: LeafletMap) => LeafletCircleMarker
   }
   geoJSON: (
-    feature: {
-      type: 'Feature'
-      properties: Record<string, never>
-      geometry: CountryGeometry
-    },
+    feature: unknown,
     options: {
       interactive?: boolean
       style: {
@@ -290,7 +280,11 @@ export function useLeafletMap({
         return
       }
 
-      const leaflet = await loadLeafletModule()
+      const [leaflet, topojson, worldAtlas] = await Promise.all([
+        loadLeafletModule(),
+        import('topojson-client'),
+        import('world-atlas/countries-110m.json'),
+      ])
 
       if (isDisposed) {
         return
@@ -303,17 +297,55 @@ export function useLeafletMap({
         zoom: 2,
         minZoom: 2,
         maxZoom: 6,
-        worldCopyJump: true,
+        worldCopyJump: false,
+        maxBounds: [
+          [-85.051129, -180],
+          [85.051129, 180],
+        ],
+        maxBoundsViscosity: 1,
       })
 
+      const atlas = (
+        'default' in worldAtlas ? worldAtlas.default : worldAtlas
+      ) as {
+        objects: {
+          countries: unknown
+        }
+      }
+      const countries = clipFeatureCollectionAtAntimeridian(
+        topojson.feature(
+          atlas as never,
+          atlas.objects.countries as never,
+        ) as never,
+      )
+      const nationalBorders = topojson.mesh(
+        atlas as never,
+        atlas.objects.countries as never,
+        (countryA, countryB) => countryA !== countryB,
+      )
+
       leaflet
-        .tileLayer(
-          'https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',
-          {
-            attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-            subdomains: 'abcd',
+        .geoJSON(countries, {
+          interactive: false,
+          style: {
+            color: 'transparent',
+            weight: 0,
+            fillColor: '#ede9e2',
+            fillOpacity: 1,
           },
-        )
+        })
+        .addTo(map)
+
+      leaflet
+        .geoJSON(nationalBorders, {
+          interactive: false,
+          style: {
+            color: '#b0a898',
+            weight: 0.7,
+            fillColor: 'transparent',
+            fillOpacity: 0,
+          },
+        })
         .addTo(map)
 
       map.on('click', (event: LeafletMouseEvent) => {

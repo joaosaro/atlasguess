@@ -26,7 +26,7 @@ export function SiteFooter() {
       </div>
       <p className="site-footer-copy">
         {t(
-          'Map mode uses OpenStreetMap contributors and CARTO tiles. Country boundary geometry is derived from Natural Earth.',
+          'Map mode uses Leaflet with country boundary geometry from Natural Earth.',
         )}
       </p>
     </footer>

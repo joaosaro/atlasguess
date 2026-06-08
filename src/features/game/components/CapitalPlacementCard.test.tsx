@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { CapitalPlacementCard } from './CapitalPlacementCard'
 
 describe('CapitalPlacementCard', () => {
-  it('directs the player to place the capital on the globe', () => {
+  it('directs the player to place the capital on the map', () => {
     render(
       <CapitalPlacementCard
         countryName="Portugal"
@@ -21,7 +21,7 @@ describe('CapitalPlacementCard', () => {
     )
 
     expect(
-      screen.getByText('Use the globe to place one point for the capital.'),
+      screen.getByText('Use the map to place one point for the capital.'),
     ).toBeTruthy()
   })
 

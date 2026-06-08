@@ -70,7 +70,6 @@ const mockUseDailySession = vi.hoisted(() => vi.fn())
 const mockUseRequiredStorage = vi.hoisted(() => vi.fn())
 const mockRendererLoaders = vi.hoisted(() => ({
   loadLeafletModule: vi.fn(() => Promise.resolve()),
-  loadGlobeModule: vi.fn(() => Promise.resolve()),
 }))
 
 vi.mock('../hooks/useDevCountryOverride', () => ({
@@ -91,9 +90,6 @@ vi.mock('./MapView', () => ({
   MapView: () => <div>Map view</div>,
 }))
 
-vi.mock('./GlobeView', () => ({
-  GlobeView: () => <div>Globe view</div>,
-}))
 
 describe('GameShell action states', () => {
   const scrollIntoView = vi.fn()
@@ -166,7 +162,6 @@ describe('GameShell action states', () => {
       requiresStorage: true,
     })
     mockRendererLoaders.loadLeafletModule.mockClear()
-    mockRendererLoaders.loadGlobeModule.mockClear()
     mockDevOverride.resetNonce = 0
     mockSession.mainSelectedPoint = null
     mockSession.pointForPanel = null
@@ -234,7 +229,7 @@ describe('GameShell action states', () => {
     )
   })
 
-  it('uses the globe for Place It', () => {
+  it('uses the map for Place It', () => {
     mockSession.hasGuessedToday = true
     mockSession.session.mainRound.status = 'revealed'
     mockSession.session.bonusRounds.capitalGuess.status = 'answered'
@@ -253,9 +248,8 @@ describe('GameShell action states', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: /3\.\s*place it/i }))
 
-    expect(screen.getByText('Globe view')).toBeTruthy()
-    expect(screen.queryByText('Map view')).toBeNull()
-    expect(screen.getByLabelText('Capital placement globe')).toBeTruthy()
+    expect(screen.queryByText('Globe view')).toBeNull()
+    expect(screen.getByLabelText('Map')).toBeTruthy()
   })
 
   it('blocks gameplay when required browser storage is unavailable', () => {
@@ -549,7 +543,7 @@ describe('GameShell action states', () => {
         .getByRole('tab', { name: /3\.\s*place it/i })
         .getAttribute('aria-selected'),
     ).toBe('true')
-    expect(screen.getByLabelText('Capital placement globe')).toBeTruthy()
+    expect(screen.getByLabelText('Map')).toBeTruthy()
     expect(scrollIntoView).not.toHaveBeenCalled()
   })
 

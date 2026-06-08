@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher'
 import { useDailySession } from '../hooks/useDailySession'
-import { loadGlobeModule, loadLeafletModule } from '../lib/rendererModules'
+import { loadLeafletModule } from '../lib/rendererModules'
 import type { DailySessionState, DailyStep } from '../types'
 import { BonusResultsSummary } from './BonusResultsSummary'
 import { CapitalGuessCard } from './CapitalGuessCard'
@@ -13,7 +13,7 @@ import { FlagChallengeCard } from './FlagChallengeCard'
 import { GamePrompt } from './GamePrompt'
 import { InteractionViewport } from './InteractionViewport'
 import { MainRoundSummary } from './MainRoundSummary'
-import { RendererSwitcher } from './RendererSwitcher'
+import { MapView } from './MapView'
 
 interface GameScreenProps {
   persist?: boolean
@@ -100,9 +100,6 @@ export function GameScreen({
     overrideIso2,
     resetNonce,
   })
-  const canLoadCapitalPlacementGlobe =
-    getStepStatus(session, 'capital-place') !== 'locked'
-
   useEffect(() => {
     if (typeof window === 'undefined') {
       return
@@ -123,12 +120,6 @@ export function GameScreen({
     const timeoutId = globalThis.setTimeout(preloadMap, 250)
     return () => globalThis.clearTimeout(timeoutId)
   }, [])
-
-  useEffect(() => {
-    if (canLoadCapitalPlacementGlobe) {
-      void loadGlobeModule()
-    }
-  }, [canLoadCapitalPlacementGlobe])
 
   useEffect(() => {
     if (session.phase !== 'revealed-bonus-complete') {
@@ -283,13 +274,12 @@ export function GameScreen({
                   : null
               }
             >
-              <RendererSwitcher
-                viewMode="map"
+              <MapView
                 disabled={isMainViewportLocked}
                 selectedPoint={mainSelectedPoint}
                 revealPoint={feedback?.targetPoint ?? null}
                 distanceKm={feedback?.distanceKm ?? null}
-                revealGeometry={feedback?.targetGeometry ?? null}
+                revealGeometry={null}
                 isCorrectGuess={feedback?.inside ?? false}
                 targetCountry={targetCountry}
                 onGuess={setMainSelectedPoint}
@@ -368,13 +358,11 @@ export function GameScreen({
       <div className="daily-step-content">
         <div className="play-stage" id="play-stage">
           <InteractionViewport
-            mode="globe"
+            mode="map"
             disabled={placementDisabled}
             hideActions={placementDisabled}
             hasSelection={placementRound.draftPoint !== null}
             isSubmittingGuess={capitalPlacementStatus === 'submitting'}
-            ariaLabel="Capital placement globe"
-            surfaceLabelOverride="Capital globe"
             statusLabelOverride={
               capitalPlacementStatus === 'locked'
                 ? 'Unlocks after capital challenge'
@@ -387,15 +375,14 @@ export function GameScreen({
             onConfirmGuess={submitCapitalPlacement}
             onResetGuess={resetCapitalPlacementDraft}
           >
-            <RendererSwitcher
-              viewMode="globe"
+            <MapView
               disabled={placementDisabled}
               selectedPoint={
                 placementRound.guessPoint ?? placementRound.draftPoint
               }
               revealPoint={placementRound.actualPoint}
               distanceKm={placementRound.distanceKm}
-              revealGeometry={feedback?.targetGeometry ?? null}
+              revealGeometry={null}
               isCorrectGuess={false}
               targetCountry={targetCountry}
               onGuess={setCapitalPlacementDraft}

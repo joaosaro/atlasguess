@@ -7,6 +7,10 @@ const leafletLoader = vi.hoisted(() => {
     null
   let resolveModule: ((module: unknown) => void) | null = null
   let modulePromise: Promise<unknown> | null = null
+  const createMap = vi.fn(() => map)
+  const createGeoJson = vi.fn(() => ({
+    addTo: vi.fn(() => revealGeometryLayer),
+  }))
 
   const marker = {
     setLatLng: vi.fn(),
@@ -44,16 +48,14 @@ const leafletLoader = vi.hoisted(() => {
 
   function createLeafletModule() {
     return {
-      map: vi.fn(() => map),
+      map: createMap,
       tileLayer: vi.fn(() => ({
         addTo: vi.fn(),
       })),
       circleMarker: vi.fn(() => ({
         addTo: vi.fn(() => marker),
       })),
-      geoJSON: vi.fn(() => ({
-        addTo: vi.fn(() => revealGeometryLayer),
-      })),
+      geoJSON: createGeoJson,
       polyline: vi.fn(() => ({
         addTo: vi.fn(() => revealLine),
       })),
@@ -64,6 +66,8 @@ const leafletLoader = vi.hoisted(() => {
   return {
     reset() {
       clickHandler = null
+      createMap.mockClear()
+      createGeoJson.mockClear()
       map.on.mockClear()
       map.removeLayer.mockClear()
       map.remove.mockClear()
@@ -88,6 +92,12 @@ const leafletLoader = vi.hoisted(() => {
     },
     get clickHandler() {
       return clickHandler
+    },
+    get createMap() {
+      return createMap
+    },
+    get createGeoJson() {
+      return createGeoJson
     },
   }
 })
@@ -145,5 +155,86 @@ describe('MapView', () => {
       lat: 38.716674,
       lng: -9.139889,
     })
+  })
+
+  it('keeps the vector map inside a single bounded world', async () => {
+    render(
+      <MapView
+        disabled={false}
+        selectedPoint={null}
+        revealPoint={null}
+        revealGeometry={null}
+        distanceKm={null}
+        isCorrectGuess={false}
+        targetCountry="Portugal"
+        onGuess={vi.fn()}
+      />,
+    )
+
+    await act(async () => {
+      leafletLoader.resolve()
+      await Promise.resolve()
+    })
+
+    await waitFor(() => {
+      expect(leafletLoader.createMap).toHaveBeenCalledTimes(1)
+    })
+
+    expect(leafletLoader.createMap).toHaveBeenCalledWith(
+      expect.any(HTMLDivElement),
+      expect.objectContaining({
+        worldCopyJump: false,
+        maxBounds: [
+          [-85.051129, -180],
+          [85.051129, 180],
+        ],
+        maxBoundsViscosity: 1,
+      }),
+    )
+  })
+
+  it('renders country fills separately from shared national borders', async () => {
+    render(
+      <MapView
+        disabled={false}
+        selectedPoint={null}
+        revealPoint={null}
+        revealGeometry={null}
+        distanceKm={null}
+        isCorrectGuess={false}
+        targetCountry="Portugal"
+        onGuess={vi.fn()}
+      />,
+    )
+
+    await act(async () => {
+      leafletLoader.resolve()
+      await Promise.resolve()
+    })
+
+    await waitFor(() => {
+      expect(leafletLoader.createGeoJson).toHaveBeenCalledTimes(2)
+    })
+
+    expect(leafletLoader.createGeoJson).toHaveBeenNthCalledWith(
+      1,
+      expect.anything(),
+      expect.objectContaining({
+        style: expect.objectContaining({
+          weight: 0,
+          fillOpacity: 1,
+        }),
+      }),
+    )
+    expect(leafletLoader.createGeoJson).toHaveBeenNthCalledWith(
+      2,
+      expect.anything(),
+      expect.objectContaining({
+        style: expect.objectContaining({
+          weight: 0.7,
+          fillOpacity: 0,
+        }),
+      }),
+    )
   })
 })

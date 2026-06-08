@@ -1,4 +1,4 @@
-export type ViewMode = 'globe' | 'map'
+export type ViewMode = 'map'
 export type SurfaceMode = ViewMode
 export type Tone = 'neutral' | 'success' | 'danger'
 export type BonusRoundStatus =

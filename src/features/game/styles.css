@@ -331,8 +331,7 @@
   place-items: center;
 }
 
-.interaction-area.map-live,
-.interaction-area.globe-live {
+.interaction-area.map-live {
   display: block;
 }
 
@@ -361,8 +360,7 @@
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.28), transparent 72%);
 }
 
-.map-canvas-shell,
-.globe-canvas {
+.map-canvas-shell {
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -395,6 +393,10 @@
     0 0 0 1px rgba(23, 31, 44, 0.08);
 }
 
+.map-canvas .leaflet-container {
+  background: #c8d4d8;
+}
+
 .map-live.is-aiming .map-canvas,
 .map-live.is-aiming .map-canvas .leaflet-container,
 .map-live.is-aiming .map-canvas .leaflet-container * {
@@ -411,38 +413,6 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='10.5' fill='rgba(10,132,255,0.2)' stroke='%230a84ff' stroke-width='2'/%3E%3Ccircle cx='17' cy='17' r='3.2' fill='%230a84ff'/%3E%3Cpath d='M17 1.8v7.2M17 25v7.2M1.8 17h7.2M25 17h7.2' stroke='%230a84ff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")
       17 17,
     crosshair !important;
-}
-
-.globe-live.is-aiming .globe-canvas,
-.globe-live.is-aiming .globe-canvas canvas {
-  cursor:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='10.5' fill='none' stroke='%230a84ff' stroke-width='2'/%3E%3Ccircle cx='17' cy='17' r='2.4' fill='%230a84ff'/%3E%3Cpath d='M17 1.8v7.2M17 25v7.2M1.8 17h7.2M25 17h7.2' stroke='%230a84ff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")
-      17 17,
-    crosshair !important;
-}
-
-.globe-live.is-aiming .globe-canvas:active,
-.globe-live.is-aiming .globe-canvas:active canvas {
-  cursor:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='10.5' fill='rgba(10,132,255,0.2)' stroke='%230a84ff' stroke-width='2'/%3E%3Ccircle cx='17' cy='17' r='3.2' fill='%230a84ff'/%3E%3Cpath d='M17 1.8v7.2M17 25v7.2M1.8 17h7.2M25 17h7.2' stroke='%230a84ff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")
-      17 17,
-    crosshair !important;
-}
-
-.globe-canvas > div,
-.globe-canvas canvas {
-  width: 100% !important;
-  height: 100% !important;
-}
-
-.globe-loading {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--text-soft);
-  font-size: 0.9rem;
-  font-weight: 700;
 }
 
 .success-marker-chip {

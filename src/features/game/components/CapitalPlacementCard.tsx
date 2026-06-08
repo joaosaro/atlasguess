@@ -83,7 +83,7 @@ export function CapitalPlacementCard({
             ? t('Selected point: {{point}}', {
                 point: formatGeoPointLabel(round.draftPoint),
               })
-            : t('Use the globe to place one point for the capital.')}
+            : t('Use the map to place one point for the capital.')}
       </p>
 
       {round.actualPoint ? (

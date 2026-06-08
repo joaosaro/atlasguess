@@ -1,8 +1,8 @@
 const da = {
   About: 'Om',
   'About AtlasGuess': 'Om AtlasGuess',
-  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a globe-based capital step, and lightweight data handling.':
-    'AtlasGuess er et dagligt geografispil bygget op omkring ét vigtigt landegæt hver dag. Produktet er bevidst lille: én daglig udfordring, et landetrin på kortet, et hovedstadstrin på globussen og let datahåndtering.',
+  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a map-based capital step, and lightweight data handling.':
+    'AtlasGuess er et dagligt geografispil bygget op omkring ét vigtigt landegæt hver dag. Produktet er bevidst lille: én daglig udfordring, et landetrin på kortet, et hovedstadstrin på kortet og let datahåndtering.',
   'How the game works': 'Sådan fungerer spillet',
   'Each local day, AtlasGuess selects one country target for players who share the same day key. Players get one main country guess. After the result is locked, the game can reveal follow-up capital challenges without changing the main outcome.':
     'Hver lokal dag vælger AtlasGuess ét målland til spillere, der deler samme dagsnøgle. Spillere får ét hovedgæt på landet. Når resultatet er låst, kan spillet afsløre opfølgende hovedstadsudfordringer uden at ændre hovedresultatet.',
@@ -59,7 +59,6 @@ const da = {
   Privacy: 'Privatliv',
   Terms: 'Vilkår',
   Play: 'Spil',
-  Globe: 'Globus',
   Map: 'Kort',
   Language: 'Sprog',
   'Language preference': 'Sprogvalg',
@@ -134,8 +133,8 @@ const da = {
   'Distance to capital: {{distance}} km · {{accuracy}}% {{label}}':
     'Afstand til hovedstad: {{distance}} km · {{accuracy}}% {{label}}',
   'Selected point: {{point}}': 'Valgt punkt: {{point}}',
-  'Use the globe to place one point for the capital.':
-    'Brug globussen til at placere ét punkt for hovedstaden.',
+  'Use the map to place one point for the capital.':
+    'Brug kortet til at placere ét punkt for hovedstaden.',
   'Actual capital point: {{point}}': 'Det faktiske hovedstadspunkt: {{point}}',
   'Submit placement': 'Indsend placering',
   'Round recap': 'Rundeopsummering',
@@ -165,7 +164,6 @@ const da = {
     'Dette spil har brug for essentiel lokal browserlagring for at oprette et stabilt spiller-id, håndhæve ét gæt om dagen og gendanne din aktuelle session efter en genindlæsning.',
   'If browser storage is disabled or blocked on this device, AtlasGuess cannot provide the daily game. Enable local storage and reload to continue.':
     'Hvis browserlagring er deaktiveret eller blokeret på denne enhed, kan AtlasGuess ikke levere dagens spil. Aktivér lokal lagring og genindlæs for at fortsætte.',
-  'Loading globe...': 'Indlæser globus...',
   'Loading map...': 'Indlæser kort...',
   'Site footer': 'Sidefod',
   'Legal and site links': 'Juridiske links og sitelinks',

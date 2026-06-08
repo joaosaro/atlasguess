@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '../../../components/ui/Button'
 
 interface InteractionViewportProps {
-  mode: 'map' | 'globe'
+  mode: 'map'
   disabled?: boolean
   hideActions?: boolean
   hasSelection: boolean
@@ -42,8 +42,7 @@ export function InteractionViewport({
   children,
 }: InteractionViewportProps) {
   const { t } = useTranslation()
-  const surfaceLabel =
-    surfaceLabelOverride ?? (mode === 'globe' ? t('Globe') : t('Map'))
+  const surfaceLabel = surfaceLabelOverride ?? t('Map')
   const statusLabel =
     statusLabelOverride ??
     (disabled
@@ -57,7 +56,7 @@ export function InteractionViewport({
   return (
     <section
       className={`interaction-area ${mode}-live ${disabled ? '' : 'is-aiming'}`}
-      aria-label={ariaLabel ?? (mode === 'globe' ? t('Globe') : t('Map'))}
+      aria-label={ariaLabel ?? t('Map')}
     >
       <div className="interaction-overlay-left">
         <span className="placeholder-chip">{surfaceLabel}</span>

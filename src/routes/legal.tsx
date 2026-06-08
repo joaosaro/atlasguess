@@ -60,7 +60,7 @@ function Legal() {
       <LegalSection title="Attribution">
         <p className="panel-copy">
           {t(
-            'AtlasGuess uses Leaflet in map mode with tiles attributed to OpenStreetMap contributors and CARTO. Country boundary geometry is derived from Natural Earth Admin 0 data. Additional open-source libraries are credited through the project source and package metadata.',
+            'AtlasGuess uses Leaflet in map mode with country boundary geometry from Natural Earth Admin 0 data (via world-atlas). Additional open-source libraries are credited through the project source and package metadata.',
             { siteName: SITE_NAME },
           )}
         </p>

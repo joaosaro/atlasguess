@@ -1,8 +1,8 @@
 const pt = {
   About: 'Sobre',
   'About AtlasGuess': 'Sobre o AtlasGuess',
-  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a globe-based capital step, and lightweight data handling.':
-    'O AtlasGuess é um jogo diário de geografia construído em torno de um único palpite de país por dia, com peso real. O produto é intencionalmente pequeno: um desafio diário, um passo de país no mapa, um passo de capital no globo e tratamento de dados leve.',
+  'AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a map-based capital step, and lightweight data handling.':
+    'O AtlasGuess é um jogo diário de geografia construído em torno de um único palpite de país por dia, com peso real. O produto é intencionalmente pequeno: um desafio diário, um passo de país no mapa, um passo de capital no mapa e tratamento de dados leve.',
   'How the game works': 'Como o jogo funciona',
   'Each local day, AtlasGuess selects one country target for players who share the same day key. Players get one main country guess. After the result is locked, the game can reveal follow-up capital challenges without changing the main outcome.':
     'Em cada dia local, o AtlasGuess seleciona um país-alvo para os jogadores que partilham a mesma chave de dia. Os jogadores recebem um palpite principal de país. Depois de o resultado ficar bloqueado, o jogo pode revelar desafios extra sobre capitais sem alterar o resultado principal.',
@@ -21,7 +21,6 @@ const pt = {
   Privacy: 'Privacidade',
   Terms: 'Termos',
   Play: 'Jogar',
-  Globe: 'Globo',
   Map: 'Mapa',
   Language: 'Idioma',
   'Language preference': 'Preferência de idioma',
@@ -106,8 +105,8 @@ const pt = {
   'Distance to capital: {{distance}} km · {{accuracy}}% {{label}}':
     'Distância até à capital: {{distance}} km · {{accuracy}}% {{label}}',
   'Selected point: {{point}}': 'Ponto selecionado: {{point}}',
-  'Use the globe to place one point for the capital.':
-    'Usa o globo para colocar um ponto para a capital.',
+  'Use the map to place one point for the capital.':
+    'Usa o mapa para colocar um ponto para a capital.',
   'Actual capital point: {{point}}': 'Ponto real da capital: {{point}}',
   'Submit placement': 'Enviar colocação',
   'Round recap': 'Resumo da ronda',
@@ -141,7 +140,6 @@ const pt = {
     'Este jogo precisa de armazenamento local essencial do navegador para gerar um identificador estável do jogador, impor uma tentativa por dia e restaurar a tua sessão atual após recarregar.',
   'If browser storage is disabled or blocked on this device, AtlasGuess cannot provide the daily game. Enable local storage and reload to continue.':
     'Se o armazenamento do navegador estiver desativado ou bloqueado neste dispositivo, o AtlasGuess não pode disponibilizar o jogo diário. Ativa o armazenamento local e recarrega para continuar.',
-  'Loading globe...': 'A carregar globo...',
   'Loading map...': 'A carregar mapa...',
   'Site footer': 'Rodapé do site',
   'Legal and site links': 'Ligações legais e do site',
