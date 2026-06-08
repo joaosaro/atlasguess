@@ -13,4 +13,4 @@ __unconfig*
 todos.json
 build
 .worktrees/
-.superpowers/
+**/.superpowers/
