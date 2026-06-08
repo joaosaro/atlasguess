@@ -36,7 +36,9 @@ export function GamePrompt({
       <p className="prompt-kicker">{t("Today's Question")}</p>
       <p className="prompt-question">
         {challengeErrorMessage ? (
-          <span className="prompt-country">{t("Today's round is unavailable")}</span>
+          <span className="prompt-country">
+            {t("Today's round is unavailable")}
+          </span>
         ) : (
           <>
             {t('Where is {{country}}?', { country: '' }).replace(/\?$/, '')}{' '}
@@ -67,10 +69,12 @@ export function GamePrompt({
         {challengeErrorMessage
           ? challengeErrorMessage
           : hasGuessedToday
-          ? t('Your guess is locked. Come back after your next local midnight reset.')
-          : t(
-              'Place one pin on the globe or map, then lock in your only guess for today.',
-            )}
+            ? t(
+                'Your guess is locked. Come back after your next local midnight reset.',
+              )
+            : t(
+                'Place one pin on the map, then lock in your only guess for today.',
+              )}
       </p>
     </section>
   )

@@ -101,11 +101,11 @@ export function DesignSystemPage() {
           <div className="cluster-md">
             <ToggleGroup
               label="Mode toggle preview"
-              value="globe"
+              value="list"
               onChange={() => {}}
               options={[
-                { value: 'globe', label: 'Globe' },
-                { value: 'map', label: 'Map' },
+                { value: 'list', label: 'List' },
+                { value: 'grid', label: 'Grid' },
               ]}
             />
             <ToggleGroup

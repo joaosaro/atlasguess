@@ -68,15 +68,18 @@ export function CapitalPlacementCard({
       <p className="bonus-card-note">
         {round.distanceKm !== null
           ? accuracyLabel
-            ? t('Distance to capital: {{distance}} km · {{accuracy}}% {{label}}', {
-                distance: round.distanceKm.toFixed(1),
-                accuracy: round.accuracyPercent,
-                label: accuracyLabel,
-              })
+            ? t(
+                'Distance to capital: {{distance}} km · {{accuracy}}% {{label}}',
+                {
+                  distance: round.distanceKm.toFixed(1),
+                  accuracy: round.accuracyPercent,
+                  label: accuracyLabel,
+                },
+              )
             : t('Distance to capital: {{distance}} km', {
                 distance: round.distanceKm.toFixed(1),
               })
-          : isInteractive
+          : isInteractive && round.draftPoint
             ? t('Selected point: {{point}}', {
                 point: formatGeoPointLabel(round.draftPoint),
               })

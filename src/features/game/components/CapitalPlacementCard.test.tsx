@@ -3,6 +3,28 @@ import { describe, expect, it, vi } from 'vitest'
 import { CapitalPlacementCard } from './CapitalPlacementCard'
 
 describe('CapitalPlacementCard', () => {
+  it('directs the player to place the capital on the map', () => {
+    render(
+      <CapitalPlacementCard
+        countryName="Portugal"
+        round={{
+          status: 'available',
+          draftPoint: null,
+          guessPoint: null,
+          actualPoint: null,
+          distanceKm: null,
+          accuracyPercent: null,
+        }}
+        onSubmit={vi.fn()}
+        onSkip={vi.fn()}
+      />,
+    )
+
+    expect(
+      screen.getByText('Use the map to place one point for the capital.'),
+    ).toBeTruthy()
+  })
+
   it('replaces submit with a resolved CTA when the round is complete', () => {
     const onResolvedAction = vi.fn()
 

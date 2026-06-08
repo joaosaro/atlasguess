@@ -7,6 +7,7 @@ interface MapViewProps {
   disabled?: boolean
   selectedPoint: MapPoint | null
   revealPoint: MapPoint | null
+  focusGeometry: CountryGeometry | null
   revealGeometry: CountryGeometry | null
   distanceKm: number | null
   isCorrectGuess: boolean
@@ -18,6 +19,7 @@ export function MapView({
   disabled,
   selectedPoint,
   revealPoint,
+  focusGeometry,
   revealGeometry,
   distanceKm,
   isCorrectGuess,
@@ -29,6 +31,7 @@ export function MapView({
     disabled,
     selectedPoint,
     revealPoint,
+    focusGeometry,
     revealGeometry,
     distanceKm,
     isCorrectGuess,
@@ -38,11 +41,7 @@ export function MapView({
 
   return (
     <div className="map-canvas-shell">
-      <div
-        ref={mapElementRef}
-        className="map-canvas"
-        aria-busy={!isMapReady}
-      />
+      <div ref={mapElementRef} className="map-canvas" aria-busy={!isMapReady} />
       {!isMapReady ? (
         <div className="renderer-loading" aria-live="polite">
           {t('Loading map...')}

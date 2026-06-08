@@ -1,10 +1,10 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { vi } from 'vitest'
 import type {
+  CountryGeometry,
   DailySessionState,
   GuessFeedback,
   MapPoint,
-  ViewMode,
 } from '../types'
 import { GameShell } from './GameShell'
 
@@ -73,13 +73,10 @@ const mockSession = vi.hoisted(() => ({
 
 const mockUseDailySession = vi.hoisted(() => vi.fn())
 const mockUseRequiredStorage = vi.hoisted(() => vi.fn())
-
-vi.mock('../hooks/useViewPreference', () => ({
-  useViewPreference: () => ({
-    viewMode: 'map' as ViewMode,
-    setViewMode: vi.fn(),
-  }),
+const mockRendererLoaders = vi.hoisted(() => ({
+  loadLeafletModule: vi.fn(() => Promise.resolve()),
 }))
+const mockMapView = vi.hoisted(() => vi.fn())
 
 vi.mock('../hooks/useDevCountryOverride', () => ({
   useDevCountryOverride: () => mockDevOverride,
@@ -93,13 +90,15 @@ vi.mock('../hooks/useDailySession', () => ({
   useDailySession: mockUseDailySession,
 }))
 
+vi.mock('../lib/rendererModules', () => mockRendererLoaders)
+
 vi.mock('./MapView', () => ({
-  MapView: () => <div>Map view</div>,
+  MapView: (props: unknown) => {
+    mockMapView(props)
+    return <div>Map view</div>
+  },
 }))
 
-vi.mock('./GlobeView', () => ({
-  GlobeView: () => <div>Globe view</div>,
-}))
 
 describe('GameShell action states', () => {
   const scrollIntoView = vi.fn()
@@ -171,6 +170,8 @@ describe('GameShell action states', () => {
       isStorageAvailable: true,
       requiresStorage: true,
     })
+    mockRendererLoaders.loadLeafletModule.mockClear()
+    mockMapView.mockClear()
     mockDevOverride.resetNonce = 0
     mockSession.mainSelectedPoint = null
     mockSession.pointForPanel = null
@@ -191,6 +192,9 @@ describe('GameShell action states', () => {
     mockSession.session.bonusRounds.capitalGuess.isCorrect = null
     mockSession.session.bonusRounds.capitalGuess.correctAnswer = null
     mockSession.session.bonusRounds.capitalPlace.status = 'locked'
+    mockSession.session.bonusRounds.capitalPlace.draftPoint = null
+    mockSession.session.bonusRounds.capitalPlace.guessPoint = null
+    mockSession.session.bonusRounds.capitalPlace.actualPoint = null
     mockSession.session.bonusRounds.capitalPlace.distanceKm = null
     mockSession.session.bonusRounds.capitalPlace.accuracyPercent = null
     mockSession.session.bonusRounds.flag.status = 'locked'
@@ -215,6 +219,72 @@ describe('GameShell action states', () => {
 
     expect(mockUseDailySession).toHaveBeenCalledWith(
       expect.objectContaining({ resetNonce: 3 }),
+    )
+  })
+
+  it('uses the map for Country without exposing a renderer toggle', () => {
+    render(<GameShell />)
+
+    expect(screen.getByText('Map view')).toBeTruthy()
+    expect(screen.queryByText('Globe view')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Globe' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Map' })).toBeNull()
+    expect(
+      screen.getAllByText(
+        'Place one pin on the map, then lock in your only guess for today.',
+      ),
+    ).toHaveLength(2)
+    expect(mockUseDailySession).toHaveBeenCalledWith(
+      expect.objectContaining({ viewMode: 'map' }),
+    )
+    expect(mockMapView).toHaveBeenCalledWith(
+      expect.objectContaining({ focusGeometry: null }),
+    )
+  })
+
+  it('uses the map for Place It', () => {
+    const targetGeometry: CountryGeometry = {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [-10, 37],
+          [-8, 37],
+          [-8, 40],
+          [-10, 40],
+          [-10, 37],
+        ],
+      ],
+    }
+    mockSession.hasGuessedToday = true
+    mockSession.feedback = {
+      inside: true,
+      distanceKm: 0,
+      direction: 'On target',
+      targetPoint: { lat: 38.72, lng: -9.13 },
+      targetGeometry,
+    }
+    mockSession.session.mainRound.status = 'revealed'
+    mockSession.session.mainRound.feedback = mockSession.feedback
+    mockSession.session.bonusRounds.capitalGuess.status = 'answered'
+    mockSession.session.bonusRounds.capitalGuess.options = [
+      'Lisbon',
+      'Porto',
+      'Madrid',
+    ]
+    mockSession.session.bonusRounds.capitalGuess.answer = 'Lisbon'
+    mockSession.session.bonusRounds.capitalGuess.isCorrect = true
+    mockSession.session.bonusRounds.capitalGuess.correctAnswer = 'Lisbon'
+    mockSession.session.bonusRounds.capitalPlace.status = 'available'
+    mockSession.session.ui.activeStep = 'capital-place'
+
+    render(<GameShell />)
+
+    fireEvent.click(screen.getByRole('tab', { name: /3\.\s*place it/i }))
+
+    expect(screen.queryByText('Globe view')).toBeNull()
+    expect(screen.getByLabelText('Map')).toBeTruthy()
+    expect(mockMapView).toHaveBeenCalledWith(
+      expect.objectContaining({ focusGeometry: targetGeometry }),
     )
   })
 
@@ -509,7 +579,7 @@ describe('GameShell action states', () => {
         .getByRole('tab', { name: /3\.\s*place it/i })
         .getAttribute('aria-selected'),
     ).toBe('true')
-    expect(screen.getByLabelText('Capital placement map')).toBeTruthy()
+    expect(screen.getByLabelText('Map')).toBeTruthy()
     expect(scrollIntoView).not.toHaveBeenCalled()
   })
 

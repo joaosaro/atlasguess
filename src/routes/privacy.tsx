@@ -66,13 +66,6 @@ function Privacy() {
             <code>atlasguess:dailySession:v2</code>:{' '}
             {t('current-day drafts, answers, and evaluated results')}
           </li>
-          <li>
-            <code>atlasguess:viewMode</code>:{' '}
-            {t('saved globe or map preference')}
-          </li>
-          <li>
-            <code>atlasguess:locale</code>: {t('saved language preference')}
-          </li>
         </ul>
         <p className="panel-copy">
           {t(
@@ -89,7 +82,7 @@ function Privacy() {
         </p>
         <p className="panel-copy">
           {t(
-            'Vercel hosts AtlasGuess and necessarily processes requests and technical connection data to deliver the service. Its handling of infrastructure data is governed by its own service and privacy terms.',
+            'Optional remembered preferences, such as language, are stored only after the device has opted into preference storage.',
           )}
         </p>
       </LegalSection>

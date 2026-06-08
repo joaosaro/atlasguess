@@ -45,14 +45,11 @@ src/
 
 ## Runtime Model
 
-- The current browser is authoritative for daily progress.
-- `atlasguess:dailySession:v2` restores the complete current local-day session.
-- View mode and locale preferences are also stored in `localStorage`.
-- The application does not generate or transmit a stable player identifier.
-- Gameplay evaluation requests are processed transiently and are not written to
-  an AtlasGuess database.
-- Daily rollover happens at local midnight in the player's local time zone.
-- Clearing browser storage or changing devices permits another attempt.
+- The current browser is client-authoritative for whether it has already guessed today.
+- `localStorage` stores the stable browser id, local daily game state, optional locale preference, and consent choices.
+- The Country step always uses Leaflet; the Place It step always uses `react-globe.gl`.
+- Supabase stores submitted guesses and anonymized country-level analytics fields such as `ip_country`.
+- Daily rollover happens at local midnight in the player’s local time zone.
 
 ## Deployment
 

@@ -1,6 +1,3 @@
-import booleanPointInPolygon from '@turf/boolean-point-in-polygon'
-import { point as turfPoint } from '@turf/helpers'
-
 import type { PolygonCoordinates, RingCoordinates } from '../types'
 import type { CountryFeature } from './countryFeatureStore'
 
@@ -288,17 +285,19 @@ export function isPointInsideCountry(
   lng: number,
   countryFeature: CountryFeature,
 ): boolean {
-  return booleanPointInPolygon(
-    turfPoint([lng, lat]),
-    {
-      type: 'Feature',
-      properties: {},
-      geometry: countryFeature.geometry as never,
-    },
-    {
-      ignoreBoundary: false,
-    },
-  )
+  const { geometry } = countryFeature
+
+  if (geometry.type === 'Polygon') {
+    return isPointInPolygon(lat, lng, geometry.coordinates as PolygonCoordinates)
+  }
+
+  for (const polygonCoords of geometry.coordinates) {
+    if (isPointInPolygon(lat, lng, polygonCoords as PolygonCoordinates)) {
+      return true
+    }
+  }
+
+  return false
 }
 
 export function getCountryReferencePoint(countryFeature: CountryFeature) {

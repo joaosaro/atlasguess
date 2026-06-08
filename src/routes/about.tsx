@@ -30,7 +30,7 @@ function About() {
     <LegalPageLayout
       kicker="About"
       title="About AtlasGuess"
-      intro="AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, two map views, and lightweight data handling."
+      intro="AtlasGuess is a daily geography game built around one high-stakes country guess each day. The product is intentionally small: one daily challenge, a map-based country step, a map-based capital step, and lightweight data handling."
     >
       <LegalSection title="How the game works">
         <p className="panel-copy">
