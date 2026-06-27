@@ -181,6 +181,48 @@ function getGeometryBounds(
   ]
 }
 
+function getRevealBounds(
+  geometry: CountryGeometry | null,
+  points: ReadonlyArray<MapPoint>,
+): [[number, number], [number, number]] | null {
+  let minLat = Number.POSITIVE_INFINITY
+  let maxLat = Number.NEGATIVE_INFINITY
+  let minLng = Number.POSITIVE_INFINITY
+  let maxLng = Number.NEGATIVE_INFINITY
+
+  for (const point of points) {
+    minLat = Math.min(minLat, point.lat)
+    maxLat = Math.max(maxLat, point.lat)
+    minLng = Math.min(minLng, point.lng)
+    maxLng = Math.max(maxLng, point.lng)
+  }
+
+  if (geometry) {
+    const geometryBounds = getGeometryBounds(geometry)
+
+    if (geometryBounds) {
+      minLat = Math.min(minLat, geometryBounds[0][0])
+      maxLat = Math.max(maxLat, geometryBounds[1][0])
+      minLng = Math.min(minLng, geometryBounds[0][1])
+      maxLng = Math.max(maxLng, geometryBounds[1][1])
+    }
+  }
+
+  if (
+    !Number.isFinite(minLat) ||
+    !Number.isFinite(maxLat) ||
+    !Number.isFinite(minLng) ||
+    !Number.isFinite(maxLng)
+  ) {
+    return null
+  }
+
+  return [
+    [minLat, minLng],
+    [maxLat, maxLng],
+  ]
+}
+
 function ensureMarker(
   leaflet: LeafletModule,
   map: LeafletMap,
@@ -594,13 +636,20 @@ export function useLeafletMap({
     })
     revealLineRef.current.openTooltip()
 
-    const bounds = leaflet.latLngBounds(lineLatLngs)
-    map.fitBounds(bounds, {
-      animate: true,
-      duration: 0.9,
-      padding: [48, 48],
-      maxZoom: getRevealMaxZoom(distanceKm ?? Number.POSITIVE_INFINITY),
-    })
+    const revealBounds = getRevealBounds(revealGeometry, [
+      selectedPoint,
+      revealPoint,
+    ])
+
+    if (revealBounds) {
+      const bounds = leaflet.latLngBounds(revealBounds)
+      map.fitBounds(bounds, {
+        animate: true,
+        duration: 0.9,
+        padding: [48, 48],
+        maxZoom: getRevealMaxZoom(distanceKm ?? Number.POSITIVE_INFINITY),
+      })
+    }
   }, [distanceKm, isMapReady, revealGeometry, revealPoint, selectedPoint])
 
   useEffect(() => {

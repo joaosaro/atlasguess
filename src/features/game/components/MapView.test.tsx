@@ -38,6 +38,7 @@ const leafletLoader = vi.hoisted(() => {
     bindTooltip: vi.fn(),
     openTooltip: vi.fn(),
   }
+  const latLngBounds = vi.fn((bounds) => bounds)
 
   const map = {
     on: vi.fn((_event: 'click', handler: typeof clickHandler) => {
@@ -69,7 +70,7 @@ const leafletLoader = vi.hoisted(() => {
       polyline: vi.fn(() => ({
         addTo: vi.fn(() => revealLine),
       })),
-      latLngBounds: vi.fn(() => ({ northEast: [1, 1], southWest: [0, 0] })),
+      latLngBounds,
     }
   }
 
@@ -92,6 +93,7 @@ const leafletLoader = vi.hoisted(() => {
       revealLine.setLatLngs.mockClear()
       revealLine.bindTooltip.mockClear()
       revealLine.openTooltip.mockClear()
+      latLngBounds.mockClear()
       modulePromise = createDeferred()
     },
     resolve() {
