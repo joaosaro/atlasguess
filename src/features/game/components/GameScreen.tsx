@@ -282,10 +282,10 @@ export function GameScreen({
                 disabled={isMainViewportLocked}
                 selectedPoint={mainSelectedPoint}
                 revealPoint={feedback?.targetPoint ?? null}
-                focusGeometry={null}
+                focusGeometry={feedback?.targetGeometry ?? null}
                 showBorders={showBorders}
                 distanceKm={feedback?.distanceKm ?? null}
-                revealGeometry={null}
+                revealGeometry={feedback?.targetGeometry ?? null}
                 isCorrectGuess={feedback?.inside ?? false}
                 targetCountry={targetCountry}
                 onGuess={setMainSelectedPoint}
@@ -390,7 +390,7 @@ export function GameScreen({
               focusGeometry={feedback?.targetGeometry ?? null}
               showBorders={showBorders}
               distanceKm={placementRound.distanceKm}
-              revealGeometry={null}
+              revealGeometry={feedback?.targetGeometry ?? null}
               isCorrectGuess={false}
               targetCountry={targetCountry}
               onGuess={setCapitalPlacementDraft}
