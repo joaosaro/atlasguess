@@ -237,6 +237,8 @@ const cs = {
   'Which flag belongs to {{country}}?': 'Která vlajka patří k {{country}}?',
   'Your selection': 'Váš výběr',
   'View results': 'Zobrazit výsledky',
+  'Switch to light mode': 'Přepnout na světlý režim',
+  'Switch to dark mode': 'Přepnout na tmavý režim',
 } satisfies Record<string, string>
 
 export default cs

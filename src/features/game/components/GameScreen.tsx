@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrandMark } from '../../../components/BrandMark'
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher'
+import { ThemeToggle } from '../../../components/ThemeToggle'
 import { ToggleGroup } from '../../../components/ui/ToggleGroup'
 import { useDailySession } from '../hooks/useDailySession'
 import { useMapBordersPreference } from '../hooks/useMapBordersPreference'
@@ -481,6 +482,7 @@ export function GameScreen({
                 onChange={setBorders}
               />
             </div>
+            <ThemeToggle />
             <LanguageSwitcher compact />
           </div>
         </div>

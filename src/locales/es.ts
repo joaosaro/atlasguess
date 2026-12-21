@@ -141,6 +141,8 @@ const es = {
   'Which flag belongs to {{country}}?': '¿Qué bandera pertenece a {{country}}?',
   'Your selection': 'Tu selección',
   'View results': 'Ver resultados',
+  'Switch to light mode': 'Cambiar al modo claro',
+  'Switch to dark mode': 'Cambiar al modo oscuro',
 } satisfies Record<string, string>
 
 export default es

@@ -238,6 +238,8 @@ const pt = {
     'O AtlasGuess usa Leaflet no modo mapa com mosaicos atribuídos aos contribuidores do OpenStreetMap e ao CARTO. A geometria das fronteiras dos países deriva de dados Natural Earth Admin 0. Bibliotecas open source adicionais são creditadas através do código-fonte do projeto e dos metadados dos pacotes.',
   'AtlasGuess is designed to run with minimal data. The game uses local browser storage for a stable client identifier and optional language preference, and it stores gameplay results server-side so one daily guess can be enforced.':
     'O AtlasGuess foi concebido para funcionar com o mínimo de dados. O jogo usa armazenamento local do navegador para um identificador estável do cliente e para uma preferência opcional de idioma, e guarda resultados de jogo no servidor para que uma tentativa por dia possa ser aplicada.',
+  'Switch to light mode': 'Mudar para o modo claro',
+  'Switch to dark mode': 'Mudar para o modo escuro',
 } satisfies Record<string, string>
 
 export default pt

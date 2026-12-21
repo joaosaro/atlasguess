@@ -233,6 +233,8 @@ const da = {
   'Which flag belongs to {{country}}?': 'Hvilket flag hører til {{country}}?',
   'Your selection': 'Dit valg',
   'View results': 'Se resultater',
+  'Switch to light mode': 'Skift til lyst tema',
+  'Switch to dark mode': 'Skift til mørkt tema',
 } satisfies Record<string, string>
 
 export default da

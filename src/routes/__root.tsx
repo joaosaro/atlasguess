@@ -4,6 +4,7 @@ import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 
 import { LocalePreferenceProvider } from '../features/game/hooks/useLocalePreference'
 import { buildCanonicalLink, buildSocialMetadata } from '../lib/metadata'
+import { THEME_BOOT_SCRIPT } from '../lib/theme'
 import appCss from '../styles.css?url'
 
 export const Route = createRootRoute({
@@ -37,8 +38,9 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <HeadContent />
       </head>
       <body>
