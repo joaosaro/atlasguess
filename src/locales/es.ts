@@ -1,4 +1,6 @@
 const es = {
+  Distance: 'Distancia',
+  Direction: 'Dirección',
   'Map borders': 'Fronteras del mapa',
   On: 'Activadas',
   Off: 'Desactivadas',

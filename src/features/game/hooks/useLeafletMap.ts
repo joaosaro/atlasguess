@@ -82,6 +82,7 @@ interface LeafletMap {
   addLayer: (layer: unknown) => void
   removeLayer: (layer: unknown) => void
   remove: () => void
+  invalidateSize: (options?: { pan?: boolean }) => void
   flyTo: (
     latLng: [number, number],
     zoom: number,
@@ -408,6 +409,7 @@ export function useLeafletMap({
 
   useEffect(() => {
     let isDisposed = false
+    let resizeObserver: ResizeObserver | null = null
 
     async function createMap() {
       const mapElement = mapElementRef.current
@@ -495,6 +497,16 @@ export function useLeafletMap({
       mapRef.current = map
       setIsMapReady(true)
 
+      // The map's frame resizes with the play layout (rail/stack, result
+      // card appearing): let Leaflet re-measure so clicks map to the right
+      // coordinates.
+      if (typeof ResizeObserver !== 'undefined') {
+        resizeObserver = new ResizeObserver(() => {
+          mapRef.current?.invalidateSize({ pan: false })
+        })
+        resizeObserver.observe(mapElement)
+      }
+
       if (selectedPointRef.current) {
         ensureMarker(
           leaflet,
@@ -510,6 +522,7 @@ export function useLeafletMap({
 
     return () => {
       isDisposed = true
+      resizeObserver?.disconnect()
       markerRef.current = null
       revealMarkerRef.current = null
       revealLineRef.current = null

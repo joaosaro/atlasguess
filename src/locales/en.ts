@@ -1,5 +1,7 @@
 const en = {
   About: 'About',
+  Distance: 'Distance',
+  Direction: 'Direction',
   'Map borders': 'Map borders',
   On: 'On',
   Off: 'Off',

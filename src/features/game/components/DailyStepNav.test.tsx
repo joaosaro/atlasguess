@@ -100,4 +100,31 @@ describe('DailyStepNav', () => {
     fireEvent.keyDown(countryTab, { key: 'Home' })
     expect(onStepChange).toHaveBeenLastCalledWith('daily-round')
   })
+
+  it('becomes a vertical list in the rail and follows the up and down keys', () => {
+    const onStepChange = vi.fn()
+
+    render(
+      <DailyStepNav
+        session={createSession()}
+        activeStep="daily-round"
+        onStepChange={onStepChange}
+        orientation="vertical"
+      />,
+    )
+
+    expect(screen.getByRole('tablist').getAttribute('aria-orientation')).toBe(
+      'vertical',
+    )
+
+    const countryTab = screen.getByRole('tab', {
+      name: /1\.\s*Country\.\s*Done/i,
+    })
+
+    fireEvent.keyDown(countryTab, { key: 'ArrowDown' })
+    expect(onStepChange).toHaveBeenLastCalledWith('capital-guess')
+
+    fireEvent.keyDown(countryTab, { key: 'ArrowUp' })
+    expect(onStepChange).toHaveBeenLastCalledWith('capital-guess')
+  })
 })

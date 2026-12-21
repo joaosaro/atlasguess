@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrandMark } from '../../../components/BrandMark'
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher'
@@ -6,6 +6,8 @@ import { ThemeToggle } from '../../../components/ThemeToggle'
 import { ToggleGroup } from '../../../components/ui/ToggleGroup'
 import { useDailySession } from '../hooks/useDailySession'
 import { useMapBordersPreference } from '../hooks/useMapBordersPreference'
+import { useRailLayout } from '../hooks/useRailLayout'
+import { formatGeoPointLabel } from '../lib/presentation'
 import { loadLeafletModule } from '../lib/rendererModules'
 import type { DailySessionState, DailyStep } from '../types'
 import { BonusResultsSummary } from './BonusResultsSummary'
@@ -18,6 +20,7 @@ import { GamePrompt } from './GamePrompt'
 import { InteractionViewport } from './InteractionViewport'
 import { MainRoundSummary } from './MainRoundSummary'
 import { MapView } from './MapView'
+import { ViewportActions } from './ViewportActions'
 
 interface GameScreenProps {
   persist?: boolean
@@ -61,7 +64,8 @@ export function GameScreen({
   overrideIso2,
   resetNonce = 0,
 }: GameScreenProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const isRailLayout = useRailLayout()
   const [activeStep, setActiveStep] = useState<DailyStep>('daily-round')
   const [showBonusRecap, setShowBonusRecap] = useState(false)
   const [celebrationBurstId, setCelebrationBurstId] = useState<number | null>(
@@ -95,7 +99,6 @@ export function GameScreen({
     submitCapitalGuess,
     skipCapitalGuess,
     setCapitalPlacementDraft,
-    resetCapitalPlacementDraft,
     submitCapitalPlacement,
     skipCapitalPlacement,
     setFlagDraft,
@@ -216,6 +219,24 @@ export function GameScreen({
     session.bonusRounds.capitalPlace.accuracyPercent,
   ])
 
+  const dayLabel = useMemo(() => {
+    const date = new Date(`${dayKey}T12:00:00`)
+
+    if (Number.isNaN(date.getTime())) {
+      return null
+    }
+
+    try {
+      return new Intl.DateTimeFormat(i18n.language, {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+      }).format(date)
+    } catch {
+      return dayKey
+    }
+  }, [dayKey, i18n.language])
+
   const isMainViewportLocked =
     hasGuessedToday || Boolean(challengeErrorMessage) || isSessionLoading
   const capitalGuessStatus = session.bonusRounds.capitalGuess.status
@@ -252,89 +273,110 @@ export function GameScreen({
     setShowBonusRecap(true)
   }
 
+  const bordersControl = (
+    <div className="map-borders-preference">
+      <span className="map-borders-label">{t('Map borders')}</span>
+      <ToggleGroup
+        label={t('Map borders')}
+        value={borders}
+        options={[
+          { value: 'on', label: t('On') },
+          { value: 'off', label: t('Off') },
+        ]}
+        size="sm"
+        onChange={setBorders}
+      />
+    </div>
+  )
+
   function renderCountryStep() {
     return (
       <>
-        <GamePrompt
-          hasGuessedToday={hasGuessedToday}
-          isChallengeLoading={isSessionLoading}
-          challengeErrorMessage={challengeErrorMessage}
-          targetCountry={targetCountry}
-          targetCountryIso2={targetCountryIso2}
-        />
-        <div className="daily-step-content">
-          <div className="play-stage" id="play-stage">
-            <InteractionViewport
-              mode="map"
+        <div className="play-question">
+          <GamePrompt
+            hasGuessedToday={hasGuessedToday}
+            isChallengeLoading={isSessionLoading}
+            challengeErrorMessage={challengeErrorMessage}
+            targetCountry={targetCountry}
+            targetCountryIso2={targetCountryIso2}
+          />
+        </div>
+
+        <div className="play-stage" id="play-stage">
+          <InteractionViewport
+            mode="map"
+            disabled={isMainViewportLocked}
+            controls={bordersControl}
+          >
+            <MapView
               disabled={isMainViewportLocked}
-              hasSelection={mainSelectedPoint !== null}
-              isSubmittingGuess={isSubmittingGuess}
-              lockedActionLabel={
-                canContinueToCapital ? t('Continue to Capital') : undefined
-              }
-              onConfirmGuess={handleConfirmGuess}
-              onResetGuess={handleResetGuess}
-              onLockedAction={
-                canContinueToCapital
-                  ? () => selectStep('capital-guess', true)
-                  : null
-              }
-            >
-              <MapView
-                disabled={isMainViewportLocked}
-                selectedPoint={mainSelectedPoint}
-                revealPoint={feedback?.targetPoint ?? null}
-                focusGeometry={feedback?.targetGeometry ?? null}
-                showBorders={showBorders}
-                distanceKm={feedback?.distanceKm ?? null}
-                revealGeometry={feedback?.targetGeometry ?? null}
-                isCorrectGuess={feedback?.inside ?? false}
-                targetCountry={targetCountry}
-                onGuess={setMainSelectedPoint}
-              />
-            </InteractionViewport>
-          </div>
-
-          <div className="info-stack">
-            <MainRoundSummary
-              dayKey={dayKey}
-              session={session}
-              errorMessage={errorMessage}
+              selectedPoint={mainSelectedPoint}
+              revealPoint={feedback?.targetPoint ?? null}
+              focusGeometry={feedback?.targetGeometry ?? null}
+              showBorders={showBorders}
+              distanceKm={feedback?.distanceKm ?? null}
+              revealGeometry={feedback?.targetGeometry ?? null}
+              isCorrectGuess={feedback?.inside ?? false}
+              targetCountry={targetCountry}
+              onGuess={setMainSelectedPoint}
             />
+          </InteractionViewport>
+        </div>
 
-            {hasGuessedToday &&
-            capitalGuessStatus === 'locked' &&
-            capitalPlacementStatus === 'locked' &&
-            flagStatus === 'locked' ? (
-              <section className="info-card detail-card">
-                <p className="detail-label">{t('Bonus rounds')}</p>
-                <p className="detail-value detail-value-soft">
-                  {t(
-                    'Bonus data is not available for this country yet. The daily result still remains final.',
-                  )}
-                </p>
-              </section>
-            ) : null}
+        <div className="play-details">
+          <MainRoundSummary session={session} errorMessage={errorMessage} />
 
-            {pointForPanel && !hasGuessedToday ? (
-              <section className="info-card detail-card">
-                <p className="detail-label">{t('Current pin')}</p>
-                <p className="detail-value">
-                  {pointForPanel.lat.toFixed(2)}°,
-                  {` ${pointForPanel.lng.toFixed(2)}°`}
-                </p>
-              </section>
-            ) : null}
-          </div>
+          {hasGuessedToday &&
+          capitalGuessStatus === 'locked' &&
+          capitalPlacementStatus === 'locked' &&
+          flagStatus === 'locked' ? (
+            <section className="info-card detail-card">
+              <p className="detail-label">{t('Bonus rounds')}</p>
+              <p className="detail-value detail-value-soft">
+                {t(
+                  'Bonus data is not available for this country yet. The daily result still remains final.',
+                )}
+              </p>
+            </section>
+          ) : null}
+
+          <ViewportActions
+            disabled={isMainViewportLocked}
+            hasSelection={mainSelectedPoint !== null}
+            isSubmittingGuess={isSubmittingGuess}
+            pointLabel={
+              pointForPanel && !hasGuessedToday
+                ? formatGeoPointLabel(pointForPanel)
+                : null
+            }
+            lockedActionLabel={
+              canContinueToCapital ? t('Continue to Capital') : undefined
+            }
+            onConfirmGuess={handleConfirmGuess}
+            onResetGuess={handleResetGuess}
+            onLockedAction={
+              canContinueToCapital
+                ? () => selectStep('capital-guess', true)
+                : null
+            }
+          />
         </div>
       </>
     )
   }
 
+  function renderCountryResult() {
+    return (
+      <div className="play-details">
+        <MainRoundSummary session={session} errorMessage={errorMessage} />
+      </div>
+    )
+  }
+
   function renderCapitalGuessStep() {
     return (
-      <div className="daily-step-content daily-step-content-card">
-        <div className="info-stack">
+      <>
+        <div className="play-stage play-stage-card">
           <CapitalGuessCard
             countryName={targetCountry}
             round={session.bonusRounds.capitalGuess}
@@ -353,7 +395,8 @@ export function GameScreen({
             }
           />
         </div>
-      </div>
+        {renderCountryResult()}
+      </>
     )
   }
 
@@ -363,25 +406,17 @@ export function GameScreen({
       isCapitalPlacementResolved || capitalPlacementStatus === 'locked'
 
     return (
-      <div className="daily-step-content">
+      <>
         <div className="play-stage" id="play-stage">
           <InteractionViewport
             mode="map"
             disabled={placementDisabled}
-            hideActions={placementDisabled}
-            hasSelection={placementRound.draftPoint !== null}
-            isSubmittingGuess={capitalPlacementStatus === 'submitting'}
-            statusLabelOverride={
+            statusLabel={
               capitalPlacementStatus === 'locked'
                 ? 'Unlocks after capital challenge'
                 : undefined
             }
-            lockedLabel="Placement locked"
-            submitLabel="Submit placement"
-            submittingLabel="Submitting..."
-            resetLabel="Clear point"
-            onConfirmGuess={submitCapitalPlacement}
-            onResetGuess={resetCapitalPlacementDraft}
+            controls={bordersControl}
           >
             <MapView
               disabled={placementDisabled}
@@ -400,7 +435,7 @@ export function GameScreen({
           </InteractionViewport>
         </div>
 
-        <div className="info-stack">
+        <div className="play-details">
           <CapitalPlacementCard
             countryName={targetCountry}
             round={placementRound}
@@ -414,14 +449,14 @@ export function GameScreen({
             }
           />
         </div>
-      </div>
+      </>
     )
   }
 
   function renderFlagStep() {
     return (
-      <div className="daily-step-content daily-step-content-card">
-        <div className="info-stack">
+      <>
+        <div className="play-stage play-stage-card">
           <FlagChallengeCard
             countryName={targetCountry}
             round={session.bonusRounds.flag}
@@ -432,7 +467,8 @@ export function GameScreen({
             onResolvedAction={isFlagResolved ? showResults : null}
           />
         </div>
-      </div>
+        {renderCountryResult()}
+      </>
     )
   }
 
@@ -452,63 +488,60 @@ export function GameScreen({
     return renderCountryStep()
   }
 
+  const stepKind =
+    showBonusRecap || activeStep === 'capital-guess' || activeStep === 'flag'
+      ? 'card'
+      : 'map'
+
   return (
     <div className="game-screen">
       <CelebrationBurst
         burstId={celebrationBurstId}
         onComplete={() => setCelebrationBurstId(null)}
       />
-      <header className="app-header">
-        <div className="brand-lockup">
+      <header className="app-topbar">
+        <div className="topbar-brand">
           <BrandMark className="brand-logo" />
-          <div className="header-copy">
-            <p className="eyebrow">{t('Daily Geography Game')}</p>
-            <h1 className="brand">AtlasGuess</h1>
-            <p className="brand-note">{t('Cartographic daily challenge')}</p>
-          </div>
+          <h1 className="brand">AtlasGuess</h1>
         </div>
-        <div className="header-actions">
-          <div className="header-preferences">
-            <div className="map-borders-preference">
-              <span className="map-borders-label">{t('Map borders')}</span>
-              <ToggleGroup
-                label={t('Map borders')}
-                value={borders}
-                options={[
-                  { value: 'on', label: t('On') },
-                  { value: 'off', label: t('Off') },
-                ]}
-                size="sm"
-                onChange={setBorders}
-              />
-            </div>
-            <ThemeToggle />
-            <LanguageSwitcher compact />
-          </div>
+        <div className="topbar-actions">
+          {dayLabel ? (
+            <time className="topbar-date" dateTime={dayKey}>
+              {dayLabel}
+            </time>
+          ) : null}
+          <ThemeToggle />
+          <LanguageSwitcher compact />
         </div>
       </header>
 
-      <DailyStepNav
-        session={session}
-        activeStep={activeStep}
-        onStepChange={selectStep}
-      />
+      <div className="play-layout" data-step-kind={stepKind}>
+        <DailyStepNav
+          session={session}
+          activeStep={activeStep}
+          onStepChange={selectStep}
+          orientation={isRailLayout ? 'vertical' : 'horizontal'}
+        />
 
-      {showBonusRecap ? (
-        <div className="daily-step-panel daily-step-recap">
-          <BonusResultsSummary session={session} />
-        </div>
-      ) : (
-        <section
-          id={getStepPanelId(activeStep)}
-          className="daily-step-panel"
-          role="tabpanel"
-          aria-labelledby={getStepTabId(activeStep)}
-          tabIndex={-1}
-        >
-          {renderActiveStep()}
-        </section>
-      )}
+        {showBonusRecap ? (
+          <div className="daily-step-panel daily-step-recap">
+            <div className="play-stage play-stage-card">
+              <BonusResultsSummary session={session} />
+            </div>
+            {renderCountryResult()}
+          </div>
+        ) : (
+          <section
+            id={getStepPanelId(activeStep)}
+            className="daily-step-panel"
+            role="tabpanel"
+            aria-labelledby={getStepTabId(activeStep)}
+            tabIndex={-1}
+          >
+            {renderActiveStep()}
+          </section>
+        )}
+      </div>
     </div>
   )
 }

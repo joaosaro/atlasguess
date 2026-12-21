@@ -235,7 +235,7 @@ describe('GameShell action states', () => {
       screen.getAllByText(
         'Place one pin on the map, then lock in your only guess for today.',
       ),
-    ).toHaveLength(2)
+    ).toHaveLength(1)
     expect(mockUseDailySession).toHaveBeenCalledWith(
       expect.objectContaining({ viewMode: 'map' }),
     )

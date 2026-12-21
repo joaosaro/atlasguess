@@ -1,4 +1,6 @@
 const da = {
+  Distance: 'Afstand',
+  Direction: 'Retning',
   'Map borders': 'Kortgrænser',
   On: 'Til',
   Off: 'Fra',
