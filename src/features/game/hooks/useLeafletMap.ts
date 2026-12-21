@@ -1,6 +1,8 @@
 import type { RefObject } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { clipFeatureCollectionAtAntimeridian } from '../lib/antimeridian'
+import { readMapPalette, subscribeToThemeChange } from '../lib/mapTheme'
+import type { MapPalette } from '../lib/mapTheme'
 import { loadLeafletModule } from '../lib/rendererModules'
 import type { CountryGeometry, MapPoint, PolygonCoordinates } from '../types'
 
@@ -24,8 +26,18 @@ interface LeafletMouseEvent {
   }
 }
 
+interface LeafletPathStyle {
+  color?: string
+  weight?: number
+  opacity?: number
+  fillColor?: string
+  fillOpacity?: number
+  dashArray?: string
+}
+
 interface LeafletCircleMarker {
   setLatLng: (latLng: [number, number]) => void
+  setStyle: (style: LeafletPathStyle) => void
   bindTooltip: (
     content: string,
     options: {
@@ -41,6 +53,7 @@ interface LeafletCircleMarker {
 
 interface LeafletPolyline {
   setLatLngs: (latLngs: Array<[number, number]>) => void
+  setStyle: (style: LeafletPathStyle) => void
   bindTooltip: (
     content: string,
     options: {
@@ -55,6 +68,7 @@ interface LeafletPolyline {
 
 interface LeafletGeoJson {
   clearLayers: () => void
+  setStyle: (style: LeafletPathStyle) => void
   addTo: (map: LeafletMap) => LeafletGeoJson
   addData: (feature: {
     type: 'Feature'
@@ -265,6 +279,67 @@ function getRevealMaxZoom(distanceKm: number): number {
   return 3
 }
 
+function landStyle(palette: MapPalette) {
+  return {
+    color: 'transparent',
+    weight: 0,
+    fillColor: palette.land,
+    fillOpacity: 1,
+  }
+}
+
+function borderStyle(palette: MapPalette) {
+  return {
+    color: palette.border,
+    weight: 0.7,
+    fillColor: 'transparent',
+    fillOpacity: 0,
+  }
+}
+
+function targetStyle(palette: MapPalette) {
+  return {
+    color: palette.target,
+    weight: 1.5,
+    fillColor: palette.target,
+    fillOpacity: 0.24,
+  }
+}
+
+function guessMarkerStyle(palette: MapPalette) {
+  return {
+    radius: 8,
+    color: palette.markerHalo,
+    fillColor: palette.marker,
+    fillOpacity: 1,
+    weight: 2,
+  }
+}
+
+function revealMarkerStyle(palette: MapPalette) {
+  return {
+    radius: 9,
+    color: palette.target,
+    fillColor: palette.revealFill,
+    fillOpacity: 0.96,
+    weight: 3,
+  }
+}
+
+function measureLineStyle(palette: MapPalette) {
+  return {
+    color: palette.measure,
+    weight: 2.5,
+    opacity: 0.9,
+    dashArray: '8 8',
+  }
+}
+
+function withoutRadius(style: ReturnType<typeof guessMarkerStyle>) {
+  const { radius: _radius, ...pathStyle } = style
+  return pathStyle
+}
+
 export function useLeafletMap({
   disabled,
   selectedPoint,
@@ -283,6 +358,9 @@ export function useLeafletMap({
   const revealMarkerRef = useRef<LeafletCircleMarker | null>(null)
   const revealLineRef = useRef<LeafletPolyline | null>(null)
   const nationalBordersRef = useRef<LeafletGeoJson | null>(null)
+  const landLayerRef = useRef<LeafletGeoJson | null>(null)
+  const paletteRef = useRef<MapPalette>(readMapPalette())
+  const [paletteVersion, setPaletteVersion] = useState(0)
   const focusGeometryRef = useRef<LeafletGeoJson | null>(null)
   const revealGeometryRef = useRef<LeafletGeoJson | null>(null)
   const disabledRef = useRef(Boolean(disabled))
@@ -309,6 +387,16 @@ export function useLeafletMap({
   useEffect(() => {
     distanceKmRef.current = distanceKm
   }, [distanceKm])
+
+  useEffect(() => {
+    const refreshPalette = () => {
+      paletteRef.current = readMapPalette()
+      setPaletteVersion((version) => version + 1)
+    }
+
+    refreshPalette()
+    return subscribeToThemeChange(refreshPalette)
+  }, [])
 
   useEffect(() => {
     disabledRef.current = Boolean(disabled)
@@ -372,26 +460,16 @@ export function useLeafletMap({
         (countryA, countryB) => countryA !== countryB,
       )
 
-      leaflet
+      landLayerRef.current = leaflet
         .geoJSON(countries, {
           interactive: false,
-          style: {
-            color: 'transparent',
-            weight: 0,
-            fillColor: '#ede9e2',
-            fillOpacity: 1,
-          },
+          style: landStyle(paletteRef.current),
         })
         .addTo(map)
 
       nationalBordersRef.current = leaflet.geoJSON(nationalBorders, {
         interactive: false,
-        style: {
-          color: '#b0a898',
-          weight: 0.7,
-          fillColor: 'transparent',
-          fillOpacity: 0,
-        },
+        style: borderStyle(paletteRef.current),
       })
 
       map.on('click', (event: LeafletMouseEvent) => {
@@ -404,13 +482,13 @@ export function useLeafletMap({
           lng: Number(event.latlng.lng.toFixed(6)),
         }
 
-        ensureMarker(leaflet, map, markerRef, point, {
-          radius: 8,
-          color: '#0a84ff',
-          fillColor: '#0a84ff',
-          fillOpacity: 0.84,
-          weight: 2,
-        })
+        ensureMarker(
+          leaflet,
+          map,
+          markerRef,
+          point,
+          guessMarkerStyle(paletteRef.current),
+        )
         onGuessRef.current(point)
       })
 
@@ -418,13 +496,13 @@ export function useLeafletMap({
       setIsMapReady(true)
 
       if (selectedPointRef.current) {
-        ensureMarker(leaflet, map, markerRef, selectedPointRef.current, {
-          radius: 8,
-          color: '#0a84ff',
-          fillColor: '#0a84ff',
-          fillOpacity: 0.84,
-          weight: 2,
-        })
+        ensureMarker(
+          leaflet,
+          map,
+          markerRef,
+          selectedPointRef.current,
+          guessMarkerStyle(paletteRef.current),
+        )
       }
     }
 
@@ -436,6 +514,7 @@ export function useLeafletMap({
       revealMarkerRef.current = null
       revealLineRef.current = null
       nationalBordersRef.current = null
+      landLayerRef.current = null
       focusGeometryRef.current = null
       revealGeometryRef.current = null
       setIsMapReady(false)
@@ -443,6 +522,21 @@ export function useLeafletMap({
       mapRef.current = null
     }
   }, [])
+
+  useEffect(() => {
+    if (!isMapReady) {
+      return
+    }
+
+    const palette = paletteRef.current
+    landLayerRef.current?.setStyle(landStyle(palette))
+    nationalBordersRef.current?.setStyle(borderStyle(palette))
+    focusGeometryRef.current?.setStyle(targetStyle(palette))
+    revealGeometryRef.current?.setStyle(targetStyle(palette))
+    markerRef.current?.setStyle(withoutRadius(guessMarkerStyle(palette)))
+    revealMarkerRef.current?.setStyle(withoutRadius(revealMarkerStyle(palette)))
+    revealLineRef.current?.setStyle(measureLineStyle(palette))
+  }, [isMapReady, paletteVersion])
 
   useEffect(() => {
     if (!isMapReady || !mapRef.current || !nationalBordersRef.current) {
@@ -467,13 +561,13 @@ export function useLeafletMap({
       return
     }
 
-    ensureMarker(leafletRef.current, mapRef.current, markerRef, selectedPoint, {
-      radius: 8,
-      color: '#0a84ff',
-      fillColor: '#0a84ff',
-      fillOpacity: 0.84,
-      weight: 2,
-    })
+    ensureMarker(
+      leafletRef.current,
+      mapRef.current,
+      markerRef,
+      selectedPoint,
+      guessMarkerStyle(paletteRef.current),
+    )
   }, [isMapReady, selectedPoint])
 
   useEffect(() => {
@@ -501,12 +595,7 @@ export function useLeafletMap({
       focusGeometryRef.current = leafletRef.current
         .geoJSON(feature, {
           interactive: false,
-          style: {
-            color: '#c6955e',
-            weight: 1.5,
-            fillColor: '#c6955e',
-            fillOpacity: 0.24,
-          },
+          style: targetStyle(paletteRef.current),
         })
         .addTo(map)
     } else {
@@ -550,12 +639,7 @@ export function useLeafletMap({
         revealGeometryRef.current = leaflet
           .geoJSON(feature, {
             interactive: false,
-            style: {
-              color: '#c6955e',
-              weight: 1.5,
-              fillColor: '#c6955e',
-              fillOpacity: 0.24,
-            },
+            style: targetStyle(paletteRef.current),
           })
           .addTo(map)
       } else {
@@ -602,13 +686,13 @@ export function useLeafletMap({
       return
     }
 
-    ensureMarker(leaflet, map, revealMarkerRef, revealPoint, {
-      radius: 9,
-      color: '#c6955e',
-      fillColor: '#fff7ec',
-      fillOpacity: 0.96,
-      weight: 3,
-    })
+    ensureMarker(
+      leaflet,
+      map,
+      revealMarkerRef,
+      revealPoint,
+      revealMarkerStyle(paletteRef.current),
+    )
 
     const lineLatLngs: [[number, number], [number, number]] = [
       [selectedPoint.lat, selectedPoint.lng],
@@ -617,12 +701,7 @@ export function useLeafletMap({
 
     if (!revealLineRef.current) {
       revealLineRef.current = leaflet
-        .polyline(lineLatLngs, {
-          color: '#0f6e78',
-          weight: 2.5,
-          opacity: 0.8,
-          dashArray: '8 8',
-        })
+        .polyline(lineLatLngs, measureLineStyle(paletteRef.current))
         .addTo(map)
     } else {
       revealLineRef.current.setLatLngs(lineLatLngs)

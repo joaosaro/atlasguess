@@ -47,6 +47,8 @@ export function buildSocialMetadata(input: SocialMetadataInput) {
     { property: 'og:description', content: input.description },
     { property: 'og:url', content: canonicalUrl },
     { property: 'og:image', content: imageUrl },
+    { property: 'og:image:width', content: '1200' },
+    { property: 'og:image:height', content: '630' },
     {
       property: 'og:image:alt',
       content: 'AtlasGuess daily geography game preview',

@@ -201,6 +201,8 @@ const en = {
     'Your guess is locked. Come back after your next local midnight reset.',
   'Your pin landed inside the country boundary. The daily result is final.':
     'Your pin landed inside the country boundary. The daily result is final.',
+  'Switch to light mode': 'Switch to light mode',
+  'Switch to dark mode': 'Switch to dark mode',
 } satisfies Record<string, string>
 
 export default en

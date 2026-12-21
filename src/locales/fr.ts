@@ -144,6 +144,8 @@ const fr = {
     'Quel drapeau appartient à {{country}} ?',
   'Your selection': 'Votre sélection',
   'View results': 'Voir les résultats',
+  'Switch to light mode': 'Passer en mode clair',
+  'Switch to dark mode': 'Passer en mode sombre',
 } satisfies Record<string, string>
 
 export default fr

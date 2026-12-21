@@ -8,6 +8,7 @@ import {
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { Card } from './ui/Card'
 import { SiteFooter } from './SiteFooter'
+import { ThemeToggle } from './ThemeToggle'
 
 interface LegalPageLayoutProps {
   title: string
@@ -35,7 +36,10 @@ export function LegalPageLayout({
                 {t('Back to play')}
               </a>
             </div>
-            <LanguageSwitcher />
+            <div className="legal-hero-actions">
+              <ThemeToggle />
+              <LanguageSwitcher />
+            </div>
           </div>
           <h1 className="legal-title">{t(title)}</h1>
           <p className="legal-intro">{t(intro)}</p>

@@ -1,9 +1,8 @@
 .brand-logo {
-  width: clamp(58px, 8vw, 72px);
+  width: clamp(40px, 5.5vw, 52px);
   height: auto;
   flex-shrink: 0;
-  border-radius: calc(var(--radius-lg) + 2px);
-  box-shadow: var(--shadow-elevated);
+  color: var(--color-accent);
 }
 
 .header-actions .toggle-group {
@@ -127,4 +126,113 @@
   display: grid;
   gap: 0.45rem;
   line-height: 1.5;
+}
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--size-control-md);
+  height: var(--size-control-md);
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast);
+}
+
+.theme-toggle:hover {
+  border-color: var(--color-accent);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.theme-icon-moon,
+[data-theme='light'] .theme-icon-sun {
+  display: none;
+}
+
+[data-theme='light'] .theme-icon-moon {
+  display: block;
+}
+
+.theme-toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.legal-hero-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+@media (max-width: 760px) {
+  /* Phone header: theme button beside the brand, preferences on one row. */
+  .app-header {
+    position: relative;
+  }
+
+  .app-header .brand-lockup {
+    padding-right: calc(var(--size-control-md) + var(--space-2));
+  }
+
+  .app-header .theme-toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  .app-header .header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .app-header .header-preferences {
+    justify-content: flex-start;
+  }
+
+  .header-actions .toggle-option,
+  .language-switcher-select-compact {
+    min-height: var(--size-control-md);
+  }
+
+  .header-actions .language-switcher {
+    width: auto;
+  }
+}
+
+@media (max-width: 360px) {
+  /* Too narrow for one row: the language select takes a full row. */
+  .app-header .header-preferences {
+    flex-wrap: wrap;
+  }
+
+  .app-header .header-preferences > :last-child {
+    flex: 1 1 100%;
+  }
+
+  .app-header .header-actions .language-switcher,
+  .app-header .language-switcher-select-compact {
+    width: 100%;
+  }
+}
+
+/* Line the theme button up with the language select, not its label. */
+.legal-hero-actions .theme-toggle {
+  margin-top: 22px;
 }
