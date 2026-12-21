@@ -28,11 +28,6 @@ export function GamePrompt({
 
   return (
     <section className="guess-prompt" aria-label={t('Current question')}>
-      <div className="prompt-ornament" aria-hidden="true">
-        <span className="prompt-ornament-line" />
-        <span className="prompt-ornament-dot" />
-        <span className="prompt-ornament-line" />
-      </div>
       <p className="prompt-kicker">{t("Today's Question")}</p>
       <p className="prompt-question">
         {challengeErrorMessage ? (
@@ -65,7 +60,11 @@ export function GamePrompt({
           </>
         )}
       </p>
-      <p className="prompt-help">
+      <p
+        className={`prompt-help ${
+          challengeErrorMessage || hasGuessedToday ? '' : 'prompt-help-hint'
+        }`}
+      >
         {challengeErrorMessage
           ? challengeErrorMessage
           : hasGuessedToday

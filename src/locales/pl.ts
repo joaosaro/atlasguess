@@ -1,4 +1,6 @@
 const pl = {
+  Distance: 'Odległość',
+  Direction: 'Kierunek',
   'Map borders': 'Granice na mapie',
   On: 'Wł.',
   Off: 'Wył.',

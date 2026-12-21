@@ -5,6 +5,7 @@ interface DailyStepNavProps {
   session: DailySessionState
   activeStep: DailyStep
   onStepChange: (step: DailyStep) => void
+  orientation?: 'horizontal' | 'vertical'
 }
 
 export function getStepStatus(session: DailySessionState, step: DailyStep) {
@@ -43,6 +44,7 @@ export function DailyStepNav({
   session,
   activeStep,
   onStepChange,
+  orientation = 'horizontal',
 }: DailyStepNavProps) {
   const { t } = useTranslation()
   const steps: Array<{ id: DailyStep; label: string }> = [
@@ -74,9 +76,9 @@ export function DailyStepNav({
 
     let targetIndex: number | null = null
 
-    if (event.key === 'ArrowRight') {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
       targetIndex = (currentIndex + 1) % reachableSteps.length
-    } else if (event.key === 'ArrowLeft') {
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
       targetIndex =
         (currentIndex - 1 + reachableSteps.length) % reachableSteps.length
     } else if (event.key === 'Home') {
@@ -94,11 +96,14 @@ export function DailyStepNav({
   }
 
   return (
-    <nav className="step-nav-card" aria-label={t('Daily steps')}>
+    <nav
+      className={`step-nav-card step-nav-${orientation}`}
+      aria-label={t('Daily steps')}
+    >
       <div
         className="step-nav-list"
         role="tablist"
-        aria-orientation="horizontal"
+        aria-orientation={orientation}
       >
         {steps.map((step, index) => {
           const status = getStepStatus(session, step.id)
@@ -141,6 +146,9 @@ export function DailyStepNav({
                 </span>
                 <span className="step-nav-copy">
                   <strong>{step.label}</strong>
+                  <span className="step-nav-status" aria-hidden="true">
+                    {statusLabel}
+                  </span>
                 </span>
               </button>
               {index < steps.length - 1 ? (

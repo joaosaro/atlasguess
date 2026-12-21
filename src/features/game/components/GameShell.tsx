@@ -23,7 +23,7 @@ export function GameShell({ persist = true }: GameShellProps) {
   } = useDevCountryOverride({ persist })
 
   return (
-    <main className="app-page">
+    <main className="app-page app-page-play">
       <div className="app-frame">
         {requiresStorage && !isStorageAvailable ? (
           <RequiredStorageNotice />

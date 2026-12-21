@@ -1,4 +1,6 @@
 const cs = {
+  Distance: 'Vzdálenost',
+  Direction: 'Směr',
   'Map borders': 'Hranice na mapě',
   On: 'Zapnuto',
   Off: 'Vypnuto',

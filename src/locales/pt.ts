@@ -22,6 +22,8 @@ const pt = {
   Terms: 'Termos',
   Play: 'Jogar',
   Map: 'Mapa',
+  Distance: 'Distância',
+  Direction: 'Direção',
   'Map borders': 'Fronteiras do mapa',
   On: 'Ligadas',
   Off: 'Desligadas',
