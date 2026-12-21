@@ -1,5 +1,6 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import { vi } from 'vitest'
+import { DEFAULT_MAP_PALETTE } from '../lib/mapTheme'
 import type { CountryGeometry } from '../types'
 import { MapView } from './MapView'
 
@@ -14,12 +15,14 @@ const leafletLoader = vi.hoisted(() => {
     clearLayers: ReturnType<typeof vi.fn>
     addData: ReturnType<typeof vi.fn>
     addTo: ReturnType<typeof vi.fn>
+    setStyle: ReturnType<typeof vi.fn>
   }> = []
   const createGeoJson = vi.fn(() => {
     const layer = {
       clearLayers: vi.fn(),
       addData: vi.fn(),
       addTo: vi.fn(),
+      setStyle: vi.fn(),
     }
     layer.addTo.mockImplementation(() => layer)
     geoJsonLayers.push(layer)
@@ -28,6 +31,7 @@ const leafletLoader = vi.hoisted(() => {
 
   const marker = {
     setLatLng: vi.fn(),
+    setStyle: vi.fn(),
     bindTooltip: vi.fn(),
     openTooltip: vi.fn(),
     unbindTooltip: vi.fn(),
@@ -35,6 +39,7 @@ const leafletLoader = vi.hoisted(() => {
 
   const revealLine = {
     setLatLngs: vi.fn(),
+    setStyle: vi.fn(),
     bindTooltip: vi.fn(),
     openTooltip: vi.fn(),
   }
@@ -308,9 +313,9 @@ describe('MapView', () => {
       expect.objectContaining({
         interactive: false,
         style: {
-          color: '#c6955e',
+          color: DEFAULT_MAP_PALETTE.target,
           weight: 1.5,
-          fillColor: '#c6955e',
+          fillColor: DEFAULT_MAP_PALETTE.target,
           fillOpacity: 0.24,
         },
       }),

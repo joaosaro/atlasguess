@@ -1,5 +1,5 @@
 /* AtlasGuess · Expedition (green-black, mist & jade) design tokens. Generated from tokens.json (Penpot).
-   Dark is the default. Light: <html data-theme="light">, or the system light preference when no data-theme is set. */
+   Dark is the default. Light applies only with <html data-theme="light">. */
 :root {
   --color-green-100: #DDF3E5;
   --color-green-300: #5DD68E;
@@ -177,44 +177,4 @@
   --shadow-sm: var(--shadow-light-1);
   --shadow-md: var(--shadow-light-2);
   --shadow-lg: var(--shadow-light-3);
-}
-
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) {
-    color-scheme: light;
-    --color-bg: var(--color-mist-250);
-    --color-surface: var(--color-mist-25);
-    --color-surface-raised: var(--color-mist-0);
-    --color-surface-sunken: var(--color-mist-300);
-    --color-text: var(--color-pine-900);
-    --color-text-muted: var(--color-mist-600);
-    --color-text-on-accent: var(--color-mist-25);
-    --color-border: var(--color-mist-350);
-    --color-border-strong: var(--color-pine-400);
-    --color-accent: var(--color-jade-700);
-    --color-accent-hover: var(--color-jade-900);
-    --color-accent-text: var(--color-jade-700);
-    --color-accent-soft: var(--color-jade-100);
-    --color-focus-ring: var(--color-pine-900);
-    --color-success: var(--color-jade-500);
-    --color-success-text: var(--color-jade-700);
-    --color-success-soft: var(--color-jade-100);
-    --color-danger: var(--color-clay-400);
-    --color-danger-text: var(--color-clay-700);
-    --color-danger-soft: var(--color-clay-100);
-    --color-warning-text: var(--color-sand-700);
-    --color-warning-soft: var(--color-sand-100);
-    --color-signal: var(--color-jade-500);
-    --map-ocean: var(--color-sea-light);
-    --map-land: var(--color-mist-25);
-    --map-border: var(--color-mist-400);
-    --map-target: var(--color-jade-700);
-    --map-marker: var(--color-pine-900);
-    --map-marker-halo: var(--color-jade-500);
-    --map-measure: var(--color-jade-600);
-    --map-dark-layer: var(--opacity-hidden);
-    --shadow-sm: var(--shadow-light-1);
-    --shadow-md: var(--shadow-light-2);
-    --shadow-lg: var(--shadow-light-3);
-  }
 }

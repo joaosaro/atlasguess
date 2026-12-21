@@ -18,7 +18,7 @@ Final design for the AtlasGuess re-skin. It keeps the same pages, layout and cop
 | File | What it is |
 |---|---|
 | `tokens.json` | Penpot / DTCG token export: `expedition/core`, `expedition/light` and `expedition/dark`, plus themes. Dark is the active default |
-| `tokens.css` | The same tokens as CSS variables. Dark on `:root` and `[data-theme="dark"]`; light on `[data-theme="light"]` and the system light preference |
+| `tokens.css` | The same tokens as CSS variables. Dark on `:root` and `[data-theme="dark"]` (the default); light only on `[data-theme="light"]` |
 | `screens/dark/*.png`, `screens/light/*.png` | Every screen exported in both themes |
 
 ## Look
