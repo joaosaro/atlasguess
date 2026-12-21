@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { BrandMark } from '../../../components/BrandMark'
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher'
 import { ToggleGroup } from '../../../components/ui/ToggleGroup'
 import { useDailySession } from '../hooks/useDailySession'
@@ -458,13 +459,7 @@ export function GameScreen({
       />
       <header className="app-header">
         <div className="brand-lockup">
-          <img
-            src="/atlasguess-logo.svg"
-            alt="AtlasGuess logo"
-            className="brand-logo"
-            width="72"
-            height="72"
-          />
+          <BrandMark className="brand-logo" />
           <div className="header-copy">
             <p className="eyebrow">{t('Daily Geography Game')}</p>
             <h1 className="brand">AtlasGuess</h1>
