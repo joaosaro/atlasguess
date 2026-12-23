@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import {
-  getStoredMapBorders,
-  setStoredMapBorders,
-  type MapBordersPreference,
-} from '../lib/localStorage'
+import { getStoredMapBorders, setStoredMapBorders } from '../lib/localStorage'
+import type { MapBordersPreference } from '../lib/localStorage'
 
 export function useMapBordersPreference({
   persist = true,

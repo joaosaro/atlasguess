@@ -38,7 +38,7 @@ export function useDevCountryOverride({
 
     void (async () => {
       const options = await getDevCountryCatalogServerFn()
-      setCountryOptions(options ?? [])
+      setCountryOptions(options)
     })()
   }, [isDev])
 
