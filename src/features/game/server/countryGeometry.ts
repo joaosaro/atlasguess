@@ -295,11 +295,11 @@ export function isPointInsideCountry(
   const { geometry } = countryFeature
 
   if (geometry.type === 'Polygon') {
-    return isPointInPolygon(lat, lng, geometry.coordinates as PolygonCoordinates)
+    return isPointInPolygon(lat, lng, geometry.coordinates)
   }
 
   for (const polygonCoords of geometry.coordinates) {
-    if (isPointInPolygon(lat, lng, polygonCoords as PolygonCoordinates)) {
+    if (isPointInPolygon(lat, lng, polygonCoords)) {
       return true
     }
   }

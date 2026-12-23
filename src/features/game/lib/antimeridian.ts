@@ -133,7 +133,7 @@ function clipRingAtAntimeridian(ring: Ring) {
 function clipPolygon(polygon: Polygon) {
   const [outerRing, ...holes] = polygon
 
-  if (!outerRing || !crossesAntimeridian(outerRing)) {
+  if (polygon.length === 0 || !crossesAntimeridian(outerRing)) {
     return [polygon]
   }
 
